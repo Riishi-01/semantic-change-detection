@@ -22,7 +22,6 @@ interface TooltipState {
 interface SatamraiStageProps {
   meta: ImageryMeta | null;
   maskEnabled: boolean;
-  overlayPct: number;
 }
 
 interface PendingPointer {
@@ -36,7 +35,7 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-export function SatamraiStage({ meta, maskEnabled, overlayPct }: SatamraiStageProps) {
+export function SatamraiStage({ meta, maskEnabled }: SatamraiStageProps) {
   const [buffers, setBuffers] = useState<Buffers | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [coords, setCoords] = useState<Record<PanelKey, LatLon | null>>({
@@ -47,8 +46,8 @@ export function SatamraiStage({ meta, maskEnabled, overlayPct }: SatamraiStagePr
 
   const rafRef = useRef<number | null>(null);
   const pendingRef = useRef<PendingPointer | null>(null);
-  const stateRef = useRef({ meta, buffers, maskEnabled, overlayPct });
-  stateRef.current = { meta, buffers, maskEnabled, overlayPct };
+  const stateRef = useRef({ meta, buffers, maskEnabled });
+  stateRef.current = { meta, buffers, maskEnabled };
 
   useEffect(() => {
     let cancelled = false;
@@ -92,8 +91,8 @@ export function SatamraiStage({ meta, maskEnabled, overlayPct }: SatamraiStagePr
   }, []);
 
   useEffect(() => {
-    if (!maskEnabled || overlayPct <= 0) setTooltip(null);
-  }, [maskEnabled, overlayPct]);
+    if (!maskEnabled) setTooltip(null);
+  }, [maskEnabled]);
 
   const legendByCode = useMemo(() => {
     const map = new Map<number, ImageryMeta['legend'][number]>();
@@ -118,7 +117,7 @@ export function SatamraiStage({ meta, maskEnabled, overlayPct }: SatamraiStagePr
       if (!pending || !current.meta || !current.buffers) return;
 
       const { panel: p, clientX, clientY, rect } = pending;
-      const { meta: m, buffers: b, maskEnabled: enabled, overlayPct: pct } = current;
+      const { meta: m, buffers: b, maskEnabled: enabled } = current;
       const nx = clamp((clientX - rect.left) / rect.width, 0, 0.999999);
       const ny = clamp((clientY - rect.top) / rect.height, 0, 0.999999);
 
@@ -127,7 +126,7 @@ export function SatamraiStage({ meta, maskEnabled, overlayPct }: SatamraiStagePr
       const ll = utmToLatLon(easting, northing, m.utmZone, m.northern);
       setCoords((prev) => ({ ...prev, [p]: ll }));
 
-      if (p === 'after' && enabled && pct > 0) {
+      if (p === 'after' && enabled) {
         const col = clamp(Math.floor(nx * m.width), 0, m.width - 1);
         const row = clamp(Math.floor(ny * m.height), 0, m.height - 1);
         const index = row * m.width + col;
@@ -182,7 +181,7 @@ export function SatamraiStage({ meta, maskEnabled, overlayPct }: SatamraiStagePr
     tooltip && legendByCode.get(tooltip.toCode)
       ? displayName(legendByCode.get(tooltip.toCode)!.name)
       : 'unknown';
-  const overlayOpacity = maskEnabled ? overlayPct / 100 : 0;
+  const overlayOpacity = maskEnabled ? 1 : 0;
 
   return (
     <section className="imagery-stage" aria-label="Satellite imagery before and after">

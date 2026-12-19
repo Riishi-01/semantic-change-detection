@@ -17,7 +17,6 @@ export default function App() {
   });
   const [meta, setMeta] = useState<ImageryMeta | null>(null);
   const [maskEnabled, setMaskEnabled] = useState(true);
-  const [overlayPct, setOverlayPct] = useState(65);
 
   useEffect(() => {
     let cancelled = false;
@@ -74,11 +73,7 @@ export default function App() {
         </header>
 
         <main className="stage">
-          <SatamraiStage
-            meta={meta}
-            maskEnabled={maskEnabled}
-            overlayPct={overlayPct}
-          />
+          <SatamraiStage meta={meta} maskEnabled={maskEnabled} />
         </main>
       </div>
 
@@ -87,9 +82,7 @@ export default function App() {
         open={legendOpen}
         onToggle={toggleLegend}
         maskEnabled={maskEnabled}
-        overlayPct={overlayPct}
         onMaskToggle={() => setMaskEnabled((prev) => !prev)}
-        onOpacityChange={setOverlayPct}
       />
 
       <ChatPanel open={panelOpen} onClose={() => setPanelOpen(false)} />

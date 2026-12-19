@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { displayName, type ImageryMeta } from '../lib/imagery';
 import { ChevronIcon } from './Icons';
 
@@ -7,9 +6,7 @@ interface ScLegendProps {
   open: boolean;
   onToggle: () => void;
   maskEnabled: boolean;
-  overlayPct: number;
   onMaskToggle: () => void;
-  onOpacityChange: (value: number) => void;
 }
 
 export function ScLegend({
@@ -17,9 +14,7 @@ export function ScLegend({
   open,
   onToggle,
   maskEnabled,
-  overlayPct,
   onMaskToggle,
-  onOpacityChange,
 }: ScLegendProps) {
   if (!open) {
     return (
@@ -67,34 +62,18 @@ export function ScLegend({
       </header>
 
       <div className={`mask-control${maskEnabled ? ' is-on' : ''}`}>
-        <div className="mask-control-row">
-          <span className="mask-control-label">SCD Mask</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={maskEnabled}
-            aria-label="Toggle semantic change detection mask"
-            className={`mask-switch${maskEnabled ? ' is-on' : ''}`}
-            onClick={onMaskToggle}
-          >
-            <span className="mask-switch-knob" aria-hidden="true" />
-          </button>
-        </div>
-        <div className="mask-slider-row">
-          <input
-            type="range"
-            className="mask-range"
-            min={0}
-            max={100}
-            step={1}
-            value={maskEnabled ? overlayPct : 0}
-            disabled={!maskEnabled}
-            onChange={(event) => onOpacityChange(Number(event.target.value))}
-            aria-label="SCD mask opacity"
-            style={{ '--pct': `${maskEnabled ? overlayPct : 0}%` } as CSSProperties}
-          />
-          <span className="mask-value">{maskEnabled ? `${overlayPct}%` : 'Off'}</span>
-        </div>
+        <span className="mask-control-label">SCD Mask</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={maskEnabled}
+          aria-label="Toggle semantic change detection mask"
+          title={maskEnabled ? 'Hide SCD mask' : 'Show SCD mask'}
+          className={`mask-switch${maskEnabled ? ' is-on' : ''}`}
+          onClick={onMaskToggle}
+        >
+          <span className="mask-switch-knob" aria-hidden="true" />
+        </button>
       </div>
 
       <div className="legend-scroll">
