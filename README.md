@@ -243,6 +243,43 @@ same transform (`apply_normalisation`).
   evaluation and the output bundle. Completed training runs with `done.json` are skipped
   on restart; logs are under `runs/_pipeline/`.
 
+## Stage 1 — change detector improvement (OOF ensemble + TTA, retraining experiments)
+
+The single fold-0 epoch-6 checkpoint chosen by fold validation was weak (official test
+F1 0.4261 / IoU 0.2707) and showed early-peak overfitting on its 9 training cities, so
+Stage 1 was improved without touching the test split:
+
+- **OOF protocol.** Pool all 14 OSCD train cities; each city is predicted only by the
+  3 seed models of the fold that held it out. `tau1` is selected on OOF (max F1); the
+  official 10-city test is evaluated once for the selected config.
+- **Ensemble + TTA.** Average the 3-fold × 3-seed probability maps and 8 dihedral TTA
+  transforms (each transformed map inverted then averaged).
+
+| Config | tau | OOF F1 / IoU | OOF AP | Test F1 / IoU | Test AP |
+|---|---|---|---|---|---|
+| frozen single `f0_s2` @ 0.5 | 0.50 | — | — | 0.4261 / 0.2707 | — |
+| **3-fold × 3-seed ensemble + TTA** | **0.30** | **0.3894 / 0.2418** | 0.2976 | **0.5936 / 0.4221** | 0.6359 |
+
+- OOF city-bootstrap 95% CI (F1) `[0.267, 0.474]`; test `[0.434, 0.725]` (scene/city
+  cluster bootstrap, 1000 resamples). Per-city F1/IoU/precision/recall are in
+  `runs/stage1/ensemble_eval/{report.md, per_city_oof.csv, per_city_test.csv}`.
+
+**Retraining experiments (why + result).** Because the baseline peaked at epochs 6–17
+and then degraded, three single-variable changes were run (seed 0 × 3 folds, OOF-only
+selection), in `runs/experiments/summary.{md,json}`:
+
+| Arm | change | OOF F1 / IoU (TTA) | verdict |
+|---|---|---|---|
+| baseline seed-0 + TTA | — | 0.3476 / 0.2104 | — |
+| A regularisation | lr 1e-4, wd 1e-2, dropout 0.25 | 0.3485 / 0.2110 | neutral |
+| B augmentation | radiometric jitter 0.15 + Gaussian noise 0.05 | 0.3678 / 0.2253 | best seed-0 |
+| C loss/recall | Dice 0.7 + pos_weight cap 20 | 0.3558 / 0.2164 | minor |
+
+Augmentation improved seed 0 alone, but the full 9-model augmentation ensemble did **not**
+beat the original 9-model ensemble (OOF 0.3811 vs 0.3894; test 0.5812 vs 0.5936).
+Therefore the final Stage-1 model is the **original 3-fold × 3-seed ensemble + TTA at
+`tau1 = 0.30`** (see `configs/inference.yaml`).
+
 ## Independent ground-truth evaluation
 
 Two external, never-trained-on ground-truth checks complement the in-domain val/test
@@ -263,6 +300,25 @@ both external checks after freezing the best checkpoints. External-eval outputs 
 included in `runs/eval/` and the bundle. Caveats: the remapped 9-class scheme is close
 but not identical to WorldCover, and both external datasets are independent of model
 training/selection.
+
+**Extended DW300 evaluation** (`scripts/evaluate_dynamicworld300_extended.py`,
+`runs/eval/dynamicworld300_extended/`) adds deployment-parity tiled inference, all 3
+seeds, scene-level uncertainty and mapping sensitivity:
+
+| mode (mean ± std, 3 seeds) | mIoU (present) | mIoU (support ≥0.5%) | pixel accuracy |
+|---|---|---|---|
+| patch (2×2 crops) | 0.2658 ± 0.0081 | 0.2658 ± 0.0081 | 0.5349 ± 0.0051 |
+| tiled (full-scene 256/128) | 0.2676 ± 0.0091 | 0.2676 ± 0.0091 | 0.5387 ± 0.0068 |
+
+- Tiled mIoU scene-bootstrap 95% CI (mean across seeds): `[0.229, 0.302]`; pixel accuracy
+  `[0.455, 0.619]`. Per-seed tiled mIoU: s0 0.2781, s1 0.2615, s2 0.2631.
+- Mapping sensitivity (seed 2, tiled): 9-class remap mIoU 0.2631 / acc 0.5377;
+  `exclude_shrubland_snow` 0.3579 / 0.6257; `ignore_flooded_and_shrub` 0.3453 / 0.6317
+  — shrubland and snow are never predicted (absent from training).
+- Confidence coverage / selective accuracy at `cmin` (seed 2, tiled): 0.5 → 97.2% coverage
+  / 54.7% correct; 0.7 → 84.8% / 58.3%; 0.9 → 66.6% / 65.4%; 0.99 → 40.0% / 81.7%.
+- Per-scene CSV, per-class bootstrap CIs and a visual-audit montage are in
+  `runs/eval/dynamicworld300_extended/`.
 
 ## Real-world AOI output schema
 
@@ -287,6 +343,26 @@ per-pixel model outputs for AI-agent summaries:
 predictions, not ground truth). Probabilities are stored with `-1.0` at nodata pixels.
 `--no-extra-outputs` on `run_inference.py` writes only `state.tif`, review, summary and
 manifest.
+
+**AOI v1 → v2 comparison (same original 7 AOIs, same Stage-2 `s2`).** v1 used the single
+`f0_s2` checkpoint at `tau1=0.50`; v2 uses the OOF-selected 9-model ensemble + TTA at
+`tau1=0.30`. The v1 outputs are preserved at `data/real_world_aoi_v1/` (and in the v1
+bundle); new AOIs outside this set are not used.
+
+| AOI | v1 changed | v1 confident ha | v2 changed | v2 confident ha |
+|---|---|---|---|---|
+| in_32ULV | 1.06% | 27.8 | 1.70% | 43.4 |
+| in_32ULU | 0.06% | 1.45 | 0.51% | 13.3 |
+| out_bordeaux | 3.39% | 88.1 | 2.42% | 62.0 |
+| out_grenoble | 0.69% | 18.1 | 1.05% | 27.3 |
+| out_orleans | 1.71% | 42.7 | 1.56% | 37.9 |
+| out_amsterdam | 0.30% | 7.8 | 0.84% | 21.6 |
+| out_hyderabad | 6.71% | 174.8 | 12.24% | 314.2 |
+
+v2 recovers noticeably more change (especially `in_32ULU` and Hyderabad) as expected
+from higher Stage-1 recall; Bordeaux's water→cropland/bare artifact drops out of the top
+transitions. `in_32ULU` v2 additions are mostly grassland/cropland same-season changes
+and should be checked visually; AOI outputs remain qualitative (no ground truth).
 
 ## Running the project
 
@@ -328,15 +404,12 @@ python scripts/make_report.py --checkpoint runs/stage2/s0/ckpt_best.pt --device 
 python scripts/run_inference.py --config configs/inference.yaml --t1 T1.tif --t2 T2.tif --out state.tif
 python scripts/collect_outputs.py --runs-dir runs --aoi-root data/real_world_aoi --out outputs_bundle.tar.gz
 
-# real-world AOI validation (10 AOIs in configs/aoi_validation.json; outputs under data/real_world_aoi/)
-# 7 European/Indian 512x512 AOIs + 3 Hyderabad 1024x1024 AOIs (Sunnam Cheruvu, Kokapet/Neopolis,
-# Tukkuguda/Raviryal; 2023 -> 2026). Window size is per-AOI (`size`).
+# Stage-1 OOF ensemble/TTA evaluation + targeted retraining experiments (OOF-only arms)
+python scripts/evaluate_stage1_ensemble.py --runs-dir runs/stage1 --out-dir runs/stage1/ensemble_eval --device cuda
+python scripts/run_stage1_experiments.py --out-root runs/experiments --device cuda
+
+# real-world AOI validation (the original 7 AOIs in configs/aoi_validation.json; outputs under data/real_world_aoi/)
 python scripts/fetch_aoi_pair.py
-# read-only pre-download SCL gate (no writes; exits non-zero if the window has cloud/bad SCL)
-python scripts/fetch_aoi_pair.py --check --names in_sunnam_cheruvu
-python scripts/fetch_aoi_pair.py --check --tile 44QKE --lon 78.4032963 --lat 17.4522927 --size 1024 \
-  --early-date 2023-10-25 --early-granule S2B_44QKE_20231025_0_L2A \
-  --late-date 2026-12-13 --late-granule S2C_44QKE_20261213_0_L2A
 python scripts/run_inference.py --config configs/inference.yaml \
   --t1 data/real_world_aoi/out_hyderabad/T1.tif --t2 data/real_world_aoi/out_hyderabad/T2.tif \
   --scl1 data/real_world_aoi/out_hyderabad/SCL1.tif --scl2 data/real_world_aoi/out_hyderabad/SCL2.tif \
@@ -348,13 +421,16 @@ python scripts/aoi_report.py
 # external ground-truth evaluation with frozen best checkpoints
 python scripts/evaluate_dynamicworld300.py --config configs/external_eval.yaml \
   --checkpoint runs/stage2/best/ckpt_best.pt --out-dir runs/eval/dynamicworld300 --device cuda
+python scripts/evaluate_dynamicworld300_extended.py --config configs/external_eval.yaml \
+  --checkpoints runs/stage2/s0/ckpt_best.pt runs/stage2/s1/ckpt_best.pt runs/stage2/s2/ckpt_best.pt \
+  --out-dir runs/eval/dynamicworld300_extended --device cuda
 python scripts/make_report.py --checkpoint runs/stage1/best/ckpt_best.pt \
   --splits test --out-dir runs/eval/oscd_test --device cuda
 ```
 
 `run_inference.py` expects four-band `[B2, B3, B4, B8]` GeoTIFFs with the same CRS,
-transform and shape; checkpoint paths, `tau1`, `cmin`, window size and stride live in
-`configs/inference.yaml`.
+transform and shape. `configs/inference.yaml` lists the Stage-1 ensemble checkpoints,
+`tta`, and `tau1` (0.30); Stage 2 uses `runs/stage2/best/ckpt_best.pt`, `cmin=0.5`.
 
 ## Repository layout
 
@@ -365,7 +441,9 @@ scripts/            fetch_oscd · inspect_oscd · fetch_worldcover · ingest_wor
                     compute_norm_stats · validate_data · train_stage1 · train_stage2 ·
                     evaluate_stage1 · evaluate_stage2 · make_report · aggregate_runs ·
                     run_gpu_pipeline · collect_outputs · run_inference · fetch_aoi_pair ·
-                    aoi_report · fetch_dynamicworld300 · evaluate_dynamicworld300
+                    aoi_report · fetch_dynamicworld300 · evaluate_dynamicworld300 ·
+                    evaluate_dynamicworld300_extended · evaluate_stage1_ensemble ·
+                    run_stage1_experiments
 src/scd/
   contracts.py      band order, output codes, tile/downsample constants
   config.py         YAML → validated Config dataclass
@@ -373,6 +451,7 @@ src/scd/
   seed.py           deterministic seeding
   aggregate.py      per-epoch CSV, run summaries, curves, validation-only checkpoint selection
   eval_external.py  Dynamic World 300 band/label/SCL helpers + patch dataset
+  stage1_ensemble.py Stage-1 member/ensemble probability maps + dihedral TTA helpers
   data/             preprocessing, augmentation, tiling, OSCD and WorldCover datasets,
                     parallel range downloader, AOI helpers (SCL mask, RGB preview)
   models/           U-Net blocks, UNet, SiameseUNet, build_model factory
@@ -381,8 +460,8 @@ src/scd/
   training/         engine.py (loop, AMP, schedule, early stop), checkpoint.py, monitor.py
   report.py         checkpoint evaluation, report.json/md, plots
   evaluate.py       stage evaluation, tiled probability maps, threshold sweep
-  inference.py      composition, model-output/summary writers, GeoTIFF writers
-tests/              75 unit tests
+  inference.py      composition, ensemble-prob override, model-output/summary writers, GeoTIFF writers
+tests/              84 unit tests
 ```
 
 Design notes and decision records live in `docs/plan/` (not tracked in git).

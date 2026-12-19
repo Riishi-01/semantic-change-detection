@@ -35,24 +35,6 @@
       "name": "out_hyderabad", "region": "out", "tile": "44QKE", "row": 8512, "col": 2422,
       "early": {"date": "2020-03-29", "granule": "S2A_44QKE_20200329_1_L2A"},
       "late": {"date": "2024-03-23", "granule": "S2B_44QKE_20240323_0_L2A"}
-    },
-    {
-      "name": "in_sunnam_cheruvu", "region": "in", "tile": "44QKE", "row": 6344, "col": 1908,
-      "size": 1024, "lon": 78.4032963, "lat": 17.4522927,
-      "early": {"date": "2023-10-25", "granule": "S2B_44QKE_20231025_0_L2A"},
-      "late": {"date": "2026-12-13", "granule": "S2C_44QKE_20261213_0_L2A"}
-    },
-    {
-      "name": "in_kokapet_neopolis", "region": "in", "tile": "44QKE", "row": 6808, "col": 860,
-      "size": 1024, "lon": 78.305207, "lat": 17.409208,
-      "early": {"date": "2023-02-02", "granule": "S2A_44QKE_20230202_0_L2A"},
-      "late": {"date": "2026-02-21", "granule": "S2B_44QKE_20260221_0_L2A"}
-    },
-    {
-      "name": "in_tukkuguda_raviryal", "region": "in", "tile": "44QKE", "row": 8874, "col": 2598,
-      "size": 1024, "lon": 78.47123, "lat": 17.224782,
-      "early": {"date": "2023-02-02", "granule": "S2A_44QKE_20230202_0_L2A"},
-      "late": {"date": "2026-02-21", "granule": "S2B_44QKE_20260221_0_L2A"}
     }
   ]
 }

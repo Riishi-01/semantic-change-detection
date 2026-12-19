@@ -130,7 +130,13 @@ def main() -> None:
                 if p.is_file():
                     _add_file(tar, p, f"{runs_base}/experiments/{name}")
             for sub in sorted(p for p in exp_dir.iterdir() if p.is_dir() and not p.name.startswith("_")):
-                for subname in ("oof_eval/report.json", "oof_eval/report.md", "oof_eval/selection.json"):
+                for subname in (
+                    "oof_eval/report.json", "oof_eval/report.md", "oof_eval/selection.json",
+                    "oof_eval/per_city_oof.csv",
+                    "ensemble_eval/report.json", "ensemble_eval/report.md", "ensemble_eval/selection.json",
+                    "ensemble_eval/per_city_oof.csv", "ensemble_eval/per_city_test.csv",
+                    "ensemble_eval/sweep_oof.png", "ensemble_eval/sweep_test.png",
+                ):
                     p = sub / subname
                     if p.is_file():
                         _add_file(tar, p, f"{runs_base}/experiments/{sub.name}/{subname}")
