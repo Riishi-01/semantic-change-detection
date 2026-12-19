@@ -54,7 +54,7 @@ def main() -> None:
     # Raw retraining-experiment checkpoints stay on the instance; their summaries/reports
     # are added below as small documentation files.
     run_dirs = [rd for rd in all_manifest_dirs
-                if rd.relative_to(runs_dir).parts[0] not in ("experiments",)]
+                if rd.relative_to(runs_dir).parts[0] not in ("experiments", "_pipeline")]
     if not run_dirs:
         raise SystemExit(f"no runs with manifest.json under {runs_dir}")
 
