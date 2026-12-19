@@ -293,7 +293,7 @@ manifest.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,eval]"               # eval extra = huggingface_hub + pyarrow
-pytest                                    # 75 unit tests, no data or GPU needed
+pytest                                    # 84 unit tests, no data or GPU needed
 ```
 
 ```bash
@@ -328,8 +328,15 @@ python scripts/make_report.py --checkpoint runs/stage2/s0/ckpt_best.pt --device 
 python scripts/run_inference.py --config configs/inference.yaml --t1 T1.tif --t2 T2.tif --out state.tif
 python scripts/collect_outputs.py --runs-dir runs --aoi-root data/real_world_aoi --out outputs_bundle.tar.gz
 
-# real-world AOI validation (7 AOIs in configs/aoi_validation.json; outputs under data/real_world_aoi/)
+# real-world AOI validation (10 AOIs in configs/aoi_validation.json; outputs under data/real_world_aoi/)
+# 7 European/Indian 512x512 AOIs + 3 Hyderabad 1024x1024 AOIs (Sunnam Cheruvu, Kokapet/Neopolis,
+# Tukkuguda/Raviryal; 2023 -> 2026). Window size is per-AOI (`size`).
 python scripts/fetch_aoi_pair.py
+# read-only pre-download SCL gate (no writes; exits non-zero if the window has cloud/bad SCL)
+python scripts/fetch_aoi_pair.py --check --names in_sunnam_cheruvu
+python scripts/fetch_aoi_pair.py --check --tile 44QKE --lon 78.4032963 --lat 17.4522927 --size 1024 \
+  --early-date 2023-10-25 --early-granule S2B_44QKE_20231025_0_L2A \
+  --late-date 2026-12-13 --late-granule S2C_44QKE_20261213_0_L2A
 python scripts/run_inference.py --config configs/inference.yaml \
   --t1 data/real_world_aoi/out_hyderabad/T1.tif --t2 data/real_world_aoi/out_hyderabad/T2.tif \
   --scl1 data/real_world_aoi/out_hyderabad/SCL1.tif --scl2 data/real_world_aoi/out_hyderabad/SCL2.tif \
