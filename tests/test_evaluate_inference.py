@@ -32,6 +32,22 @@ def test_compose_pair_maps_smoke():
     assert set(np.unique(out["state"]).tolist()) == {1}  # all changed -> class index 0 -> code 1
 
 
+def test_compose_pair_maps_accepts_precomputed_stage1_prob():
+    t1 = torch.zeros(4, 256, 256)
+    t2 = torch.zeros(4, 256, 256)
+    stats = {"reflectance": {"offset": 0, "scale": 10000}, "clip_lo": [0] * 4, "clip_hi": [1] * 4,
+             "mu": [0.5] * 4, "sigma": [0.1] * 4}
+    prob = torch.zeros(1, 256, 256)
+    out = compose_pair_maps(t1, t2, None, _DummyStage2(), None, stats, torch.device("cpu"),
+                            stage1_prob=prob)
+    assert set(np.unique(out["state"]).tolist()) == {0}
+    assert np.allclose(out["change_prob"], 0.0)
+    prob2 = torch.ones(256, 256)
+    out2 = compose_pair_maps(t1, t2, None, _DummyStage2(), None, stats, torch.device("cpu"),
+                             stage1_prob=prob2)
+    assert set(np.unique(out2["state"]).tolist()) == {1}
+
+
 def test_sweep_threshold_finds_perfect_threshold():
     probs = [torch.tensor([[[0.1, 0.1, 0.9, 0.9]]])]  # [1, 1, 4]
     masks = [torch.tensor([[0, 0, 1, 1]])]

@@ -50,7 +50,11 @@ def main() -> None:
     args = ap.parse_args()
 
     runs_dir = Path(args.runs_dir)
-    run_dirs = sorted({p.parent for p in runs_dir.rglob("manifest.json")})
+    all_manifest_dirs = sorted({p.parent for p in runs_dir.rglob("manifest.json")})
+    # Raw retraining-experiment checkpoints stay on the instance; their summaries/reports
+    # are added below as small documentation files.
+    run_dirs = [rd for rd in all_manifest_dirs
+                if rd.relative_to(runs_dir).parts[0] not in ("experiments",)]
     if not run_dirs:
         raise SystemExit(f"no runs with manifest.json under {runs_dir}")
 
@@ -111,6 +115,25 @@ def main() -> None:
                 if f.is_file() and not f.name.startswith("."):
                     rel = f.relative_to(runs_dir).as_posix()
                     _add_file(tar, f, f"{runs_base}/{rel}")
+        # Stage-1 OOF ensemble/TTA evaluation reports and curves.
+        ens_dir = runs_dir / "stage1" / "ensemble_eval"
+        if ens_dir.is_dir():
+            for f in sorted(ens_dir.rglob("*")):
+                if f.is_file() and not f.name.startswith("."):
+                    rel = f.relative_to(runs_dir).as_posix()
+                    _add_file(tar, f, f"{runs_base}/{rel}")
+        # Stage-1 retraining experiment summaries + per-arm OOF reports (no raw checkpoints).
+        exp_dir = runs_dir / "experiments"
+        if exp_dir.is_dir():
+            for name in ("summary.json", "summary.md"):
+                p = exp_dir / name
+                if p.is_file():
+                    _add_file(tar, p, f"{runs_base}/experiments/{name}")
+            for sub in sorted(p for p in exp_dir.iterdir() if p.is_dir() and not p.name.startswith("_")):
+                for subname in ("oof_eval/report.json", "oof_eval/report.md", "oof_eval/selection.json"):
+                    p = sub / subname
+                    if p.is_file():
+                        _add_file(tar, p, f"{runs_base}/experiments/{sub.name}/{subname}")
         # External ground-truth evaluation reports (Dynamic World 300, OSCD test).
         eval_dir = runs_dir / "eval"
         if eval_dir.is_dir():

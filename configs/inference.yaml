@@ -1,8 +1,19 @@
 # Stage-3 integration inference (docs/plan/03_integration_pipeline.md).
+# Stage 1: OOF-selected 3-fold x 3-seed ensemble + dihedral TTA, tau1 chosen on OOF (max F1).
 stage1:
   config: configs/stage1_oscd.yaml
-  checkpoint: runs/stage1/best/ckpt_best.pt
-  tau1: 0.5            # frozen from validation (OOF sweep); report at 0.5 as well
+  checkpoints:
+    - runs/stage1/f0_s0/ckpt_best.pt
+    - runs/stage1/f0_s1/ckpt_best.pt
+    - runs/stage1/f0_s2/ckpt_best.pt
+    - runs/stage1/f1_s0/ckpt_best.pt
+    - runs/stage1/f1_s1/ckpt_best.pt
+    - runs/stage1/f1_s2/ckpt_best.pt
+    - runs/stage1/f2_s0/ckpt_best.pt
+    - runs/stage1/f2_s1/ckpt_best.pt
+    - runs/stage1/f2_s2/ckpt_best.pt
+  tta: true
+  tau1: 0.30
 stage2:
   config: configs/stage2_worldcover.yaml
   checkpoint: runs/stage2/best/ckpt_best.pt

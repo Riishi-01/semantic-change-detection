@@ -23,11 +23,30 @@ def _fmt_top(items: list[dict], limit: int = 3) -> str:
     return "; ".join(parts)
 
 
+def _selection_line(label: str, sel: dict) -> str:
+    if "members" in sel:  # Stage-1 ensemble selection.json
+        oof = sel.get("oof_at_tau") or {}
+        test = sel.get("test_at_tau") or {}
+        members = sel.get("members") or []
+        return (
+            f"- **{label}:** ensemble `{sel.get('variant')}` — {len(members)} checkpoint(s), "
+            f"TTA={bool(sel.get('tta'))}, tau1={float(sel.get('tau1', 0)):.2f}; "
+            f"OOF F1 {float(oof.get('f1', 0)):.4f} / IoU {float(oof.get('iou', 0)):.4f}; "
+            f"test F1 {float(test.get('f1', 0)):.4f} / IoU {float(test.get('iou', 0)):.4f}"
+        )
+    return (
+        f"- **{label}:** `{sel.get('source_run')}` — epoch {sel.get('best_epoch')}, "
+        f"{sel.get('metric_key')} {float(sel.get('metric_value', 0)):.4f} "
+        f"(seed {sel.get('seed')}, fold {sel.get('fold')})"
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", default="configs/aoi_validation.json")
     ap.add_argument("--aoi-root", default="data/real_world_aoi")
-    ap.add_argument("--stage1-selection", default="runs/stage1/best/selection.json")
+    ap.add_argument("--stage1-selection", default=None,
+                    help="default: runs/stage1/ensemble_eval/selection.json if present, else runs/stage1/best/selection.json")
     ap.add_argument("--stage2-selection", default="runs/stage2/best/selection.json")
     args = ap.parse_args()
 
@@ -73,18 +92,16 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(rows)
 
-    sel1 = _load_selection(args.stage1_selection)
+    sel1 = _load_selection(args.stage1_selection) if args.stage1_selection else None
+    if sel1 is None:
+        sel1 = _load_selection("runs/stage1/ensemble_eval/selection.json") or _load_selection("runs/stage1/best/selection.json")
     sel2 = _load_selection(args.stage2_selection)
     md = ["# Real-world AOI validation — summary", ""]
     if sel1 or sel2:
         md += ["## Selected checkpoints", ""]
         for label, sel in (("Stage 1 (change)", sel1), ("Stage 2 (semantic)", sel2)):
             if sel:
-                md.append(
-                    f"- **{label}:** `{sel.get('source_run')}` — epoch {sel.get('best_epoch')}, "
-                    f"{sel.get('metric_key')} {float(sel.get('metric_value', 0)):.4f} "
-                    f"(seed {sel.get('seed')}, fold {sel.get('fold')})"
-                )
+                md.append(_selection_line(label, sel))
         md.append("")
 
     md += [

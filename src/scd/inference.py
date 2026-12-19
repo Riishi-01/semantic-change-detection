@@ -65,9 +65,9 @@ def compose(
 def compose_pair_maps(
     t1: torch.Tensor,
     t2: torch.Tensor,
-    model1: torch.nn.Module,
+    model1: torch.nn.Module | None,
     model2: torch.nn.Module,
-    stats1: dict,
+    stats1: dict | None,
     stats2: dict,
     device: torch.device,
     tau1: float = 0.5,
@@ -76,6 +76,7 @@ def compose_pair_maps(
     stride: int = 128,
     nodata: np.ndarray | torch.Tensor | None = None,
     with_from: bool = True,
+    stage1_prob: np.ndarray | torch.Tensor | None = None,
 ) -> dict:
     """Full Stage-3 composition on one raw-DN pair ``[4,H,W]``.
 
@@ -83,6 +84,10 @@ def compose_pair_maps(
     Stage 2: normalise (stats2) -> tiled softmax on T2 -> ``to`` class + confidence.
     When ``with_from`` is true, Stage 2 is also applied to T1 -> predicted ``from``
     class + confidence (so changed pixels can be summarised as from -> to).
+
+    ``stage1_prob`` optionally supplies a precomputed change-probability map ``[H,W]`` or
+    ``[1,H,W]`` (e.g. from a Stage-1 checkpoint ensemble + TTA); when given, ``model1``
+    and ``stats1`` are not used.
 
     Returns the legacy keys ``state``, ``mask``, ``class_map``, ``confidence`` (class
     indices are 0..10; add 1 for output state codes), plus ``change_prob``,
@@ -92,11 +97,21 @@ def compose_pair_maps(
     from .data.preprocessing import apply_normalisation
     from .evaluate import stage1_scene_probs, tiled_probability_map
 
-    model1.eval()
     model2.eval()
-    p1 = stage1_scene_probs(model1, t1, t2, device, window, stride, norm_stats=stats1)
-    change_prob = p1[0].detach().cpu().numpy().astype(np.float32)
-    mask = p1[0] >= tau1
+    if stage1_prob is None:
+        if model1 is None:
+            raise ValueError("compose_pair_maps needs model1 or stage1_prob")
+        model1.eval()
+        p1 = stage1_scene_probs(model1, t1, t2, device, window, stride, norm_stats=stats1)
+        probs_t = p1[0].detach().cpu()
+    else:
+        probs_t = torch.as_tensor(stage1_prob, dtype=torch.float32).detach().cpu()
+        if probs_t.ndim == 3:
+            probs_t = probs_t[0]
+        if tuple(probs_t.shape) != tuple(t1.shape[-2:]):
+            raise ValueError(f"stage1_prob shape {tuple(probs_t.shape)} != image shape {tuple(t1.shape[-2:])}")
+    change_prob = probs_t.numpy().astype(np.float32)
+    mask = probs_t >= float(tau1)
 
     def stage2_probs(image: torch.Tensor) -> torch.Tensor:
         image_s = apply_normalisation(image, stats2)

@@ -50,6 +50,7 @@ from scd.inference import (
     write_review_png,
 )
 from scd.models.factory import build_model
+from scd.stage1_ensemble import Stage1Member, stage1_ensemble_probs
 from scd.training.checkpoint import load_checkpoint
 
 BAND_NAMES = [INDEX_TO_NAME[i] for i in range(NUM_CLASSES)]
@@ -137,16 +138,25 @@ def main() -> None:
     else:
         device = torch.device("cpu")
 
-    c1 = load_checkpoint(inf["stage1"]["checkpoint"], map_location="cpu")
+    s1_cfg = inf["stage1"]
+    stage1_paths = list(s1_cfg.get("checkpoints") or [s1_cfg["checkpoint"]])
+    stage1_tta = bool(s1_cfg.get("tta", False))
+    c1_list = [load_checkpoint(p, map_location="cpu") for p in stage1_paths]
+    for p, c in zip(stage1_paths, c1_list):
+        if c.get("manifest", {}).get("module") != "stage1":
+            raise ValueError(f"{p} is not a stage1 checkpoint")
     c2 = load_checkpoint(inf["stage2"]["checkpoint"], map_location="cpu")
-    cfg1, cfg2 = Config.from_yaml(inf["stage1"]["config"]), Config.from_yaml(inf["stage2"]["config"])
-    m1 = build_model(cfg1)
-    m1.load_state_dict(c1["model"])
-    m1.to(device).eval()
+    cfg1, cfg2 = Config.from_yaml(s1_cfg["config"]), Config.from_yaml(inf["stage2"]["config"])
+    stage1_members: list[Stage1Member] = []
+    for p, c in zip(stage1_paths, c1_list):
+        m = build_model(cfg1)
+        m.load_state_dict(c["model"])
+        m.to(device).eval()
+        stage1_members.append(Stage1Member(name=str(p), model=m, norm_stats=c["manifest"]["norm_stats"]))
     m2 = build_model(cfg2)
     m2.load_state_dict(c2["model"])
     m2.to(device).eval()
-    stats1, stats2 = c1["manifest"]["norm_stats"], c2["manifest"]["norm_stats"]
+    stats2 = c2["manifest"]["norm_stats"]
 
     t1_np, prof1 = _read_raster(args.t1)
     t2_np, prof2 = _read_raster(args.t2)
@@ -167,9 +177,13 @@ def main() -> None:
 
     tau1, cmin = float(inf["stage1"]["tau1"]), float(inf["cmin"])
     window, stride = int(inf["window_size"]), int(inf["stride"])
+    stage1_prob = stage1_ensemble_probs(
+        stage1_members, t1, t2, device, window=window, stride=stride, tta=stage1_tta,
+    )
     result = compose_pair_maps(
-        t1, t2, m1, m2, stats1, stats2, device,
+        t1, t2, None, m2, None, stats2, device,
         tau1=tau1, cmin=cmin, window=window, stride=stride, nodata=nodata, with_from=True,
+        stage1_prob=stage1_prob,
     )
     state = result["state"]
     out_path = Path(args.out)
@@ -229,11 +243,15 @@ def main() -> None:
         summary["aoi"] = {
             k: aoi_meta.get(k) for k in ("name", "region", "tile", "row", "col", "size", "crs", "early", "late")
         }
+    s1_infos = [_checkpoint_info(p, c) for p, c in zip(stage1_paths, c1_list)]
     summary["provenance"] = {
         "thresholds": {"tau1": tau1, "cmin": cmin},
         "window_size": window,
         "stride": stride,
-        "stage1_checkpoint": _checkpoint_info(inf["stage1"]["checkpoint"], c1),
+        "stage1_checkpoint": s1_infos[0],
+        "stage1_checkpoints": s1_infos,
+        "stage1_ensemble_size": len(s1_infos),
+        "stage1_tta": stage1_tta,
         "stage2_checkpoint": _checkpoint_info(inf["stage2"]["checkpoint"], c2),
         "inference_config": str(args.config),
         "band_order": ["B2", "B3", "B4", "B8"],
