@@ -76,11 +76,13 @@ If the same spot was built-up on both dates, Stage 1 gives `P1 < τ1` and the pi
 regardless of what Stage 2 predicts. If Stage 1 flags a change but Stage 2 is unsure
 (`M2 < 0.5`), the pixel is 12 (ambiguous), not a class.
 
-**Which date carries the class map.** Stage 2 is a single-date segmenter, and in the
-implemented pipeline (`compose_pair_maps`) it runs on T2 only. What exists per date: for
-10 May 2025, a full 11-class map `C2` with confidence `M2`; for 10 May 2024, no class
-map — the earlier date enters only as the second input of the Siamese U-Net. The output
-therefore states "changed → built-up" (code 5); it does not state the pre-change class.
+**Which date carries the class map.** Stage 2 is a single-date segmenter. The composed
+state raster uses its T2 prediction: it states "changed → built-up" (code 5), not the
+pre-change class. `compose_pair_maps` additionally runs the same frozen Stage 2 on T1 to
+produce a predicted **from** class map (and 11-class T1 probabilities/confidence), so
+the saved AOI outputs can report per-pixel `from → to` transitions and an 11×11 matrix.
+The pre-change class is a model prediction, not ground truth, and never changes the
+composed `state.tif`.
 
 ## System architecture
 
@@ -132,7 +134,7 @@ flowchart TB
 | Head | `Conv1×1` → 1 logit per pixel (no sigmoid in the model) |
 | Parameters | 9.81 M |
 
-Training (`configs/stage1_oscd.yaml`): loss `0.5·BCEWithLogits(pos_weight = min(neg/pos, 10)) + 0.5·(1 − soft Dice)`, where `pos_weight` is computed from the fold's training masks; AdamW lr 3e-4, weight decay 1e-3; linear warmup 3 epochs → cosine to 1e-6 over 80 epochs; batch 8 pairs (16 image passes), 1,024 random 256×256 crops per epoch, 50% change-positive (changed-pixel fraction > 0.5%); dihedral augmentation applied identically to T1, T2 and the mask; gradient clipping 1.0; fp16 AMP + GradScaler; early stopping on validation IoU, patience 15; 3 seeds.
+Training (`configs/stage1_oscd.yaml`, config default 80 epochs / patience 15; the GPU pipeline overrides to 200 epochs / patience 30 via `--epochs` / `--early-stop-patience`, stored in each manifest): loss `0.5·BCEWithLogits(pos_weight = min(neg/pos, 10)) + 0.5·(1 − soft Dice)`, where `pos_weight` is computed from the fold's training masks; AdamW lr 3e-4, weight decay 1e-3; linear warmup 3 epochs → cosine to 1e-6 over the epoch horizon; batch 8 pairs (16 image passes), 1,024 random 256×256 crops per epoch, 50% change-positive (changed-pixel fraction > 0.5%); dihedral augmentation applied identically to T1, T2 and the mask; gradient clipping 1.0; fp16 AMP + GradScaler; early stopping on validation IoU; 3 seeds.
 
 ### Stage 2 — Semantic U-Net (11 classes)
 
@@ -148,7 +150,7 @@ Training (`configs/stage1_oscd.yaml`): loss `0.5·BCEWithLogits(pos_weight = min
 The default config uses base 32 (`encoder_widths: [32, 64, 128, 256]`); base 64
 (`[64, 128, 256, 512]`) is available in the same config file.
 
-Training (`configs/stage2_worldcover.yaml`): loss `0.3·CE(class weights, ignore_index=255) + 0.7·(1 − macro soft Dice over classes present)`; class weights are the median-frequency balance clipped to `[0.1, 10]`; AdamW lr 3e-4, weight decay 1e-4; linear warmup 1 epoch → cosine to 1e-6 over 60 epochs; batch 16; dihedral augmentation; gradient clipping 1.0; fp16 AMP + GradScaler; early stopping on validation mIoU, patience 15; 3 seeds.
+Training (`configs/stage2_worldcover.yaml`, config default 60 epochs / patience 15; the GPU pipeline overrides to 150 epochs / patience 30 via `--epochs` / `--early-stop-patience`, stored in each manifest): loss `0.3·CE(class weights, ignore_index=255) + 0.7·(1 − macro soft Dice over classes present)`; class weights are the median-frequency balance clipped to `[0.1, 10]`; AdamW lr 3e-4, weight decay 1e-4; linear warmup 1 epoch → cosine to 1e-6 over the epoch horizon; batch 16; dihedral augmentation; gradient clipping 1.0; fp16 AMP + GradScaler; early stopping on validation mIoU; 3 seeds.
 
 ### Stage 3 — Composition (no learning)
 
@@ -190,7 +192,9 @@ prints per-city shape, DN range and change fraction. Validation is city-grouped:
 **Stage 2 — ESA WorldCover 2020 v100 + Sentinel-2 L2A.** AOI: MGRS tiles `32ULV` and
 `32ULU`. `fetch_worldcover.py` picks the lowest-`eo:cloud_cover` summer 2020 granule per
 tile from the public `sentinel-cogs` bucket (`B02`, `B03`, `B04`, `B08`, `SCL`) plus the
-covering WorldCover tiles. `ingest_worldcover.py` reprojects WorldCover to the S2 grid
+covering WorldCover tiles. Large files are downloaded with the resumable parallel
+HTTP-range downloader in `src/scd/data/download.py` (`--connections`, default 12), since
+the Vast.ai link throttles a single long-lived stream. `ingest_worldcover.py` reprojects WorldCover to the S2 grid
 (nearest), maps codes 10..100 → 0..10 and 0/other → 255, drops windows with more than 5%
 cloud/nodata/ignore pixels, and stores 256×256 `.npz` patches (`image` uint16
 `[4, 256, 256]`, `label` uint8 `[256, 256]`) with a manifest: 3,020 patches —
@@ -218,34 +222,78 @@ same transform (`apply_normalisation`).
   split hash, epoch and metric (`src/scd/training/checkpoint.py`). The loop in
   `src/scd/training/engine.py` handles AMP, warmup + cosine schedule, gradient clipping,
   early stopping and best-checkpoint selection.
-- **Monitoring and reports.** Every epoch appends to `history.jsonl` and rewrites
-  `curves.png` (training loss + validation metrics) in the run directory.
-  `scripts/make_report.py --checkpoint <ckpt>` evaluates the checkpoint and writes
-  `report.json`, `report.md`, per-class IoU and confusion-matrix plots (Stage 2) or the
-  threshold-sweep plot (Stage 1). `scripts/collect_outputs.py` bundles checkpoints,
-  manifests, logs, history, plots and reports into `outputs_bundle.tar.gz` with a
-  `runs_summary.csv`.
+- **Monitoring and reports.** Every epoch appends to `history.jsonl` (train loss, lr,
+  epoch seconds and all validation metrics — Stage 2: mIoU, support mIoU, pixel accuracy,
+  per-class IoU/support, confusion matrix; Stage 1: F1/IoU/precision/recall at 0.5 and at
+  the best sweep threshold) and rewrites `curves.png` in the run directory.
+  `scripts/make_report.py --checkpoint <ckpt>` writes `report.json`, `report.md`,
+  per-class IoU and confusion-matrix plots (Stage 2) or the threshold-sweep plot
+  (Stage 1). `scripts/aggregate_runs.py` writes `runs/aggregate/epoch_metrics.csv`
+  (one row per run per epoch), `run_summary.csv`, `summary.json`, `summary.md` (mean ± std
+  over seeds/folds, per-class IoU) and aggregate `stage{1,2}_training_curves.png` plots.
+  `scripts/collect_outputs.py` bundles checkpoints, manifests, logs, history, plots,
+  reports, aggregate tables and AOI outputs into `outputs_bundle.tar.gz` with a SHA-256
+  sidecar and `runs_summary.csv`.
+
+  **Automated GPU pipeline.** `scripts/run_gpu_pipeline.py --all` runs the full chain
+  detached (`nohup`): Stage 2 seeds in parallel (`--concurrency 3`), Stage 1 folds × seeds
+  in parallel, `make_report` on every run, aggregation, validation-only checkpoint
+  selection (best Stage-2 val mIoU; best Stage-1 val IoU copied to `runs/<stage>/best/`
+  with `selection.json`), AOI inference, `aoi_report.py` and the output bundle. Completed
+  training runs with `done.json` are skipped on restart; logs are under
+  `runs/_pipeline/`.
+
+## Real-world AOI output schema
+
+Each `data/real_world_aoi/<aoi>/` directory contains the composed state plus all
+per-pixel model outputs for AI-agent summaries:
+
+| File | Content |
+|---|---|
+| `state.tif` | `uint8` composed state: 0 unchanged, 1..11 changed→class, 12 ambiguous, 255 nodata |
+| `stage1_change_prob.tif` | `float32` Stage-1 sigmoid change probability |
+| `stage1_change_mask.tif` | `uint8` 0/1 at `tau1`, 255 nodata |
+| `stage2_t2_class_prob.tif` | `float32` 11 bands: T2 softmax, band k = class code k (`to`) |
+| `stage2_t2_class.tif` / `stage2_t2_confidence.tif` | predicted **to** class (1..11, 255 nodata) and max softmax |
+| `stage2_t1_class_prob.tif` | `float32` 11 bands: T1 softmax (predicted **from**) |
+| `stage2_t1_class.tif` / `stage2_t1_confidence.tif` | predicted **from** class and max softmax |
+| `changed_pixels.csv.gz` | one row per confident changed pixel: row, col, state, from/to code+name, to_confidence, change_prob, area_ha |
+| `summary.json` | counts, areas (ha), class stats (to/from), 11×11 from→to transition matrix + ranked top transitions, confidence/change-probability quantiles, Stage-1 stats, provenance (checkpoints, thresholds, dates) |
+| `outputs_manifest.json` | file SHA-256 hashes, shapes, dtypes, band descriptions, CRS, nodata, provenance |
+| `review.png`, `T1_rgb.png`, `T2_rgb.png` | visual audit previews |
+
+`from` is the Stage-2 argmax on T1 and `to` is the Stage-2 argmax on T2 (both model
+predictions, not ground truth). Probabilities are stored with `-1.0` at nodata pixels.
+`--no-extra-outputs` on `run_inference.py` writes only `state.tif`, review, summary and
+manifest.
 
 ## Running the project
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-pytest                                    # 59 unit tests, no data or GPU needed
+pytest                                    # 69 unit tests, no data or GPU needed
 ```
 
 ```bash
-# data
+# data (fetch_worldcover uses parallel resumable range downloads)
 python scripts/fetch_oscd.py
 python scripts/inspect_oscd.py
 python scripts/fetch_worldcover.py
 python scripts/ingest_worldcover.py
 python scripts/compute_norm_stats.py
+python scripts/fetch_aoi_pair.py
 python scripts/validate_data.py
 
-# training (`--device auto` picks cuda, mps or cpu)
-python scripts/train_stage2.py --config configs/stage2_worldcover.yaml --run-dir runs/stage2/s0 --seed 0 --device auto
-python scripts/train_stage1.py --config configs/stage1_oscd.yaml --fold 0 --run-dir runs/stage1/f0_s0 --seed 0 --device auto
+# one-shot automated GPU pipeline (parallel training, reports, aggregate, AOI, bundle)
+nohup bash -c 'export PATH=/venv/main/bin:$PATH; python scripts/run_gpu_pipeline.py --all' \
+  > runs/_pipeline/launcher.log 2>&1 &
+# defaults: concurrency 3, stage2 150 epochs, stage1 200 epochs, patience 30, workers 4
+
+# individual commands (`--device auto` picks cuda, mps or cpu)
+python scripts/train_stage2.py --config configs/stage2_worldcover.yaml --run-dir runs/stage2/s0 --seed 0 --epochs 150 --early-stop-patience 30 --device auto
+python scripts/train_stage1.py --config configs/stage1_oscd.yaml --fold 0 --run-dir runs/stage1/f0_s0 --seed 0 --epochs 200 --early-stop-patience 30 --device auto
+python scripts/aggregate_runs.py --runs-dir runs
 # overfit-one-batch gate:
 python scripts/train_stage2.py --overfit --max-steps 100 --lr 1e-3 --run-dir runs/stage2/overfit --device auto
 
@@ -254,7 +302,7 @@ python scripts/evaluate_stage2.py --checkpoint runs/stage2/s0/ckpt_best.pt --spl
 python scripts/evaluate_stage1.py --checkpoint runs/stage1/f0_s0/ckpt_best.pt --split test --device auto
 python scripts/make_report.py --checkpoint runs/stage2/s0/ckpt_best.pt --device auto
 python scripts/run_inference.py --config configs/inference.yaml --t1 T1.tif --t2 T2.tif --out state.tif
-python scripts/collect_outputs.py --runs-dir runs --out outputs_bundle.tar.gz
+python scripts/collect_outputs.py --runs-dir runs --aoi-root data/real_world_aoi --out outputs_bundle.tar.gz
 
 # real-world AOI validation (7 AOIs in configs/aoi_validation.json; outputs under data/real_world_aoi/)
 python scripts/fetch_aoi_pair.py
@@ -277,23 +325,25 @@ transform and shape; checkpoint paths, `tau1`, `cmin`, window size and stride li
 configs/            stage1_oscd.yaml · stage2_worldcover.yaml · inference.yaml · aoi_validation.json
 scripts/            fetch_oscd · inspect_oscd · fetch_worldcover · ingest_worldcover ·
                     compute_norm_stats · validate_data · train_stage1 · train_stage2 ·
-                    evaluate_stage1 · evaluate_stage2 · make_report · collect_outputs ·
-                    run_inference · fetch_aoi_pair · aoi_report
+                    evaluate_stage1 · evaluate_stage2 · make_report · aggregate_runs ·
+                    run_gpu_pipeline · collect_outputs · run_inference · fetch_aoi_pair ·
+                    aoi_report
 src/scd/
   contracts.py      band order, output codes, tile/downsample constants
   config.py         YAML → validated Config dataclass
   logging_utils.py  console + per-run file logging
   seed.py           deterministic seeding
+  aggregate.py      per-epoch CSV, run summaries, curves, validation-only checkpoint selection
   data/             preprocessing, augmentation, tiling, OSCD and WorldCover datasets,
-                    AOI helpers (SCL bad-class mask, RGB preview)
+                    parallel range downloader, AOI helpers (SCL mask, RGB preview)
   models/           U-Net blocks, UNet, SiameseUNet, build_model factory
   losses.py         BCE + Dice, CE + Dice
   metrics.py        confusion matrix, IoU, F1, precision/recall, pixel accuracy
   training/         engine.py (loop, AMP, schedule, early stop), checkpoint.py, monitor.py
   report.py         checkpoint evaluation, report.json/md, plots
   evaluate.py       stage evaluation, tiled probability maps, threshold sweep
-  inference.py      composition + GeoTIFF writer
-tests/              64 unit tests
+  inference.py      composition, model-output/summary writers, GeoTIFF writers
+tests/              69 unit tests
 ```
 
 Design notes and decision records live in `docs/plan/` (not tracked in git).

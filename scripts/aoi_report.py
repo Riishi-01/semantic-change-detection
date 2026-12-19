@@ -8,11 +8,27 @@ import csv
 import json
 from pathlib import Path
 
+from scd.data.worldcover_labels import INDEX_TO_NAME
+
+
+def _load_selection(path: str | None) -> dict | None:
+    if not path:
+        return None
+    p = Path(path)
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def _fmt_top(items: list[dict], limit: int = 3) -> str:
+    parts = [f"{it['from']}->{it['to']}:{it['pixels']}" for it in items[:limit]]
+    return "; ".join(parts)
+
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", default="configs/aoi_validation.json")
     ap.add_argument("--aoi-root", default="data/real_world_aoi")
+    ap.add_argument("--stage1-selection", default="runs/stage1/best/selection.json")
+    ap.add_argument("--stage2-selection", default="runs/stage2/best/selection.json")
     args = ap.parse_args()
 
     cfg = json.loads(Path(args.config).read_text())
@@ -27,6 +43,12 @@ def main() -> None:
         sm = json.loads(sm_path.read_text())
         fm = json.loads(fm_path.read_text())
         top = sorted(sm["class_frac_of_changed"].items(), key=lambda kv: -kv[1])[:4]
+        top_named = [
+            (INDEX_TO_NAME.get(int(k) - 1, str(k)), v)
+            for k, v in top if v > 0
+        ]
+        transitions = (sm.get("transitions") or {}).get("top", [])
+        counts = sm.get("counts", {})
         rows.append({
             "aoi": aoi["name"], "region": aoi.get("region"), "tile": aoi["tile"],
             "early_date": fm["early"]["date"], "late_date": fm["late"]["date"],
@@ -36,7 +58,10 @@ def main() -> None:
             "unchanged_frac": round(sm["unchanged_frac"], 4),
             "changed_frac": round(sm["changed_frac"], 4),
             "ambiguous_frac_of_changed": round(sm["ambiguous_frac_of_changed"], 4),
-            "top_classes": "; ".join(f"{k}:{v:.2f}" for k, v in top if v > 0),
+            "confident_changed_pixels": counts.get("confident_changed"),
+            "confident_changed_area_ha": round(sm["areas_ha"]["confident_changed"], 2) if "areas_ha" in sm else None,
+            "top_classes": "; ".join(f"{k}:{v:.2f}" for k, v in top_named),
+            "top_transitions_from_to": _fmt_top(transitions, 5),
         })
 
     if not rows:
@@ -48,17 +73,52 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(rows)
 
-    md = [
-        "# Real-world AOI validation — summary",
+    sel1 = _load_selection(args.stage1_selection)
+    sel2 = _load_selection(args.stage2_selection)
+    md = ["# Real-world AOI validation — summary", ""]
+    if sel1 or sel2:
+        md += ["## Selected checkpoints", ""]
+        for label, sel in (("Stage 1 (change)", sel1), ("Stage 2 (semantic)", sel2)):
+            if sel:
+                md.append(
+                    f"- **{label}:** `{sel.get('source_run')}` — epoch {sel.get('best_epoch')}, "
+                    f"{sel.get('metric_key')} {float(sel.get('metric_value', 0)):.4f} "
+                    f"(seed {sel.get('seed')}, fold {sel.get('fold')})"
+                )
+        md.append("")
+
+    md += [
+        "## Per-AOI state summary",
         "",
-        "| AOI | region | tile | early | late | nodata | changed | ambiguous/changed | top classes (share of changed) |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| AOI | region | tile | early | late | nodata | changed | ambiguous/changed | confident changed (ha) | top classes (share of changed) |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
+        ha = "—" if r["confident_changed_area_ha"] is None else f"{r['confident_changed_area_ha']:.1f}"
         md.append(
             f"| {r['aoi']} | {r['region']} | {r['tile']} | {r['early_date']} | {r['late_date']} | "
-            f"{r['nodata_frac']} | {r['changed_frac']} | {r['ambiguous_frac_of_changed']} | {r['top_classes']} |"
+            f"{r['nodata_frac']} | {r['changed_frac']} | {r['ambiguous_frac_of_changed']} | "
+            f"{ha} | {r['top_classes']} |"
         )
+
+    md += [
+        "",
+        "## Top predicted transitions (from → to, confident changed pixels)",
+        "",
+        "| AOI | top transitions (pixels) |",
+        "|---|---|",
+    ]
+    for r in rows:
+        md.append(f"| {r['aoi']} | {r['top_transitions_from_to'] or '—'} |")
+    md += [
+        "",
+        "Notes: state codes — 0 unchanged, 1..11 changed→class, 12 ambiguous (Stage-1 change "
+        "but Stage-2 confidence below `cmin`), 255 nodata/SCL. `from` is the Stage-2 argmax on "
+        "T1 and `to` is the Stage-2 argmax on T2; both are model predictions, not ground truth. "
+        "Full per-pixel probability/confidence/class rasters, `changed_pixels.csv.gz`, and "
+        "machine-readable `summary.json` / `outputs_manifest.json` are in each AOI directory.",
+        "",
+    ]
     (root / "report.md").write_text("\n".join(md) + "\n")
     print(f"[aoi] wrote {out_csv} and {root / 'report.md'} ({len(rows)} AOIs)")
 

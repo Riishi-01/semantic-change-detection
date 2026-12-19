@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-_SKIP_KEYS = {"epoch", "train_loss", "lr", "n_patches"}
+_SKIP_KEYS = {"epoch", "train_loss", "lr", "epoch_sec", "n_patches"}
 
 
 def append_history(path: str | Path, entry: dict[str, Any]) -> None:

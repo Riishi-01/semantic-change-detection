@@ -28,7 +28,7 @@ from scd.logging_utils import setup_logging
 from scd.losses import stage1_loss
 from scd.models.factory import build_model
 from scd.seed import make_worker_init_fn, seed_everything
-from scd.training.checkpoint import build_manifest
+from scd.training.checkpoint import build_manifest, write_done_marker
 from scd.training.engine import train
 
 
@@ -71,7 +71,10 @@ def main() -> None:
     ap.add_argument("--run-dir", default="runs/stage1/run")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--fold", type=int, default=0, choices=[0, 1, 2])
-    ap.add_argument("--epochs", type=int, default=None)
+    ap.add_argument("--epochs", type=int, default=None,
+                    help="override config epochs (cosine schedule decays over this horizon)")
+    ap.add_argument("--early-stop-patience", type=int, default=None,
+                    help="override config early_stop_patience")
     ap.add_argument("--lr", type=float, default=None)
     ap.add_argument("--max-steps", type=int, default=None)
     ap.add_argument("--overfit", action="store_true", help="overfit-one-batch gate")
@@ -80,6 +83,10 @@ def main() -> None:
     args = ap.parse_args()
 
     cfg = Config.from_yaml(args.config)
+    if args.epochs is not None:
+        cfg.epochs = int(args.epochs)
+    if args.early_stop_patience is not None:
+        cfg.early_stop_patience = int(args.early_stop_patience)
     if args.lr is not None:
         cfg.lr = args.lr
     run_dir = Path(args.run_dir)
@@ -87,7 +94,8 @@ def main() -> None:
     logger = setup_logging(run_dir)
     seed_everything(args.seed)
     device = get_device(args.device)
-    logger.info("device=%s seed=%d fold=%d config=%s", device, args.seed, args.fold, args.config)
+    logger.info("device=%s seed=%d fold=%d config=%s epochs=%d patience=%d",
+                device, args.seed, args.fold, args.config, cfg.epochs, cfg.early_stop_patience)
 
     full = OscdDataset(cfg.data_root, "train")
     folds = city_folds(full.regions, n_folds=3)
@@ -120,8 +128,13 @@ def main() -> None:
 
     def val_fn(m: torch.nn.Module) -> dict:
         r = evaluate_stage1(m, val_ds, device, window=cfg.window_size, stride=cfg.stride, norm_stats=stats)
-        return {"f1": r["f1"], "iou": r["iou"], "best_f1": r["best"]["f1"],
-                "best_iou": r["best"]["iou"], "best_threshold": r["best"]["threshold"]}
+        return {
+            "f1": r["f1"], "iou": r["iou"],
+            "precision": r["precision"], "recall": r["recall"],
+            "best_f1": r["best"]["f1"], "best_iou": r["best"]["iou"],
+            "best_precision": r["best"]["precision"], "best_recall": r["best"]["recall"],
+            "best_threshold": r["best"]["threshold"],
+        }
 
     split_hash = hashlib.sha256(json.dumps({"train": train_regions, "val": val_regions}, sort_keys=True).encode()).hexdigest()[:16]
     manifest = build_manifest(
@@ -149,11 +162,17 @@ def main() -> None:
         return
 
     result = train(model, train_loader, val_fn, loss_fn, optimizer, cfg, device, run_dir,
-                   logger, manifest, metric_key="iou", epochs=args.epochs)
-    logger.info("done: best epoch %d, best val IoU %.4f (F1 %.4f), early_stopped=%s",
+                   logger, manifest, metric_key="iou", epochs=cfg.epochs)
+    write_done_marker(
+        run_dir, module="stage1", seed=args.seed, fold=args.fold, epochs_planned=cfg.epochs,
+        best_epoch=result.best_epoch, best_metric=result.best_metric, metric_key="iou",
+        epochs_run=len(result.history), stopped_early=result.stopped_early,
+        git_sha=manifest.get("git_sha"),
+    )
+    logger.info("done: best epoch %d, best val IoU %.4f (F1 %.4f), epochs_run=%d, early_stopped=%s",
                 result.best_epoch, result.best_metric,
                 result.history[result.best_epoch - 1].get("f1", float("nan")) if result.history else float("nan"),
-                result.stopped_early)
+                len(result.history), result.stopped_early)
 
 
 if __name__ == "__main__":

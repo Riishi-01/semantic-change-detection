@@ -12,6 +12,7 @@ Stage-specific behaviour comes from arguments:
 from __future__ import annotations
 
 import math
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
@@ -103,6 +104,7 @@ def train(
     stopped_early = False
 
     for epoch in range(1, n_epochs + 1):
+        epoch_start = time.perf_counter()
         model.train()
         running_loss = 0.0
         n_batches = 0
@@ -138,7 +140,9 @@ def train(
         metrics = val_fn(model)
         metric = float(metrics.get(metric_key, float("nan")))
         lr_now = optimizer.param_groups[0]["lr"]
-        entry = {"epoch": epoch, "train_loss": train_loss, "lr": lr_now, **metrics}
+        epoch_sec = time.perf_counter() - epoch_start
+        entry = {"epoch": epoch, "train_loss": train_loss, "lr": lr_now,
+                 "epoch_sec": round(epoch_sec, 3), **metrics}
         history.append(entry)
         try:
             append_history(run_dir / "history.jsonl", entry)

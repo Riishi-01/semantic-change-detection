@@ -90,3 +90,40 @@ def save_manifest(path: str | Path, manifest: dict[str, Any]) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(manifest, indent=2))
     return path
+
+
+def write_done_marker(
+    run_dir: str | Path,
+    *,
+    module: str,
+    seed: int,
+    epochs_planned: int,
+    best_epoch: int,
+    best_metric: float,
+    metric_key: str,
+    epochs_run: int,
+    stopped_early: bool,
+    fold: int | None = None,
+    git_sha: str | None = None,
+) -> Path:
+    """Write ``done.json`` after a completed training run (used by the orchestrator)."""
+    payload = {
+        "module": module,
+        "seed": seed,
+        "fold": fold,
+        "epochs_planned": epochs_planned,
+        "epochs_run": epochs_run,
+        "best_epoch": best_epoch,
+        "best_metric": best_metric,
+        "metric_key": metric_key,
+        "stopped_early": stopped_early,
+        "git_sha": git_sha if git_sha is not None else git_sha_short(),
+        "finished": datetime.now(timezone.utc).isoformat(),
+    }
+    path = Path(run_dir) / "done.json"
+    path.write_text(json.dumps(payload, indent=2))
+    return path
+
+
+def git_sha_short() -> str | None:
+    return git_sha()

@@ -27,7 +27,7 @@ from scd.logging_utils import setup_logging
 from scd.losses import stage2_loss
 from scd.models.factory import build_model
 from scd.seed import make_worker_init_fn, seed_everything
-from scd.training.checkpoint import build_manifest
+from scd.training.checkpoint import build_manifest, write_done_marker
 from scd.training.engine import train
 
 
@@ -71,7 +71,10 @@ def main() -> None:
     ap.add_argument("--config", default="configs/stage2_worldcover.yaml")
     ap.add_argument("--run-dir", default="runs/stage2/run")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--epochs", type=int, default=None)
+    ap.add_argument("--epochs", type=int, default=None,
+                    help="override config epochs (cosine schedule decays over this horizon)")
+    ap.add_argument("--early-stop-patience", type=int, default=None,
+                    help="override config early_stop_patience")
     ap.add_argument("--lr", type=float, default=None)
     ap.add_argument("--dice-weight", type=float, default=None,
                     help="override loss_weights -> (1-w, w) = (CE, Dice)")
@@ -82,6 +85,10 @@ def main() -> None:
     args = ap.parse_args()
 
     cfg = Config.from_yaml(args.config)
+    if args.epochs is not None:
+        cfg.epochs = int(args.epochs)
+    if args.early_stop_patience is not None:
+        cfg.early_stop_patience = int(args.early_stop_patience)
     if args.lr is not None:
         cfg.lr = args.lr
     if args.dice_weight is not None:
@@ -91,7 +98,8 @@ def main() -> None:
     logger = setup_logging(run_dir)
     seed_everything(args.seed)
     device = get_device(args.device)
-    logger.info("device=%s seed=%d config=%s", device, args.seed, args.config)
+    logger.info("device=%s seed=%d config=%s epochs=%d patience=%d",
+                device, args.seed, args.config, cfg.epochs, cfg.early_stop_patience)
 
     root = Path(cfg.data_root)
     stats = json.loads((root / "norm_stats.json").read_text())
@@ -151,9 +159,15 @@ def main() -> None:
         return
 
     result = train(model, train_loader, val_fn, loss_fn, optimizer, cfg, device, run_dir,
-                   logger, manifest, epochs=args.epochs)
-    logger.info("done: best epoch %d, best val mIoU %.4f, early_stopped=%s",
-                result.best_epoch, result.best_metric, result.stopped_early)
+                   logger, manifest, epochs=cfg.epochs)
+    write_done_marker(
+        run_dir, module="stage2", seed=args.seed, epochs_planned=cfg.epochs,
+        best_epoch=result.best_epoch, best_metric=result.best_metric, metric_key="mIoU",
+        epochs_run=len(result.history), stopped_early=result.stopped_early,
+        git_sha=manifest.get("git_sha"),
+    )
+    logger.info("done: best epoch %d, best val mIoU %.4f, epochs_run=%d, early_stopped=%s",
+                result.best_epoch, result.best_metric, len(result.history), result.stopped_early)
 
 
 if __name__ == "__main__":
