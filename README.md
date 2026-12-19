@@ -239,9 +239,30 @@ same transform (`apply_normalisation`).
   detached (`nohup`): Stage 2 seeds in parallel (`--concurrency 3`), Stage 1 folds × seeds
   in parallel, `make_report` on every run, aggregation, validation-only checkpoint
   selection (best Stage-2 val mIoU; best Stage-1 val IoU copied to `runs/<stage>/best/`
-  with `selection.json`), AOI inference, `aoi_report.py` and the output bundle. Completed
-  training runs with `done.json` are skipped on restart; logs are under
-  `runs/_pipeline/`.
+  with `selection.json`), AOI inference, `aoi_report.py`, external ground-truth
+  evaluation and the output bundle. Completed training runs with `done.json` are skipped
+  on restart; logs are under `runs/_pipeline/`.
+
+## Independent ground-truth evaluation
+
+Two external, never-trained-on ground-truth checks complement the in-domain val/test
+splits and the no-GT AOI audit:
+
+| Model | Dataset | Ground truth | Output |
+|---|---|---|---|
+| Stage 2 | **Dynamic World 300** (`fatmur/dynamicworld-300`, CC-BY-4.0), test split: 49 expert-labelled 510×510 S2 L2A scenes → 196 256×256 patches | 9 expert Dynamic World classes remapped to WorldCover (`water→water`, `trees→tree_cover`, `grass→grassland`, `flooded_vegetation→herbaceous_wetland`, `crops→cropland`, `shrub_and_scrub→shrubland`, `built→built_up`, `bare→bare_sparse`, `snow_and_ice→snow_ice`); mangroves/moss absent; ignore nodata/cloud/SCL-bad | `runs/eval/dynamicworld300/{report.json,report.md,per_class_iou.png,confusion.png}` |
+| Stage 1 | **OSCD official test split** (10 cities never used for training/folds) | binary change masks 0/1 | `runs/eval/oscd_test/{report.json,report.md,sweep_test.png,confusion_test.png}` |
+
+Stage 2 uses raw bands 0,1,2,6 = `B02,B03,B04,B08` from the 9-band COG, converts the
+GeoTIFF scale/offset to training DN convention, and normalises with the checkpoint
+manifest stats. The test split is downloaded with `scripts/fetch_dynamicworld300.py`
+(≈153 MB, 456 files) and recorded with commit SHA/checksums in
+`data/eval_dynamicworld300/fetch_manifest.json`. `scripts/evaluate_dynamicworld300.py`
+runs the forward pass; `scripts/run_gpu_pipeline.py` includes an `eval` phase that runs
+both external checks after freezing the best checkpoints. External-eval outputs are
+included in `runs/eval/` and the bundle. Caveats: the remapped 9-class scheme is close
+but not identical to WorldCover, and both external datasets are independent of model
+training/selection.
 
 ## Real-world AOI output schema
 
@@ -271,8 +292,8 @@ manifest.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-pytest                                    # 69 unit tests, no data or GPU needed
+pip install -e ".[dev,eval]"               # eval extra = huggingface_hub + pyarrow
+pytest                                    # 75 unit tests, no data or GPU needed
 ```
 
 ```bash
@@ -285,7 +306,10 @@ python scripts/compute_norm_stats.py
 python scripts/fetch_aoi_pair.py
 python scripts/validate_data.py
 
-# one-shot automated GPU pipeline (parallel training, reports, aggregate, AOI, bundle)
+# external ground-truth evaluation data (Dynamic World 300 test split, ~153 MB)
+python scripts/fetch_dynamicworld300.py --out data/eval_dynamicworld300
+
+# one-shot automated GPU pipeline (parallel training, reports, aggregate, AOI, eval, bundle)
 nohup bash -c 'export PATH=/venv/main/bin:$PATH; python scripts/run_gpu_pipeline.py --all' \
   > runs/_pipeline/launcher.log 2>&1 &
 # defaults: concurrency 3, stage2 150 epochs, stage1 200 epochs, patience 30, workers 4
@@ -313,6 +337,12 @@ python scripts/run_inference.py --config configs/inference.yaml \
   --review-out data/real_world_aoi/out_hyderabad/review.png \
   --summary-out data/real_world_aoi/out_hyderabad/summary.json
 python scripts/aoi_report.py
+
+# external ground-truth evaluation with frozen best checkpoints
+python scripts/evaluate_dynamicworld300.py --config configs/external_eval.yaml \
+  --checkpoint runs/stage2/best/ckpt_best.pt --out-dir runs/eval/dynamicworld300 --device cuda
+python scripts/make_report.py --checkpoint runs/stage1/best/ckpt_best.pt \
+  --splits test --out-dir runs/eval/oscd_test --device cuda
 ```
 
 `run_inference.py` expects four-band `[B2, B3, B4, B8]` GeoTIFFs with the same CRS,
@@ -322,18 +352,20 @@ transform and shape; checkpoint paths, `tau1`, `cmin`, window size and stride li
 ## Repository layout
 
 ```
-configs/            stage1_oscd.yaml · stage2_worldcover.yaml · inference.yaml · aoi_validation.json
+configs/            stage1_oscd.yaml · stage2_worldcover.yaml · inference.yaml ·
+                    aoi_validation.json · external_eval.yaml
 scripts/            fetch_oscd · inspect_oscd · fetch_worldcover · ingest_worldcover ·
                     compute_norm_stats · validate_data · train_stage1 · train_stage2 ·
                     evaluate_stage1 · evaluate_stage2 · make_report · aggregate_runs ·
                     run_gpu_pipeline · collect_outputs · run_inference · fetch_aoi_pair ·
-                    aoi_report
+                    aoi_report · fetch_dynamicworld300 · evaluate_dynamicworld300
 src/scd/
   contracts.py      band order, output codes, tile/downsample constants
   config.py         YAML → validated Config dataclass
   logging_utils.py  console + per-run file logging
   seed.py           deterministic seeding
   aggregate.py      per-epoch CSV, run summaries, curves, validation-only checkpoint selection
+  eval_external.py  Dynamic World 300 band/label/SCL helpers + patch dataset
   data/             preprocessing, augmentation, tiling, OSCD and WorldCover datasets,
                     parallel range downloader, AOI helpers (SCL mask, RGB preview)
   models/           U-Net blocks, UNet, SiameseUNet, build_model factory
@@ -343,7 +375,7 @@ src/scd/
   report.py         checkpoint evaluation, report.json/md, plots
   evaluate.py       stage evaluation, tiled probability maps, threshold sweep
   inference.py      composition, model-output/summary writers, GeoTIFF writers
-tests/              69 unit tests
+tests/              75 unit tests
 ```
 
 Design notes and decision records live in `docs/plan/` (not tracked in git).
