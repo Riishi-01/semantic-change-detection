@@ -3,7 +3,13 @@
 import numpy as np
 import pytest
 
-from scd.data.aoi import SCL_BAD_CLASSES, rgb_preview, scl_bad_mask, tile_prefix
+from scd.data.aoi import (
+    SCL_BAD_CLASSES,
+    rgb_preview,
+    scl_bad_mask,
+    tile_prefix,
+    window_from_lonlat,
+)
 from scd.inference import (
     change_mask_raster,
     class_code_raster,
@@ -21,6 +27,23 @@ def test_tile_prefix():
     assert tile_prefix("44QKE") == "44/Q/KE"
     with pytest.raises(ValueError):
         tile_prefix("32UL")
+
+
+def test_window_from_lonlat_matches_44qke_grid():
+    from rasterio.transform import from_origin
+
+    transform = from_origin(199980.0, 2000040.0, 10.0, 10.0)
+    win = window_from_lonlat(transform, "EPSG:32644", 78.42986378525518, 17.280074714144497,
+                             512, 10980, 10980)
+    assert (win["row"], win["col"]) == (8512, 2422)
+    assert win["in_bounds"] is True
+
+    big = window_from_lonlat(transform, "EPSG:32644", 78.4032963, 17.4522927, 1024, 10980, 10980)
+    assert big["row"] % 2 == 0 and big["col"] % 2 == 0
+    assert (big["col"], big["row"]) == (1908, 6344)
+
+    out = window_from_lonlat(transform, "EPSG:32644", 200.0, 80.0, 512, 10980, 10980)
+    assert out["in_bounds"] is False
 
 
 def test_scl_bad_mask():

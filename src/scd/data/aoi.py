@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+from rasterio.warp import transform as transform_xy
 
 # Sentinel-2 SCL classes that are unusable for validation: no-data, saturated/defective,
 # cloud shadow, medium/high-probability cloud, thin cirrus, snow/ice.
@@ -19,6 +20,19 @@ def tile_prefix(tile: str) -> str:
 def scl_bad_mask(scl: np.ndarray) -> np.ndarray:
     """Boolean mask of SCL pixels that are cloud / shadow / nodata / saturated / snow."""
     return np.isin(scl, SCL_BAD_CLASSES)
+
+
+def window_from_lonlat(transform, crs, lon: float, lat: float, size: int,
+                       width: int, height: int) -> dict:
+    """Resolve an even top-left ``(row, col)`` window of ``size`` px centred on lon/lat."""
+    x, y = transform_xy("EPSG:4326", crs, [lon], [lat])
+    col = int(round((x[0] - transform.c) / transform.a)) - size // 2
+    row = int(round((y[0] - transform.f) / transform.e)) - size // 2
+    col -= col % 2
+    row -= row % 2
+    in_bounds = 0 <= col and 0 <= row and col + size <= width and row + size <= height
+    return {"row": row, "col": col, "size": size, "in_bounds": bool(in_bounds),
+            "lon": lon, "lat": lat}
 
 
 def rgb_preview(image: np.ndarray, low_pct: float = 2.0, high_pct: float = 98.0) -> np.ndarray:
