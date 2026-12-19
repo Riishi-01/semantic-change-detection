@@ -347,7 +347,7 @@ manifest.
 **AOI v1 → v2 comparison (same original 7 AOIs, same Stage-2 `s2`).** v1 used the single
 `f0_s2` checkpoint at `tau1=0.50`; v2 uses the OOF-selected 9-model ensemble + TTA at
 `tau1=0.30`. The v1 outputs are preserved at `data/real_world_aoi_v1/` (and in the v1
-bundle). Three additional 1024×1024 Hyderabad AOIs were added after v2 (see below).
+bundle). Four additional 1024×1024 Hyderabad AOIs were added after v2 (see below).
 
 | AOI | v1 changed | v1 confident ha | v2 changed | v2 confident ha |
 |---|---|---|---|---|
@@ -364,7 +364,7 @@ from higher Stage-1 recall; Bordeaux's water→cropland/bare artifact drops out 
 transitions. `in_32ULU` v2 additions are mostly grassland/cropland same-season changes
 and should be checked visually; AOI outputs remain qualitative (no ground truth).
 
-**Hyderabad add-on AOIs (1024×1024, same v2 config).** Three 1024×1024 windows
+**Hyderabad add-on AOIs (1024×1024, same v2 config).** Four 1024×1024 windows
 (10.24 km side; `size: 1024` per AOI) on tile `44QKE` were added to
 `configs/aoi_validation.json`; every pair passed the read-only SCL gate
 (`fetch_aoi_pair.py --check`) with 0.0000 bad-SCL pixels in-window. They were inferred
@@ -376,10 +376,32 @@ with the same v2 config (Stage-1 9-model OOF ensemble + TTA, `tau1=0.30`, Stage-
 | `in_sunnam_cheruvu` | 2023-10-25 → 2026-12-13 | 5.69% | 591.0 | bare_sparse 55.1%, built_up 41.3% | bare_sparse→built_up 12,417; bare_sparse→bare_sparse 11,805; tree_cover→bare_sparse 10,356 |
 | `in_kokapet_neopolis` | 2023-02-02 → 2026-02-21 | 9.51% | 987.0 | bare_sparse 67.4%, built_up 30.4% | bare_sparse→bare_sparse 50,253; bare_sparse→built_up 23,694; grassland→bare_sparse 4,870 |
 | `in_tukkuguda_raviryal` | 2023-02-02 → 2026-02-21 | 10.27% | 1062.0 | bare_sparse 81.7%, built_up 10.4% | bare_sparse→bare_sparse 55,404; cropland→bare_sparse 11,417; grassland→bare_sparse 10,328 |
+| `in_uppal_nalla_cheruvu` | 2023-10-25 → 2026-12-13 | 2.59% | 268.1 | bare_sparse 55.4%, built_up 38.5% | bare_sparse→bare_sparse 6,001; bare_sparse→built_up 5,579; built_up→built_up 3,174 |
 
-All three have zero nodata and <1.4% ambiguous pixels among Stage-1 change; outputs
+All four have zero nodata and <1.4% ambiguous pixels among Stage-1 change; outputs
 are under `data/real_world_aoi/<aoi>/`. The shared `data/real_world_aoi/report.md` and
 `summary.csv` were not regenerated for this add-on.
+
+**Lake-polygon-only inference.** `scripts/extract_aoi_polygon.py` rasterises a lake
+polygon on the AOI grid and writes a 256×256 crop with everything outside the polygon
+set to nodata, which can be passed to `run_inference.py`. For Uppal Nalla Cheruvu
+(OSM way 28268709, 2,025 px = 20.25 ha = 50 acres; `in_uppal_nalla_cheruvu/lake_polygon/`):
+
+| Lake polygon (full-window model vs spectral reference) | T1 2023-10-25 | T2 2026-12-13 |
+|---|---|---|
+| Spectral water fraction (NDWI>0) | 6.1% | 68.7% (75.3% B8<1000) |
+| Model water (%) | 22.5% (over-called; IoU 0.27) | 75.9% (IoU 0.84 vs NDWI>0) |
+| Model bare_sparse (%) | 20.2% (vs 4.3% dry/bare; IoU 0.08) | 24.1% (vs 19.1% dry/bare; IoU 0.51) |
+| Stage-1 changed (prob ≥0.30) | — | 192 px (9.5% of polygon, 1.9 ha) |
+
+The after-date water call is good in the full-window run, but the before-date
+over-calls water/bare and Stage 1 misses most of the ~12.7 ha water-level increase
+(composed state: 53 px changed→water, 136 px changed→bare_sparse, rest unchanged).
+The polygon-only crop is biased toward water (T2 98.5%, T1 34.7%) because of the
+nodata padding; use the full-window run for lake accuracy checks. A separate
+`in_sunnam_cheruvu` exact-lake check showed the Dec-2026 surface spectrally
+green/turbid, so Stage 2 labels it 100% `bare_sparse` with 0 water pixels — a known
+Stage-2 class-transfer limitation, not a pipeline error.
 
 ## Running the project
 
@@ -425,8 +447,8 @@ python scripts/collect_outputs.py --runs-dir runs --aoi-root data/real_world_aoi
 python scripts/evaluate_stage1_ensemble.py --runs-dir runs/stage1 --out-dir runs/stage1/ensemble_eval --device cuda
 python scripts/run_stage1_experiments.py --out-root runs/experiments --device cuda
 
-# real-world AOI validation (10 AOIs in configs/aoi_validation.json; outputs under data/real_world_aoi/)
-# 7 original 512x512 AOIs + 3 Hyderabad 1024x1024 AOIs; window size is per-AOI (`size`)
+# real-world AOI validation (11 AOIs in configs/aoi_validation.json; outputs under data/real_world_aoi/)
+# 7 original 512x512 AOIs + 4 Hyderabad 1024x1024 AOIs; window size is per-AOI (`size`)
 python scripts/fetch_aoi_pair.py
 # read-only pre-download SCL gate (no writes; exits non-zero if the window has cloud/bad SCL)
 python scripts/fetch_aoi_pair.py --check --names in_sunnam_cheruvu
@@ -439,6 +461,9 @@ python scripts/run_inference.py --config configs/inference.yaml \
   --out data/real_world_aoi/out_hyderabad/state.tif \
   --review-out data/real_world_aoi/out_hyderabad/review.png \
   --summary-out data/real_world_aoi/out_hyderabad/summary.json
+# lake-polygon-only crop (outside polygon -> nodata) then the same inference command on it
+python scripts/extract_aoi_polygon.py --aoi-dir data/real_world_aoi/in_uppal_nalla_cheruvu \
+  --polygon-file data/real_world_aoi/in_uppal_nalla_cheruvu/lake_polygon.geojson
 python scripts/aoi_report.py
 
 # external ground-truth evaluation with frozen best checkpoints
@@ -464,9 +489,9 @@ scripts/            fetch_oscd · inspect_oscd · fetch_worldcover · ingest_wor
                     compute_norm_stats · validate_data · train_stage1 · train_stage2 ·
                     evaluate_stage1 · evaluate_stage2 · make_report · aggregate_runs ·
                     run_gpu_pipeline · collect_outputs · run_inference · fetch_aoi_pair ·
-                    aoi_report · fetch_dynamicworld300 · evaluate_dynamicworld300 ·
-                    evaluate_dynamicworld300_extended · evaluate_stage1_ensemble ·
-                    run_stage1_experiments
+                    extract_aoi_polygon · aoi_report · fetch_dynamicworld300 ·
+                    evaluate_dynamicworld300 · evaluate_dynamicworld300_extended ·
+                    evaluate_stage1_ensemble · run_stage1_experiments
 src/scd/
   contracts.py      band order, output codes, tile/downsample constants
   config.py         YAML → validated Config dataclass
