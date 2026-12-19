@@ -4,7 +4,6 @@ import { ScLegend } from './components/ScLegend';
 import { SatamraiStage } from './components/SatamraiStage';
 import { SparkleIcon } from './components/Icons';
 import { DATA_BASE, type ImageryMeta } from './lib/imagery';
-import type { LatLon } from './lib/geo';
 
 const DESKTOP_BREAKPOINT = 1280;
 const LEGEND_STORAGE_KEY = 'scd-legend-open';
@@ -17,7 +16,8 @@ export default function App() {
     return saved === null ? true : saved === '1';
   });
   const [meta, setMeta] = useState<ImageryMeta | null>(null);
-  const [coords, setCoords] = useState<LatLon | null>(null);
+  const [maskEnabled, setMaskEnabled] = useState(true);
+  const [overlayPct, setOverlayPct] = useState(65);
 
   useEffect(() => {
     let cancelled = false;
@@ -74,17 +74,25 @@ export default function App() {
         </header>
 
         <main className="stage">
-          <SatamraiStage meta={meta} onCoordsChange={setCoords} />
+          <SatamraiStage
+            meta={meta}
+            maskEnabled={maskEnabled}
+            overlayPct={overlayPct}
+          />
         </main>
       </div>
 
-      <ScLegend meta={meta} open={legendOpen} onToggle={toggleLegend} />
-
-      <ChatPanel
-        open={panelOpen}
-        onClose={() => setPanelOpen(false)}
-        coordinates={coords}
+      <ScLegend
+        meta={meta}
+        open={legendOpen}
+        onToggle={toggleLegend}
+        maskEnabled={maskEnabled}
+        overlayPct={overlayPct}
+        onMaskToggle={() => setMaskEnabled((prev) => !prev)}
+        onOpacityChange={setOverlayPct}
       />
+
+      <ChatPanel open={panelOpen} onClose={() => setPanelOpen(false)} />
 
       {!panelOpen ? (
         <button

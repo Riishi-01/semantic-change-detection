@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { displayName, type ImageryMeta } from '../lib/imagery';
 import { ChevronIcon } from './Icons';
 
@@ -5,9 +6,21 @@ interface ScLegendProps {
   meta: ImageryMeta | null;
   open: boolean;
   onToggle: () => void;
+  maskEnabled: boolean;
+  overlayPct: number;
+  onMaskToggle: () => void;
+  onOpacityChange: (value: number) => void;
 }
 
-export function ScLegend({ meta, open, onToggle }: ScLegendProps) {
+export function ScLegend({
+  meta,
+  open,
+  onToggle,
+  maskEnabled,
+  overlayPct,
+  onMaskToggle,
+  onOpacityChange,
+}: ScLegendProps) {
   if (!open) {
     return (
       <button
@@ -17,7 +30,10 @@ export function ScLegend({ meta, open, onToggle }: ScLegendProps) {
         aria-expanded={false}
         aria-label="Open SCD legend"
       >
-        <span className="legend-rail-dot" aria-hidden="true" />
+        <span
+          className={`legend-rail-dot${maskEnabled ? ' is-on' : ''}`}
+          aria-hidden="true"
+        />
         <span>SCD Legend</span>
         <ChevronIcon width={14} height={14} />
       </button>
@@ -33,7 +49,9 @@ export function ScLegend({ meta, open, onToggle }: ScLegendProps) {
         <div className="legend-title-wrap">
           <h2 className="legend-title">SCD Legend</h2>
           <p className="legend-subtitle">
-            {meta ? `${meta.shortName} · ${meta.dates.before.slice(0, 4)} → ${meta.dates.after.slice(0, 4)}` : 'Loading…'}
+            {meta
+              ? `${meta.shortName} · ${meta.dates.before.slice(0, 4)} → ${meta.dates.after.slice(0, 4)}`
+              : 'Loading…'}
           </p>
         </div>
         <button
@@ -47,6 +65,37 @@ export function ScLegend({ meta, open, onToggle }: ScLegendProps) {
           <ChevronIcon width={15} height={15} />
         </button>
       </header>
+
+      <div className={`mask-control${maskEnabled ? ' is-on' : ''}`}>
+        <div className="mask-control-row">
+          <span className="mask-control-label">SCD Mask</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={maskEnabled}
+            aria-label="Toggle semantic change detection mask"
+            className={`mask-switch${maskEnabled ? ' is-on' : ''}`}
+            onClick={onMaskToggle}
+          >
+            <span className="mask-switch-knob" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="mask-slider-row">
+          <input
+            type="range"
+            className="mask-range"
+            min={0}
+            max={100}
+            step={1}
+            value={maskEnabled ? overlayPct : 0}
+            disabled={!maskEnabled}
+            onChange={(event) => onOpacityChange(Number(event.target.value))}
+            aria-label="SCD mask opacity"
+            style={{ '--pct': `${maskEnabled ? overlayPct : 0}%` } as CSSProperties}
+          />
+          <span className="mask-value">{maskEnabled ? `${overlayPct}%` : 'Off'}</span>
+        </div>
+      </div>
 
       <div className="legend-scroll">
         {meta ? (

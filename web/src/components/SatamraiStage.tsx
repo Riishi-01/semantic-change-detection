@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
-import { utmToLatLon, type LatLon } from '../lib/geo';
+import type { PointerEvent as ReactPointerEvent } from 'react';
+import { formatLatLon, utmToLatLon, type LatLon } from '../lib/geo';
 import { DATA_BASE, displayName, type ImageryMeta } from '../lib/imagery';
 
 type PanelKey = 'before' | 'after';
@@ -21,7 +21,8 @@ interface TooltipState {
 
 interface SatamraiStageProps {
   meta: ImageryMeta | null;
-  onCoordsChange: (coords: LatLon | null) => void;
+  maskEnabled: boolean;
+  overlayPct: number;
 }
 
 interface PendingPointer {
@@ -35,16 +36,19 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-export function SatamraiStage({ meta, onCoordsChange }: SatamraiStageProps) {
+export function SatamraiStage({ meta, maskEnabled, overlayPct }: SatamraiStageProps) {
   const [buffers, setBuffers] = useState<Buffers | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [overlayPct, setOverlayPct] = useState(65);
+  const [coords, setCoords] = useState<Record<PanelKey, LatLon | null>>({
+    before: null,
+    after: null,
+  });
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
   const rafRef = useRef<number | null>(null);
   const pendingRef = useRef<PendingPointer | null>(null);
-  const stateRef = useRef({ meta, buffers, overlayPct });
-  stateRef.current = { meta, buffers, overlayPct };
+  const stateRef = useRef({ meta, buffers, maskEnabled, overlayPct });
+  stateRef.current = { meta, buffers, maskEnabled, overlayPct };
 
   useEffect(() => {
     let cancelled = false;
@@ -87,6 +91,10 @@ export function SatamraiStage({ meta, onCoordsChange }: SatamraiStageProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!maskEnabled || overlayPct <= 0) setTooltip(null);
+  }, [maskEnabled, overlayPct]);
+
   const legendByCode = useMemo(() => {
     const map = new Map<number, ImageryMeta['legend'][number]>();
     meta?.legend.forEach((item) => map.set(item.code, item));
@@ -110,16 +118,16 @@ export function SatamraiStage({ meta, onCoordsChange }: SatamraiStageProps) {
       if (!pending || !current.meta || !current.buffers) return;
 
       const { panel: p, clientX, clientY, rect } = pending;
-      const { meta: m, buffers: b, overlayPct: pct } = current;
+      const { meta: m, buffers: b, maskEnabled: enabled, overlayPct: pct } = current;
       const nx = clamp((clientX - rect.left) / rect.width, 0, 0.999999);
       const ny = clamp((clientY - rect.top) / rect.height, 0, 0.999999);
 
       const easting = m.bounds.left + nx * (m.bounds.right - m.bounds.left);
       const northing = m.bounds.top - ny * (m.bounds.top - m.bounds.bottom);
       const ll = utmToLatLon(easting, northing, m.utmZone, m.northern);
-      onCoordsChange(ll);
+      setCoords((prev) => ({ ...prev, [p]: ll }));
 
-      if (p === 'after' && pct > 0) {
+      if (p === 'after' && enabled && pct > 0) {
         const col = clamp(Math.floor(nx * m.width), 0, m.width - 1);
         const row = clamp(Math.floor(ny * m.height), 0, m.height - 1);
         const index = row * m.width + col;
@@ -153,13 +161,8 @@ export function SatamraiStage({ meta, onCoordsChange }: SatamraiStageProps) {
 
   function handlePointerLeave(panel: PanelKey) {
     pendingRef.current = null;
-    onCoordsChange(null);
+    setCoords((prev) => ({ ...prev, [panel]: null }));
     if (panel === 'after') setTooltip(null);
-  }
-
-  function handleSliderChange(value: number) {
-    setOverlayPct(value);
-    if (value === 0) setTooltip(null);
   }
 
   if (error) {
@@ -179,11 +182,18 @@ export function SatamraiStage({ meta, onCoordsChange }: SatamraiStageProps) {
     tooltip && legendByCode.get(tooltip.toCode)
       ? displayName(legendByCode.get(tooltip.toCode)!.name)
       : 'unknown';
+  const overlayOpacity = maskEnabled ? overlayPct / 100 : 0;
 
   return (
     <section className="imagery-stage" aria-label="Satellite imagery before and after">
       <div className="image-grid">
         <figure className="image-panel">
+          <figcaption className="image-caption">
+            <span className="image-title">Before · {meta.dates.before}</span>
+            <span className="image-coords" aria-label="Before image cursor latitude and longitude">
+              {coords.before ? formatLatLon(coords.before) : '—'}
+            </span>
+          </figcaption>
           <div
             className="image-frame"
             onPointerMove={(event) => handlePointerMove('before', event)}
@@ -194,11 +204,16 @@ export function SatamraiStage({ meta, onCoordsChange }: SatamraiStageProps) {
               alt={`Before satellite imagery — Satamrai, ${meta.dates.before}`}
               draggable={false}
             />
-            <span className="image-tag">Before · {meta.dates.before}</span>
           </div>
         </figure>
 
         <figure className="image-panel">
+          <figcaption className="image-caption">
+            <span className="image-title">After · {meta.dates.after}</span>
+            <span className="image-coords" aria-label="After image cursor latitude and longitude">
+              {coords.after ? formatLatLon(coords.after) : '—'}
+            </span>
+          </figcaption>
           <div
             className="image-frame"
             onPointerMove={(event) => handlePointerMove('after', event)}
@@ -215,34 +230,10 @@ export function SatamraiStage({ meta, onCoordsChange }: SatamraiStageProps) {
               alt=""
               aria-hidden="true"
               draggable={false}
-              style={{ opacity: overlayPct / 100 }}
+              style={{ opacity: overlayOpacity }}
             />
-            <span className="image-tag">After · {meta.dates.after}</span>
           </div>
         </figure>
-      </div>
-
-      <div className="scd-control">
-        <div className="scd-control-head">
-          <span className="scd-control-title">
-            <span className="scd-dot" aria-hidden="true" />
-            Semantic Change Detection
-          </span>
-          <span className="scd-value" aria-live="polite">
-            {overlayPct}% overlay
-          </span>
-        </div>
-        <input
-          className="scd-range"
-          type="range"
-          min={0}
-          max={100}
-          step={1}
-          value={overlayPct}
-          onChange={(event) => handleSliderChange(Number(event.target.value))}
-          aria-label="Semantic change detection overlay opacity"
-          style={{ '--pct': `${overlayPct}%` } as CSSProperties}
-        />
       </div>
 
       {tooltip && tooltipItem ? (

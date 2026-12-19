@@ -6,7 +6,6 @@ import {
   type ChatMessage,
 } from '../lib/chat';
 import { MarkdownLite } from '../lib/MarkdownLite';
-import { formatLatLon, type LatLon } from '../lib/geo';
 import {
   CheckIcon,
   CloseIcon,
@@ -35,7 +34,6 @@ const SUGGESTIONS = [
 interface ChatPanelProps {
   open: boolean;
   onClose: () => void;
-  coordinates: LatLon | null;
 }
 
 function TypingDots() {
@@ -48,7 +46,7 @@ function TypingDots() {
   );
 }
 
-export function ChatPanel({ open, onClose, coordinates }: ChatPanelProps) {
+export function ChatPanel({ open, onClose }: ChatPanelProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
@@ -339,13 +337,6 @@ export function ChatPanel({ open, onClose, coordinates }: ChatPanelProps) {
           Demo mode — replies are generated locally. Connect a model API for live answers.
         </p>
       </form>
-
-      <div className="coord-footer" aria-label="Cursor latitude and longitude">
-        <span className="coord-footer-dot" aria-hidden="true" />
-        <span className="coord-footer-value">
-          {coordinates ? formatLatLon(coordinates) : '—'}
-        </span>
-      </div>
     </aside>
   );
 }
