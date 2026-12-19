@@ -1,0 +1,284 @@
+/* ---------- Project Architecture page ---------- */
+
+.architecture-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 6vh, 64px);
+  padding: clamp(24px, 3.6vw, 46px) clamp(22px, 5vw, 72px) clamp(40px, 6vh, 64px);
+}
+
+.architecture-main {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(30px, 5vh, 48px);
+}
+
+.architecture-hero {
+  max-width: 780px;
+}
+
+.architecture-hero .eyebrow {
+  margin-bottom: 18px;
+}
+
+.architecture-hero h2 {
+  margin: 0;
+  font-size: clamp(40px, 5vw, 70px);
+  font-weight: 570;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.architecture-hero h2 span {
+  color: var(--muted);
+}
+
+.architecture-lede {
+  max-width: 40em;
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+.arch-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.arch-input-strip,
+.arch-output-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.arch-output-strip {
+  background: transparent;
+  border-style: dashed;
+}
+
+.arch-strip-label {
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.arch-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+}
+
+.arch-chip.dark {
+  background: var(--ink);
+  color: var(--lime);
+}
+
+.arch-strip-note {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: -0.005em;
+}
+
+.arch-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.arch-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 260px;
+  padding: 22px 22px 24px;
+  border: 1px solid rgba(27, 26, 24, 0.08);
+  border-radius: 22px;
+}
+
+.arch-card.peach {
+  background: var(--peach);
+  color: var(--peach-ink);
+}
+
+.arch-card.blue {
+  background: var(--blue);
+  color: var(--blue-ink);
+}
+
+.arch-card.lime {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+.arch-card:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  top: 50%;
+  right: -13px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.arch-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.arch-card-index {
+  letter-spacing: 0.04em;
+}
+
+.arch-card h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 590;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.arch-card-summary {
+  margin: 10px 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  opacity: 0.82;
+}
+
+.arch-card ul {
+  margin: auto 0 0;
+  padding: 14px 0 0 17px;
+  border-top: 1px solid rgba(27, 26, 24, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.42;
+  letter-spacing: -0.005em;
+}
+
+.arch-card li::marker {
+  opacity: 0.55;
+}
+
+.arch-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.arch-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.arch-fact span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.arch-fact strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 900px) {
+  .arch-stages {
+    grid-template-columns: 1fr;
+  }
+
+  .arch-card {
+    min-height: 0;
+  }
+
+  .arch-card:not(:last-child)::after {
+    content: '↓';
+    top: auto;
+    right: auto;
+    bottom: -17px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .arch-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .architecture-page {
+    gap: 30px;
+    padding: 20px 16px 40px;
+  }
+
+  .architecture-page .site-header {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .architecture-page .header-link {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+
+  .arch-stages {
+    gap: 12px;
+  }
+
+  .arch-card {
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .arch-facts {
+    grid-template-columns: 1fr;
+  }
+}

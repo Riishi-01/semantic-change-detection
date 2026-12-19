@@ -11,36 +11,13 @@ export default function App() {
         <header className="site-header">
           <div className="brand">
             <span className="brand-mark">SC</span>
-            <span className="brand-name">Sentinel-2 change</span>
+            <h1 className="brand-name">Semantic change detection</h1>
           </div>
-          <span className="preview-pill">Design preview</span>
+          <a className="header-link" href="./architecture.html">
+            Project Architecture
+            <span aria-hidden="true">↗</span>
+          </a>
         </header>
-
-        <main className="hero">
-          <p className="eyebrow">
-            <span className="eyebrow-line" />
-            AI workspace
-          </p>
-          <h1>
-            Ask the imagery.
-            <br />
-            <span>Read the change.</span>
-          </h1>
-          <p className="hero-copy">
-            A calm, focused assistant for exploring land-cover change — ask about a
-            scene, a class, or a confidence score.
-          </p>
-          <div className="tag-row" aria-label="Pipeline stages">
-            <span className="tag peach">Stage 1 · Change</span>
-            <span className="tag blue">Stage 2 · 11 classes</span>
-            <span className="tag lime">Stage 3 · Composition</span>
-          </div>
-        </main>
-
-        <footer className="site-footer">
-          <span>Local design template</span>
-          <span>Panel + composer</span>
-        </footer>
       </div>
 
       <ChatPanel open={panelOpen} onClose={() => setPanelOpen(false)} />

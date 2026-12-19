@@ -185,7 +185,7 @@ export function ChatPanel({ open, onClose }: ChatPanelProps) {
           <h2 className="chat-title">AI Assistant</h2>
           <p className="chat-status">
             <span className="status-dot" />
-            Demo · local streaming
+            Satamrai, Shamshabad, Hyderabad
           </p>
         </div>
         <div className="header-actions">
