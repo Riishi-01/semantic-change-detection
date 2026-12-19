@@ -194,7 +194,7 @@ prints per-city shape, DN range and change fraction. Validation is city-grouped:
 tile from the public `sentinel-cogs` bucket (`B02`, `B03`, `B04`, `B08`, `SCL`) plus the
 covering WorldCover tiles. Large files are downloaded with the resumable parallel
 HTTP-range downloader in `src/scd/data/download.py` (`--connections`, default 12), since
-the Vast.ai link throttles a single long-lived stream. `ingest_worldcover.py` reprojects WorldCover to the S2 grid
+the remote download link throttles a single long-lived stream. `ingest_worldcover.py` reprojects WorldCover to the S2 grid
 (nearest), maps codes 10..100 → 0..10 and 0/other → 255, drops windows with more than 5%
 cloud/nodata/ignore pixels, and stores 256×256 `.npz` patches (`image` uint16
 `[4, 256, 256]`, `label` uint8 `[256, 256]`) with a manifest: 3,020 patches —
@@ -282,6 +282,17 @@ Therefore the final Stage-1 model is the **original 3-fold × 3-seed ensemble + 
 
 ## Independent ground-truth evaluation
 
+**Evaluation summary (boxed).**
+
+| **Evaluation** | **Key metrics** |
+|---|---|
+| Stage 2 in-domain test (3 seeds) | mIoU **0.524 ± 0.004**; support mIoU **0.788 ± 0.001**; pixel accuracy **0.916 ± 0.0004** |
+| Stage 1 OOF (3-fold × 3-seed ensemble + TTA, `tau1=0.30`) | F1 **0.3894**; IoU **0.2418**; AP **0.2976** |
+| Stage 1 OSCD official test (10 cities, evaluated once) | F1 **0.5936**; IoU **0.4221**; precision **0.6324**; recall **0.5592**; AP **0.6359**; F1 city-bootstrap 95% CI `[0.434, 0.725]`; baseline `f0_s2` @ 0.5: F1 **0.4261** / IoU **0.2707** |
+| Stage 2 external DW300 extended (3 seeds) | patch mIoU **0.2658 ± 0.0081** / pixel acc 0.5349; tiled mIoU **0.2676 ± 0.0091** / pixel acc **0.5387 ± 0.0068**; tiled mIoU scene-bootstrap 95% CI `[0.229, 0.302]` |
+| DW300 mapping sensitivity (seed 2, tiled) | 9-class remap 0.2631 / acc 0.5377; exclude shrubland/snow **0.3579** / acc 0.6257; ignore flooded/shrub 0.3453 / acc 0.6317 |
+| DW300 confidence coverage / selective accuracy (seed 2, tiled) | `cmin` 0.5 → 97.2% / 54.7%; 0.7 → 84.8% / 58.3%; 0.9 → 66.6% / 65.4%; 0.99 → 40.0% / 81.7% |
+
 Two external, never-trained-on ground-truth checks complement the in-domain val/test
 splits and the no-GT AOI audit:
 
@@ -343,6 +354,26 @@ per-pixel model outputs for AI-agent summaries:
 predictions, not ground truth). Probabilities are stored with `-1.0` at nodata pixels.
 `--no-extra-outputs` on `run_inference.py` writes only `state.tif`, review, summary and
 manifest.
+
+### Example AOI — Satamrai, Shamshabad, Hyderabad, India
+
+![Satamrai, Shamshabad, Hyderabad AOI review — T1, T2, composed state](assets/satamrai_shamshabad_hyderabad_review.png)
+
+**Figure.** Sentinel-2 tile `44QKE`, T1 2020-03-29 → T2 2024-03-23, 512×512 at 10 m
+(5.12 km window), centred at **17.2801°N, 78.4299°E** in **Satamrai (Sathamrai)
+village, Shamshabad/Rajendranagar area, Ranga Reddy district, Telangana**, southern
+Hyderabad. Panels left → right: T1 RGB | T2 RGB | composed `state` map, with the colour
+legend embedded at right (`0` unchanged, `12` ambiguous, `255` nodata, `1`–`11` changed →
+class; see [Class legend](#class-legend)).
+
+| **Key results — Satamrai AOI** | |
+|---|---|
+| Changed pixels | **12.24%** of valid AOI (v1: 6.71%) |
+| Confident changed area | **314.2 ha** (v1: 174.8 ha) |
+| Ambiguous / changed | 2.05% |
+| Top changed classes | `bare_sparse` 88%, `built_up` 5%, `cropland` 3%, `grassland` 2% |
+| Config | Stage-1 9-model OOF ensemble + TTA (`tau1=0.30`), Stage-2 `s2`, `cmin=0.5` |
+| Ground-truth status | Qualitative visual audit only (no external ground truth for this AOI) |
 
 **AOI v1 → v2 comparison (same original 7 AOIs, same Stage-2 `s2`).** v1 used the single
 `f0_s2` checkpoint at `tau1=0.50`; v2 uses the OOF-selected 9-model ensemble + TTA at
@@ -483,6 +514,7 @@ transform and shape. `configs/inference.yaml` lists the Stage-1 ensemble checkpo
 ## Repository layout
 
 ```
+assets/             README preview figure (satamrai_shamshabad_hyderabad_review.png)
 configs/            stage1_oscd.yaml · stage2_worldcover.yaml · inference.yaml ·
                     aoi_validation.json · external_eval.yaml
 scripts/            fetch_oscd · inspect_oscd · fetch_worldcover · ingest_worldcover ·
@@ -513,3 +545,11 @@ tests/              84 unit tests
 ```
 
 Design notes and decision records live in `docs/plan/` (not tracked in git).
+
+## Hardware, runtime, and cost
+
+| Item | Detail |
+|---|---|
+| GPU | **NVIDIA GeForce RTX 4090 (24 GB)**, CUDA |
+| Logged one-shot pipeline runtime | **1 h 22 min 11 s** (2026-12-19 06:59:32 → 08:21:43 UTC): training 4,860.6 s (~81 min), reports 17.9 s, aggregation 0.3 s, AOI inference 16.1 s, bundle 36.8 s (`runs/_pipeline/pipeline.log`) |
+| Total GPU cost | ≈ **$3** across training, Stage-1 retraining experiments A/B/C, and external evaluations |
