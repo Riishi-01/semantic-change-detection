@@ -1,11 +1,12 @@
-# Data and model artifacts (never committed).
-data/
-runs/
+# Data and model artifacts (never committed). Leading slash: repo root only —
+# without it, `data/` would also ignore the `src/scd/data/` package.
+/data/
+/runs/
 outputs_bundle.tar.gz
 runs_summary.csv
 
 # Documentation plan (gitignored per project setup).
-docs/
+/docs/
 
 # Python
 __pycache__/
