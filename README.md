@@ -5,16 +5,15 @@ A two-stage U-Net pipeline that turns a co-registered Sentinel-2 L2A pair into o
 and T2; **Stage 2** (semantic U-Net) labels T2 with 11 WorldCover classes; **Stage 3**
 composes them with no learning. Fixed bands `[B2, B3, B4, B8]`, 10 m, 256×256 tiles.
 
-## Example output — Satamrai, Shamshabad, Hyderabad, India
+### Satamrai, Shamshabad, Hyderabad, India (17.2801°N, 78.4299°E)
 
 ![Satamrai, Shamshabad, Hyderabad AOI review — T1, T2, composed state](assets/satamrai_shamshabad_hyderabad_review.png)
 
-Sentinel-2 tile `44QKE`, T1 2020-03-29 → T2 2024-03-23, 512×512 at 10 m (5.12 km
-window), centred at **17.2801°N, 78.4299°E** in **Satamrai (Sathamrai) village,
-Shamshabad/Rajendranagar area, Ranga Reddy district, Telangana**, southern Hyderabad.
-Panels left → right: T1 RGB | T2 RGB | composed `state` map, with the colour legend
-embedded at right (`0` unchanged, `12` ambiguous, `255` nodata, `1`–`11` changed →
-class; see [Class legend](#class-legend)).
+Satamrai (Sathamrai) village, Shamshabad/Rajendranagar area, Ranga Reddy district,
+Telangana; Sentinel-2 tile `44QKE`, T1 2020-03-29 → T2 2024-03-23, 512×512 at 10 m
+(5.12 km window). Panels left → right: T1 RGB | T2 RGB | composed `state` map, with
+the colour legend embedded at right (`0` unchanged, `12` ambiguous, `255` nodata,
+`1`–`11` changed → class; see [Class legend](#class-legend)).
 
 | **Key results — Satamrai AOI** | |
 |---|---|
