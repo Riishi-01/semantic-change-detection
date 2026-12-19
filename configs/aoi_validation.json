@@ -53,6 +53,12 @@
       "size": 1024, "lon": 78.47123, "lat": 17.224782,
       "early": {"date": "2023-02-02", "granule": "S2A_44QKE_20230202_0_L2A"},
       "late": {"date": "2026-02-21", "granule": "S2B_44QKE_20260221_0_L2A"}
+    },
+    {
+      "name": "in_uppal_nalla_cheruvu", "region": "in", "tile": "44QKE", "row": 6906, "col": 3768,
+      "size": 1024, "lon": 78.578905, "lat": 17.403761,
+      "early": {"date": "2023-10-25", "granule": "S2B_44QKE_20231025_0_L2A"},
+      "late": {"date": "2026-12-13", "granule": "S2C_44QKE_20261213_0_L2A"}
     }
   ]
 }
