@@ -20,6 +20,8 @@ from pathlib import Path
 
 import requests
 
+from scd.data.download import DEFAULT_CHUNK, parallel_download
+
 S2_COGS = "https://sentinel-cogs.s3.us-west-2.amazonaws.com"
 WC_BASE = "https://esa-worldcover.s3.eu-central-1.amazonaws.com"
 BANDS = ["B02", "B03", "B04", "B08", "SCL"]
@@ -109,7 +111,12 @@ def main() -> None:
     ap.add_argument("--worldcover-out", default="data/worldcover", help="WorldCover output root")
     ap.add_argument("--tiles", nargs="+", default=DEFAULT_TILES, help="AOI S2 MGRS tiles")
     ap.add_argument("--year", type=int, default=2020)
+    ap.add_argument("--connections", type=int, default=12,
+                    help="parallel HTTP range connections per file (the link throttles a single stream)")
+    ap.add_argument("--chunk-mb", type=int, default=DEFAULT_CHUNK // (1024 * 1024),
+                    help="range chunk size in MB")
     args = ap.parse_args()
+    chunk_size = max(1, args.chunk_mb) * 1024 * 1024
 
     out, wc_out = Path(args.out), Path(args.worldcover_out)
     session = requests.Session()
@@ -126,20 +133,27 @@ def main() -> None:
         if best is None:
             raise SystemExit(f"no granule found for tile {tile}")
         gdir = out / tile / best["granule"]
+        gdir.mkdir(parents=True, exist_ok=True)
         for band in BANDS:
-            download(f"{S2_COGS}/{best['gpath']}/{band}.tif", gdir / f"{band}.tif", session)
+            parallel_download(
+                f"{S2_COGS}/{best['gpath']}/{band}.tif", gdir / f"{band}.tif",
+                connections=args.connections, chunk_size=chunk_size, log=print,
+            )
         download(f"{S2_COGS}/{best['gpath']}/{best['granule']}.json",
                  gdir / f"{best['granule']}.json", session)
         wct = worldcover_tiles_for_bbox(best["bbox"])
         wc_needed.update(wct)
         manifest["tiles"][tile] = {**best, "files": [f"{b}.tif" for b in BANDS], "worldcover_tiles": wct}
-        print(f"[fetch] {tile}: {best['granule']} cloud={best['cloud']:.3f} wc={wct}")
+        print(f"[fetch] {tile}: {best['granule']} cloud={best['cloud']:.3f} wc={wct}", flush=True)
 
     for wc in sorted(wc_needed):
         url = f"{WC_BASE}/v100/2020/map/ESA_WorldCover_10m_2020_v100_{wc}_Map.tif"
-        download(url, wc_out / f"ESA_WorldCover_10m_2020_v100_{wc}_Map.tif", session)
+        parallel_download(
+            url, wc_out / f"ESA_WorldCover_10m_2020_v100_{wc}_Map.tif",
+            connections=args.connections, chunk_size=chunk_size, log=print,
+        )
         manifest["worldcover_tiles"].append(wc)
-        print(f"[fetch] worldcover {wc}")
+        print(f"[fetch] worldcover {wc}", flush=True)
 
     out.mkdir(parents=True, exist_ok=True)
     (out / "fetch_manifest.json").write_text(json.dumps(manifest, indent=2))
