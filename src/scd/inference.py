@@ -12,7 +12,22 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .contracts import OutputCode
+from .contracts import NUM_CLASSES, OutputCode
+
+# Display colours for the 11 output class codes (code = WorldCover index + 1).
+CLASS_COLOURS: dict[int, tuple[int, int, int]] = {
+    1: (0, 100, 0),      # tree_cover
+    2: (160, 120, 60),   # shrubland
+    3: (170, 220, 80),   # grassland
+    4: (240, 200, 60),   # cropland
+    5: (220, 40, 40),    # built_up
+    6: (200, 170, 140),  # bare_sparse
+    7: (170, 220, 255),  # snow_ice
+    8: (0, 90, 255),     # water
+    9: (0, 180, 200),    # herbaceous_wetland
+    10: (140, 80, 200),  # mangroves
+    11: (110, 160, 110), # moss_lichen
+}
 
 
 def compose(
@@ -87,6 +102,79 @@ def compose_pair_maps(
         "class_map": class_map.numpy(),
         "confidence": confidence.numpy(),
     }
+
+
+def state_summary(state: np.ndarray, num_classes: int = NUM_CLASSES) -> dict:
+    """Fraction statistics of a composed state raster (valid pixels exclude nodata)."""
+    state = np.asarray(state)
+    total = int(state.size)
+    codes, counts = np.unique(state, return_counts=True)
+    c = {int(k): int(v) for k, v in zip(codes, counts)}
+    nodata = c.get(int(OutputCode.NODATA), 0)
+    unchanged = c.get(0, 0)
+    ambiguous = c.get(int(OutputCode.AMBIGUOUS), 0)
+    class_counts = {int(k): c.get(k, 0) for k in range(1, num_classes + 1)}
+    changed = sum(class_counts.values())
+    valid = total - nodata
+    predicted_change = changed + ambiguous
+    return {
+        "n_pixels": total,
+        "nodata_frac": nodata / total,
+        "unchanged_frac": unchanged / max(valid, 1),
+        "changed_frac": predicted_change / max(valid, 1),
+        "ambiguous_frac_of_changed": ambiguous / max(predicted_change, 1),
+        "class_frac_of_changed": {str(k): v / max(predicted_change, 1) for k, v in class_counts.items()},
+        "state_counts": {str(k): v for k, v in sorted(c.items())},
+    }
+
+
+def write_review_png(t1: np.ndarray, t2: np.ndarray, state: np.ndarray, path: str | Path,
+                     title: str = "") -> Path:
+    """Write a review figure: T1 RGB | T2 RGB | composed state map with legend."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Patch
+
+    from .data.aoi import rgb_preview
+    from .data.worldcover_labels import INDEX_TO_NAME
+
+    t1 = np.asarray(t1)
+    t2 = np.asarray(t2)
+    state = np.asarray(state)
+    rgb_state = np.zeros((*state.shape, 3), dtype=np.uint8)
+    rgb_state[:] = (230, 230, 230)  # 0 unchanged
+    for code, col in CLASS_COLOURS.items():
+        rgb_state[state == code] = col
+    rgb_state[state == int(OutputCode.AMBIGUOUS)] = (255, 0, 255)
+    rgb_state[state == int(OutputCode.NODATA)] = (0, 0, 0)
+
+    fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+    axes[0].imshow(rgb_preview(t1))
+    axes[0].set_title("T1 (earlier)")
+    axes[1].imshow(rgb_preview(t2))
+    axes[1].set_title("T2 (later)")
+    axes[2].imshow(rgb_state)
+    axes[2].set_title("state")
+    for ax in axes:
+        ax.axis("off")
+    handles = [
+        Patch(facecolor=(230 / 255, 230 / 255, 230 / 255), label="0 unchanged"),
+        Patch(facecolor=(1, 0, 1), label="12 ambiguous"),
+        Patch(facecolor=(0, 0, 0), label="255 nodata"),
+    ]
+    handles += [Patch(facecolor=tuple(v / 255 for v in col), label=f"{code} {INDEX_TO_NAME[code - 1]}")
+                for code, col in CLASS_COLOURS.items()]
+    axes[2].legend(handles=handles, loc="upper left", bbox_to_anchor=(1.02, 1.0), fontsize=7, frameon=False)
+    if title:
+        fig.suptitle(title)
+    fig.tight_layout()
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=130, bbox_inches="tight")
+    plt.close(fig)
+    return path
 
 
 def write_class_raster(path: str | Path, array: np.ndarray, profile: dict) -> Path:

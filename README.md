@@ -255,6 +255,16 @@ python scripts/evaluate_stage1.py --checkpoint runs/stage1/f0_s0/ckpt_best.pt --
 python scripts/make_report.py --checkpoint runs/stage2/s0/ckpt_best.pt --device auto
 python scripts/run_inference.py --config configs/inference.yaml --t1 T1.tif --t2 T2.tif --out state.tif
 python scripts/collect_outputs.py --runs-dir runs --out outputs_bundle.tar.gz
+
+# real-world AOI validation (7 AOIs in configs/aoi_validation.json; outputs under data/real_world_aoi/)
+python scripts/fetch_aoi_pair.py
+python scripts/run_inference.py --config configs/inference.yaml \
+  --t1 data/real_world_aoi/out_hyderabad/T1.tif --t2 data/real_world_aoi/out_hyderabad/T2.tif \
+  --scl1 data/real_world_aoi/out_hyderabad/SCL1.tif --scl2 data/real_world_aoi/out_hyderabad/SCL2.tif \
+  --out data/real_world_aoi/out_hyderabad/state.tif \
+  --review-out data/real_world_aoi/out_hyderabad/review.png \
+  --summary-out data/real_world_aoi/out_hyderabad/summary.json
+python scripts/aoi_report.py
 ```
 
 `run_inference.py` expects four-band `[B2, B3, B4, B8]` GeoTIFFs with the same CRS,
@@ -264,17 +274,18 @@ transform and shape; checkpoint paths, `tau1`, `cmin`, window size and stride li
 ## Repository layout
 
 ```
-configs/            stage1_oscd.yaml · stage2_worldcover.yaml · inference.yaml
+configs/            stage1_oscd.yaml · stage2_worldcover.yaml · inference.yaml · aoi_validation.json
 scripts/            fetch_oscd · inspect_oscd · fetch_worldcover · ingest_worldcover ·
                     compute_norm_stats · validate_data · train_stage1 · train_stage2 ·
                     evaluate_stage1 · evaluate_stage2 · make_report · collect_outputs ·
-                    run_inference
+                    run_inference · fetch_aoi_pair · aoi_report
 src/scd/
   contracts.py      band order, output codes, tile/downsample constants
   config.py         YAML → validated Config dataclass
   logging_utils.py  console + per-run file logging
   seed.py           deterministic seeding
-  data/             preprocessing, augmentation, tiling, OSCD and WorldCover datasets
+  data/             preprocessing, augmentation, tiling, OSCD and WorldCover datasets,
+                    AOI helpers (SCL bad-class mask, RGB preview)
   models/           U-Net blocks, UNet, SiameseUNet, build_model factory
   losses.py         BCE + Dice, CE + Dice
   metrics.py        confusion matrix, IoU, F1, precision/recall, pixel accuracy
@@ -282,7 +293,7 @@ src/scd/
   report.py         checkpoint evaluation, report.json/md, plots
   evaluate.py       stage evaluation, tiled probability maps, threshold sweep
   inference.py      composition + GeoTIFF writer
-tests/              59 unit tests
+tests/              64 unit tests
 ```
 
 Design notes and decision records live in `docs/plan/` (not tracked in git).
