@@ -347,7 +347,7 @@ manifest.
 **AOI v1 → v2 comparison (same original 7 AOIs, same Stage-2 `s2`).** v1 used the single
 `f0_s2` checkpoint at `tau1=0.50`; v2 uses the OOF-selected 9-model ensemble + TTA at
 `tau1=0.30`. The v1 outputs are preserved at `data/real_world_aoi_v1/` (and in the v1
-bundle); new AOIs outside this set are not used.
+bundle). Three additional 1024×1024 Hyderabad AOIs were added after v2 (see below).
 
 | AOI | v1 changed | v1 confident ha | v2 changed | v2 confident ha |
 |---|---|---|---|---|
@@ -363,6 +363,23 @@ v2 recovers noticeably more change (especially `in_32ULU` and Hyderabad) as expe
 from higher Stage-1 recall; Bordeaux's water→cropland/bare artifact drops out of the top
 transitions. `in_32ULU` v2 additions are mostly grassland/cropland same-season changes
 and should be checked visually; AOI outputs remain qualitative (no ground truth).
+
+**Hyderabad add-on AOIs (1024×1024, same v2 config).** Three 1024×1024 windows
+(10.24 km side; `size: 1024` per AOI) on tile `44QKE` were added to
+`configs/aoi_validation.json`; every pair passed the read-only SCL gate
+(`fetch_aoi_pair.py --check`) with 0.0000 bad-SCL pixels in-window. They were inferred
+with the same v2 config (Stage-1 9-model OOF ensemble + TTA, `tau1=0.30`, Stage-2 `s2`,
+`cmin=0.5`) and are not part of the v1/v2 7-AOI comparison or `outputs_bundle_v2.tar.gz`.
+
+| AOI | early → late | changed | confident ha | top changed classes | top transitions |
+|---|---|---|---|---|---|
+| `in_sunnam_cheruvu` | 2023-10-25 → 2026-12-13 | 5.69% | 591.0 | bare_sparse 55.1%, built_up 41.3% | bare_sparse→built_up 12,417; bare_sparse→bare_sparse 11,805; tree_cover→bare_sparse 10,356 |
+| `in_kokapet_neopolis` | 2023-02-02 → 2026-02-21 | 9.51% | 987.0 | bare_sparse 67.4%, built_up 30.4% | bare_sparse→bare_sparse 50,253; bare_sparse→built_up 23,694; grassland→bare_sparse 4,870 |
+| `in_tukkuguda_raviryal` | 2023-02-02 → 2026-02-21 | 10.27% | 1062.0 | bare_sparse 81.7%, built_up 10.4% | bare_sparse→bare_sparse 55,404; cropland→bare_sparse 11,417; grassland→bare_sparse 10,328 |
+
+All three have zero nodata and <1.4% ambiguous pixels among Stage-1 change; outputs
+are under `data/real_world_aoi/<aoi>/`. The shared `data/real_world_aoi/report.md` and
+`summary.csv` were not regenerated for this add-on.
 
 ## Running the project
 
@@ -408,8 +425,14 @@ python scripts/collect_outputs.py --runs-dir runs --aoi-root data/real_world_aoi
 python scripts/evaluate_stage1_ensemble.py --runs-dir runs/stage1 --out-dir runs/stage1/ensemble_eval --device cuda
 python scripts/run_stage1_experiments.py --out-root runs/experiments --device cuda
 
-# real-world AOI validation (the original 7 AOIs in configs/aoi_validation.json; outputs under data/real_world_aoi/)
+# real-world AOI validation (10 AOIs in configs/aoi_validation.json; outputs under data/real_world_aoi/)
+# 7 original 512x512 AOIs + 3 Hyderabad 1024x1024 AOIs; window size is per-AOI (`size`)
 python scripts/fetch_aoi_pair.py
+# read-only pre-download SCL gate (no writes; exits non-zero if the window has cloud/bad SCL)
+python scripts/fetch_aoi_pair.py --check --names in_sunnam_cheruvu
+python scripts/fetch_aoi_pair.py --check --tile 44QKE --lon 78.4032963 --lat 17.4522927 --size 1024 \
+  --early-date 2023-10-25 --early-granule S2B_44QKE_20231025_0_L2A \
+  --late-date 2026-12-13 --late-granule S2C_44QKE_20261213_0_L2A
 python scripts/run_inference.py --config configs/inference.yaml \
   --t1 data/real_world_aoi/out_hyderabad/T1.tif --t2 data/real_world_aoi/out_hyderabad/T2.tif \
   --scl1 data/real_world_aoi/out_hyderabad/SCL1.tif --scl2 data/real_world_aoi/out_hyderabad/SCL2.tif \
