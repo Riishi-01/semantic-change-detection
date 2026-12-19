@@ -2,7 +2,8 @@
 # without it, `data/` would also ignore the `src/scd/data/` package.
 /data/
 /runs/
-outputs_bundle.tar.gz
+outputs_bundle*.tar.gz
+outputs_bundle*.tar.gz.sha256
 runs_summary.csv
 
 # Documentation plan (gitignored per project setup).
