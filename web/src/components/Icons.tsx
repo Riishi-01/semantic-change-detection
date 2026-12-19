@@ -86,3 +86,11 @@ export function CheckIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export function ChevronIcon(props: IconProps) {
+  return (
+    <Svg {...props} width={15} height={15} strokeWidth={1.9}>
+      <path d="M6 9l6 6 6-6" />
+    </Svg>
+  );
+}

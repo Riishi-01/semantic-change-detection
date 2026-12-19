@@ -1,0 +1,112 @@
+{
+  "name": "Satamrai, Shamshabad, Hyderabad",
+  "shortName": "Satamrai",
+  "aoi": "out_hyderabad",
+  "tile": "44QKE",
+  "width": 512,
+  "height": 512,
+  "crs": "EPSG:32644",
+  "utmZone": 44,
+  "northern": true,
+  "pixelSizeM": 10.0,
+  "bounds": {
+    "left": 224200.0,
+    "bottom": 1909800.0,
+    "right": 229320.0,
+    "top": 1914920.0
+  },
+  "center": {
+    "lat": 17.280075,
+    "lon": 78.429864
+  },
+  "dates": {
+    "before": "2020-03-29",
+    "after": "2024-03-23"
+  },
+  "legend": [
+    {
+      "code": 0,
+      "name": "unchanged",
+      "color": "#e6e6e6",
+      "kind": "state"
+    },
+    {
+      "code": 12,
+      "name": "ambiguous",
+      "color": "#ff00ff",
+      "kind": "state"
+    },
+    {
+      "code": 255,
+      "name": "nodata",
+      "color": "#000000",
+      "kind": "state"
+    },
+    {
+      "code": 1,
+      "name": "tree_cover",
+      "color": "#006400",
+      "kind": "class"
+    },
+    {
+      "code": 2,
+      "name": "shrubland",
+      "color": "#a0783c",
+      "kind": "class"
+    },
+    {
+      "code": 3,
+      "name": "grassland",
+      "color": "#aadc50",
+      "kind": "class"
+    },
+    {
+      "code": 4,
+      "name": "cropland",
+      "color": "#f0c83c",
+      "kind": "class"
+    },
+    {
+      "code": 5,
+      "name": "built_up",
+      "color": "#dc2828",
+      "kind": "class"
+    },
+    {
+      "code": 6,
+      "name": "bare_sparse",
+      "color": "#c8aa8c",
+      "kind": "class"
+    },
+    {
+      "code": 7,
+      "name": "snow_ice",
+      "color": "#aadcff",
+      "kind": "class"
+    },
+    {
+      "code": 8,
+      "name": "water",
+      "color": "#005aff",
+      "kind": "class"
+    },
+    {
+      "code": 9,
+      "name": "herbaceous_wetland",
+      "color": "#00b4c8",
+      "kind": "class"
+    },
+    {
+      "code": 10,
+      "name": "mangroves",
+      "color": "#8c50c8",
+      "kind": "class"
+    },
+    {
+      "code": 11,
+      "name": "moss_lichen",
+      "color": "#6ea06e",
+      "kind": "class"
+    }
+  ]
+}
