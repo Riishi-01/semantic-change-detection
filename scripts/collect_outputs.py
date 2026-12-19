@@ -111,6 +111,13 @@ def main() -> None:
                 if f.is_file() and not f.name.startswith("."):
                     rel = f.relative_to(runs_dir).as_posix()
                     _add_file(tar, f, f"{runs_base}/{rel}")
+        # External ground-truth evaluation reports (Dynamic World 300, OSCD test).
+        eval_dir = runs_dir / "eval"
+        if eval_dir.is_dir():
+            for f in sorted(eval_dir.rglob("*")):
+                if f.is_file() and not f.name.startswith("."):
+                    rel = f.relative_to(runs_dir).as_posix()
+                    _add_file(tar, f, f"{runs_base}/{rel}")
         # AOI outputs.
         if aoi_root.is_dir():
             for top in ("summary.csv", "report.md"):

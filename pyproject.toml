@@ -20,6 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest"]
+eval = ["huggingface_hub", "pyarrow"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -32,7 +32,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ALL_PHASES = ("train", "report", "aggregate", "aoi", "bundle")
+ALL_PHASES = ("train", "report", "aggregate", "aoi", "eval", "bundle")
 
 
 def _setup_logger(log_path: Path) -> logging.Logger:
@@ -269,6 +269,41 @@ def phase_aoi(args: argparse.Namespace, runs_dir: Path, log: logging.Logger, env
     return True
 
 
+def phase_eval(args: argparse.Namespace, runs_dir: Path, log: logging.Logger, env: dict[str, str]) -> bool:
+    """Independent ground-truth eval: Dynamic World 300 (Stage 2) + OSCD test (Stage 1)."""
+    job_log_dir = runs_dir / "_pipeline" / "jobs"
+    log.info("=== PHASE eval ===")
+    ckpt1 = runs_dir / "stage1" / "best" / "ckpt_best.pt"
+    ckpt2 = runs_dir / "stage2" / "best" / "ckpt_best.pt"
+    if not ckpt1.exists() or not ckpt2.exists():
+        log.error("frozen best checkpoints missing (%s, %s); run the aoi phase first", ckpt1, ckpt2)
+        return False
+    tiles = ROOT / "data" / "eval_dynamicworld300" / "processed" / "tiles.parquet"
+    if not tiles.exists():
+        log.error("Dynamic World 300 not downloaded (%s missing); run scripts/fetch_dynamicworld300.py", tiles)
+        return False
+
+    rc1, dt1 = run_command([
+        "scripts/make_report.py", "--checkpoint", str(ckpt1), "--splits", "test",
+        "--out-dir", str(runs_dir / "eval" / "oscd_test"), "--device", args.device,
+    ], job_log_dir / "eval_oscd_test.out", env)
+    if rc1 == 0:
+        log.info("[done]  eval/oscd_test | %.1fs", dt1)
+    else:
+        log.error("[FAIL]  eval/oscd_test | rc=%d after %.1fs", rc1, dt1)
+
+    rc2, dt2 = run_command([
+        "scripts/evaluate_dynamicworld300.py", "--config", "configs/external_eval.yaml",
+        "--checkpoint", str(ckpt2), "--out-dir", str(runs_dir / "eval" / "dynamicworld300"),
+        "--device", args.device,
+    ], job_log_dir / "eval_dynamicworld300.out", env)
+    if rc2 == 0:
+        log.info("[done]  eval/dynamicworld300 | %.1fs", dt2)
+    else:
+        log.error("[FAIL]  eval/dynamicworld300 | rc=%d after %.1fs", rc2, dt2)
+    return rc1 == 0 and rc2 == 0
+
+
 def phase_bundle(args: argparse.Namespace, runs_dir: Path, log: logging.Logger, env: dict[str, str]) -> bool:
     log.info("=== PHASE bundle ===")
     rc, dt = run_command([
@@ -337,6 +372,8 @@ def main() -> None:
             ok = phase_aggregate(args, runs_dir, log)
         elif phase == "aoi":
             ok = phase_aoi(args, runs_dir, log, env)
+        elif phase == "eval":
+            ok = phase_eval(args, runs_dir, log, env)
         elif phase == "bundle":
             ok = phase_bundle(args, runs_dir, log, env)
         log.info("phase %s: %s (%.1fs)", phase, "OK" if ok else "FAILED", time.perf_counter() - started)
