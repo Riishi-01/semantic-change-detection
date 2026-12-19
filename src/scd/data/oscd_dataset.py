@@ -148,6 +148,8 @@ class OscdCropDataset(Dataset):
         positive_fraction: float = 0.5,
         augment: bool = True,
         norm_stats: dict | None = None,
+        radiometric_jitter: float = 0.0,
+        noise_std: float = 0.0,
     ) -> None:
         if not base.regions:
             raise ValueError("OscdCropDataset needs at least one region")
@@ -158,6 +160,8 @@ class OscdCropDataset(Dataset):
         self.positive_fraction = float(positive_fraction)
         self.augment = augment
         self.norm_stats = norm_stats
+        self.radiometric_jitter = float(radiometric_jitter)
+        self.noise_std = float(noise_std)
 
         self._masks: dict[str, np.ndarray] = {}
         self._change_pixels: dict[str, np.ndarray] = {}
@@ -209,7 +213,21 @@ class OscdCropDataset(Dataset):
         if self.norm_stats is not None:
             t1c = apply_normalisation(t1c, self.norm_stats)
             t2c = apply_normalisation(t2c, self.norm_stats)
+        if self.augment and (self.radiometric_jitter > 0 or self.noise_std > 0):
+            t1c = self._radiometric(t1c)
+            t2c = self._radiometric(t2c)
         mc = torch.from_numpy(mask[top : top + cs, left : left + cs]).to(torch.int64)
         if self.augment:
             t1c, t2c, mc = random_dihedral(t1c, t2c, mc)
         return t1c, t2c, mc
+
+    def _radiometric(self, x: torch.Tensor) -> torch.Tensor:
+        """Per-date, per-band brightness/contrast jitter + Gaussian noise (z-score space)."""
+        if self.radiometric_jitter > 0:
+            j = self.radiometric_jitter
+            gain = 1.0 + (torch.rand(x.shape[0], 1, 1, dtype=x.dtype) * 2.0 - 1.0) * j
+            bias = (torch.rand(x.shape[0], 1, 1, dtype=x.dtype) * 2.0 - 1.0) * (0.5 * j)
+            x = x * gain + bias
+        if self.noise_std > 0:
+            x = x + torch.randn(x.shape, dtype=x.dtype) * self.noise_std
+        return x

@@ -76,6 +76,17 @@ def main() -> None:
     ap.add_argument("--early-stop-patience", type=int, default=None,
                     help="override config early_stop_patience")
     ap.add_argument("--lr", type=float, default=None)
+    ap.add_argument("--weight-decay", type=float, default=None)
+    ap.add_argument("--dropout", type=float, default=None)
+    ap.add_argument("--pos-weight-cap", type=float, default=None)
+    ap.add_argument("--warmup-epochs", type=int, default=None)
+    ap.add_argument("--dice-weight", type=float, default=None,
+                    help="override loss_weights -> (1-w, w) = (BCE, Dice)")
+    ap.add_argument("--radiometric-jitter", type=float, default=None,
+                    help="per-date per-band gain/bias jitter in z-score space (e.g. 0.15)")
+    ap.add_argument("--noise-std", type=float, default=None,
+                    help="additive Gaussian noise std in z-score space (e.g. 0.05)")
+    ap.add_argument("--positive-fraction", type=float, default=None)
     ap.add_argument("--max-steps", type=int, default=None)
     ap.add_argument("--overfit", action="store_true", help="overfit-one-batch gate")
     ap.add_argument("--device", default="auto")
@@ -89,13 +100,32 @@ def main() -> None:
         cfg.early_stop_patience = int(args.early_stop_patience)
     if args.lr is not None:
         cfg.lr = args.lr
+    if args.weight_decay is not None:
+        cfg.weight_decay = args.weight_decay
+    if args.dropout is not None:
+        cfg.dropout = args.dropout
+    if args.pos_weight_cap is not None:
+        cfg.pos_weight_cap = args.pos_weight_cap
+    if args.warmup_epochs is not None:
+        cfg.warmup_epochs = args.warmup_epochs
+    if args.dice_weight is not None:
+        cfg.loss_weights = (1.0 - args.dice_weight, args.dice_weight)
+    if args.radiometric_jitter is not None:
+        cfg.radiometric_jitter = args.radiometric_jitter
+    if args.noise_std is not None:
+        cfg.noise_std = args.noise_std
+    if args.positive_fraction is not None:
+        cfg.positive_fraction = args.positive_fraction
     run_dir = Path(args.run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
     logger = setup_logging(run_dir)
     seed_everything(args.seed)
     device = get_device(args.device)
-    logger.info("device=%s seed=%d fold=%d config=%s epochs=%d patience=%d",
-                device, args.seed, args.fold, args.config, cfg.epochs, cfg.early_stop_patience)
+    logger.info("device=%s seed=%d fold=%d config=%s epochs=%d patience=%d", device, args.seed,
+                args.fold, args.config, cfg.epochs, cfg.early_stop_patience)
+    logger.info("hparams: lr=%.2e wd=%.2e dropout=%.2f loss=(%.2f, %.2f) pos_cap=%.1f warmup=%d jitter=%.2f noise=%.3f",
+                cfg.lr, cfg.weight_decay, cfg.dropout, cfg.loss_weights[0], cfg.loss_weights[1],
+                cfg.pos_weight_cap, cfg.warmup_epochs, cfg.radiometric_jitter, cfg.noise_std)
 
     full = OscdDataset(cfg.data_root, "train")
     folds = city_folds(full.regions, n_folds=3)
@@ -113,8 +143,9 @@ def main() -> None:
     val_ds = OscdDataset(cfg.data_root, "train", regions=val_regions)
     crop_ds = OscdCropDataset(
         train_base, crops_per_epoch=cfg.crops_per_epoch, crop_size=cfg.tile_size,
-        change_fraction_threshold=cfg.change_fraction_threshold, positive_fraction=0.5,
-        augment=True, norm_stats=stats,
+        change_fraction_threshold=cfg.change_fraction_threshold,
+        positive_fraction=cfg.positive_fraction, augment=True, norm_stats=stats,
+        radiometric_jitter=cfg.radiometric_jitter, noise_std=cfg.noise_std,
     )
     train_loader = DataLoader(
         crop_ds, batch_size=cfg.batch_size, shuffle=True, num_workers=args.num_workers,

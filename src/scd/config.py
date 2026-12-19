@@ -54,9 +54,12 @@ class Config:
     class_weight_max: float = 10.0  # stage2
     label_smoothing: float = 0.0  # stage2
 
-    # --- sampling (stage1) ---
+    # --- sampling / augmentation (stage1) ---
     crops_per_epoch: int = 1024
     change_fraction_threshold: float = 0.005
+    positive_fraction: float = 0.5
+    radiometric_jitter: float = 0.0  # per-date per-band multiplicative gain/bias jitter (z-score space)
+    noise_std: float = 0.0           # additive Gaussian noise std in z-score space
 
     # --- threshold / inference ---
     tau1: float = 0.5

@@ -121,7 +121,8 @@ def _markdown(report: dict[str, Any]) -> str:
         f"- **Test protocol:** official 10-city OSCD test split, never used for ensemble or threshold selection.",
         f"- **Selected config:** `{sel['variant']}` | `tau1` = **{sel['tau1']:.2f}** (OOF max F1) | TTA = {sel['tta']}",
         f"- **Selected OOF:** {_fmt_row(sel['oof_at_tau'], '')}",
-        f"- **Selected test:** {_fmt_row(sel['test_at_tau'], '')}",
+        (f"- **Selected test:** {_fmt_row(sel['test_at_tau'], '')}" if sel.get("test_at_tau") else
+         "- **Test:** skipped (`--oof-only` arm-selection mode)"),
         "",
         "## OOF variants",
         "",
@@ -135,23 +136,24 @@ def _markdown(report: dict[str, Any]) -> str:
             f"| {name} | {a['f1']:.4f} | {a['iou']:.4f} | {t['f1']:.4f} | {t['iou']:.4f} | "
             f"{t['precision']:.4f} | {t['recall']:.4f} | {t['threshold']:.2f} |"
         )
-    lines += [
-        "",
-        "## Test variants",
-        "",
-        f"`tau*` = {sel['tau1']:.2f} selected on OOF; `test-best` columns are oracle reference only.",
-        "",
-        "| variant | F1@0.5 | IoU@0.5 | F1@tau* | IoU@tau* | P@tau* | R@tau* | test-best F1 (ref) | test-best tau (ref) |",
-        "|---|---|---|---|---|---|---|---|---|",
-    ]
-    for name, res in report["test"].items():
-        a = res["at_0.5"]
-        t = res["at_selected_tau"]
-        b = res["best_by_f1"]
-        lines.append(
-            f"| {name} | {a['f1']:.4f} | {a['iou']:.4f} | {t['f1']:.4f} | {t['iou']:.4f} | "
-            f"{t['precision']:.4f} | {t['recall']:.4f} | {b['f1']:.4f} | {b['threshold']:.2f} |"
-        )
+    if report["test"]:
+        lines += [
+            "",
+            "## Test variants",
+            "",
+            f"`tau*` = {sel['tau1']:.2f} selected on OOF; `test-best` columns are oracle reference only.",
+            "",
+            "| variant | F1@0.5 | IoU@0.5 | F1@tau* | IoU@tau* | P@tau* | R@tau* | test-best F1 (ref) | test-best tau (ref) |",
+            "|---|---|---|---|---|---|---|---|---|",
+        ]
+        for name, res in report["test"].items():
+            a = res["at_0.5"]
+            t = res["at_selected_tau"]
+            b = res["best_by_f1"]
+            lines.append(
+                f"| {name} | {a['f1']:.4f} | {a['iou']:.4f} | {t['f1']:.4f} | {t['iou']:.4f} | "
+                f"{t['precision']:.4f} | {t['recall']:.4f} | {b['f1']:.4f} | {b['threshold']:.2f} |"
+            )
     lines += [
         "",
         "## Notes",
@@ -172,6 +174,8 @@ def main() -> None:
     ap.add_argument("--device", default="auto")
     ap.add_argument("--folds", nargs="+", type=int, default=[0, 1, 2])
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
+    ap.add_argument("--oof-only", action="store_true",
+                    help="only compute OOF metrics (used for experiment arm selection; skips test split)")
     args = ap.parse_args()
 
     cfg = Config.from_yaml(args.config)
@@ -238,50 +242,6 @@ def main() -> None:
           f"F1={oof_results[best_oof_name]['at_selected_tau']['f1']:.4f} "
           f"IoU={oof_results[best_oof_name]['at_selected_tau']['iou']:.4f}", flush=True)
 
-    # ---- Test probability maps: all members on the official 10-city test split ----
-    scenes_test = _load_scenes(test_ds)
-    test_member: dict[tuple[int, int, bool], dict[str, np.ndarray]] = {}
-    for f in args.folds:
-        for s in args.seeds:
-            for tta in (False, True):
-                t_m = time.perf_counter()
-                maps = {}
-                for city, (t1, t2, _) in scenes_test.items():
-                    maps[city] = stage1_ensemble_probs([members[(f, s)]], t1, t2, device,
-                                                       window=cfg.window_size, stride=cfg.stride,
-                                                       tta=tta)[0].numpy()
-                test_member[(f, s, tta)] = maps
-                print(f"[stage1-ens] test f{f}_s{s} tta={tta} done ({time.perf_counter()-t_m:.1f}s)",
-                      flush=True)
-
-    test_maps: dict[str, dict[str, np.ndarray]] = {
-        "selected_f0_s2_notta": test_member[(0, 2, False)],
-        "selected_f0_s2_tta": test_member[(0, 2, True)],
-    }
-    for f in args.folds:
-        for tta, suffix in ((False, "notta"), (True, "tta")):
-            test_maps[f"fold{f}_seed_ens_{suffix}"] = _mean_maps(
-                [test_member[(f, s, tta)] for s in args.seeds]
-            )
-    for tta, suffix in ((False, "notta"), (True, "tta")):
-        test_maps[f"all{len(args.folds) * len(args.seeds)}_ens_{suffix}"] = _mean_maps(
-            [test_member[(f, s, tta)] for f in args.folds for s in args.seeds]
-        )
-        for s in args.seeds:
-            test_maps[f"seed{s}_fold_ens_{suffix}"] = _mean_maps(
-                [test_member[(f, s, tta)] for f in args.folds]
-            )
-
-    test_results = {name: _eval_maps(maps, scenes_test, THRESHOLDS) for name, maps in test_maps.items()}
-    for name, res in test_results.items():
-        maps = test_maps[name]
-        cities = sorted(maps)
-        res["at_selected_tau"] = binary_metrics_from_probs(
-            [torch.from_numpy(maps[c].astype(np.float32))[None] for c in cities],
-            [scenes_test[c][2].long() for c in cities], tau1,
-        )
-
-    # The test variant that mirrors the OOF-selected configuration (same seed subset + TTA).
     suffix = "tta" if tta_selected else "notta"
     if best_oof_name == "oof_seed_ens_notta" or best_oof_name == "oof_seed_ens_tta":
         selected_test_name = f"all{len(args.folds) * len(args.seeds)}_ens_{suffix}"
@@ -292,9 +252,55 @@ def main() -> None:
         selected_test_name = f"seed{seed_pick}_fold_ens_{suffix}"
         selected_keys = [(f, seed_pick) for f in args.folds]
     selected_members = [{"run": f"f{f}_s{s}", "path": paths[(f, s)]} for f, s in selected_keys]
+
+    test_results: dict[str, Any] = {}
+    if not args.oof_only:
+        # ---- Test probability maps: all members on the official 10-city test split ----
+        scenes_test = _load_scenes(test_ds)
+        test_member: dict[tuple[int, int, bool], dict[str, np.ndarray]] = {}
+        for f in args.folds:
+            for s in args.seeds:
+                for tta in (False, True):
+                    t_m = time.perf_counter()
+                    maps = {}
+                    for city, (t1, t2, _) in scenes_test.items():
+                        maps[city] = stage1_ensemble_probs([members[(f, s)]], t1, t2, device,
+                                                           window=cfg.window_size, stride=cfg.stride,
+                                                           tta=tta)[0].numpy()
+                    test_member[(f, s, tta)] = maps
+                    print(f"[stage1-ens] test f{f}_s{s} tta={tta} done ({time.perf_counter()-t_m:.1f}s)",
+                          flush=True)
+
+        test_maps: dict[str, dict[str, np.ndarray]] = {}
+        if (0, 2) in members:
+            test_maps["selected_f0_s2_notta"] = test_member[(0, 2, False)]
+            test_maps["selected_f0_s2_tta"] = test_member[(0, 2, True)]
+        for f in args.folds:
+            for tta, sfx in ((False, "notta"), (True, "tta")):
+                test_maps[f"fold{f}_seed_ens_{sfx}"] = _mean_maps(
+                    [test_member[(f, s, tta)] for s in args.seeds]
+                )
+        for tta, sfx in ((False, "notta"), (True, "tta")):
+            test_maps[f"all{len(args.folds) * len(args.seeds)}_ens_{sfx}"] = _mean_maps(
+                [test_member[(f, s, tta)] for f in args.folds for s in args.seeds]
+            )
+            for s in args.seeds:
+                test_maps[f"seed{s}_fold_ens_{sfx}"] = _mean_maps(
+                    [test_member[(f, s, tta)] for f in args.folds]
+                )
+
+        test_results = {name: _eval_maps(maps, scenes_test, THRESHOLDS) for name, maps in test_maps.items()}
+        for name, res in test_results.items():
+            maps = test_maps[name]
+            cities = sorted(maps)
+            res["at_selected_tau"] = binary_metrics_from_probs(
+                [torch.from_numpy(maps[c].astype(np.float32))[None] for c in cities],
+                [scenes_test[c][2].long() for c in cities], tau1,
+            )
+
     selected = {
         "variant": best_oof_name,
-        "test_variant": selected_test_name,
+        "test_variant": selected_test_name if test_results else None,
         "tta": tta_selected,
         "tau1": tau1,
         "selection_rule": "max F1 on pooled 14-city OOF threshold sweep; test split not used",
@@ -302,8 +308,11 @@ def main() -> None:
         "seeds": list(args.seeds),
         "members": selected_members,
         "oof_at_tau": oof_results[best_oof_name]["at_selected_tau"],
-        "test_at_tau": test_results[selected_test_name]["at_selected_tau"],
-        "baseline_f0_s2_test_at_0.5": test_results["selected_f0_s2_notta"]["at_0.5"],
+        "test_at_tau": test_results[selected_test_name]["at_selected_tau"] if test_results else None,
+        "baseline_f0_s2_test_at_0.5": (
+            test_results["selected_f0_s2_notta"]["at_0.5"]
+            if "selected_f0_s2_notta" in test_results else None
+        ),
     }
     report = {
         "generated": datetime.now(timezone.utc).isoformat(),
@@ -324,8 +333,9 @@ def main() -> None:
     try:
         _sweep_plot(oof_results[best_oof_name]["sweep"], out_dir / "sweep_oof.png",
                     f"OOF sweep — {best_oof_name}")
-        _sweep_plot(test_results[selected_test_name]["sweep"], out_dir / "sweep_test.png",
-                    f"Test sweep — {selected_test_name} (tau={tau1:.2f})")
+        if test_results:
+            _sweep_plot(test_results[selected_test_name]["sweep"], out_dir / "sweep_test.png",
+                        f"Test sweep — {selected_test_name} (tau={tau1:.2f})")
     except Exception as exc:
         print(f"[stage1-ens] plot warning: {exc}", flush=True)
 
