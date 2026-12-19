@@ -5,6 +5,8 @@
 outputs_bundle*.tar.gz
 outputs_bundle*.tar.gz.sha256
 runs_summary.csv
+/downloads/
+/Macbook/
 
 # Documentation plan (gitignored per project setup).
 /docs/
