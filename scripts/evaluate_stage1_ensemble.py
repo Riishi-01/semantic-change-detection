@@ -15,6 +15,7 @@ selection.json (selected variant, members, tau1, tta).
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import time
 from datetime import datetime, timezone
@@ -104,6 +105,95 @@ def _mean_maps(maps: list[dict[str, np.ndarray]]) -> dict[str, np.ndarray]:
     return {c: np.mean([m[c] for m in maps], axis=0).astype(np.float32) for c in cities}
 
 
+def _binary_from_cm(cm: np.ndarray) -> dict[str, float]:
+    tn, fp, fn, tp = [float(x) for x in np.asarray(cm, dtype=np.float64).ravel()]
+    precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+    recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+    f1 = 2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) > 0 else 0.0
+    iou = tp / (tp + fp + fn) if (tp + fp + fn) > 0 else 0.0
+    acc = (tp + tn) / (tp + tn + fp + fn) if (tp + tn + fp + fn) > 0 else 0.0
+    return {"precision": precision, "recall": recall, "f1": f1, "iou": iou, "accuracy": acc}
+
+
+def _per_city_rows(city_probs: dict[str, np.ndarray], scenes: dict, tau: float) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for city in sorted(city_probs):
+        p = torch.from_numpy(city_probs[city].astype(np.float32))[None]
+        m = scenes[city][2].long()
+        res = binary_metrics_from_probs([p], [m], tau)
+        cm = np.asarray(res["confusion"], dtype=np.int64)  # [[tn, fp], [fn, tp]]
+        bm = _binary_from_cm(cm)
+        rows.append({
+            "city": city, "threshold": float(tau), "n_pixels": int(m.numel()),
+            "n_changed": int(m.sum()), "precision": bm["precision"], "recall": bm["recall"],
+            "f1": bm["f1"], "iou": bm["iou"], "accuracy": bm["accuracy"],
+            "tn": int(cm[0, 0]), "fp": int(cm[0, 1]), "fn": int(cm[1, 0]), "tp": int(cm[1, 1]),
+        })
+    return rows
+
+
+def _city_bootstrap(rows: list[dict[str, Any]], *, n_boot: int = 1000, seed: int = 0) -> dict[str, Any]:
+    """City-level cluster bootstrap 95% CI (resample the held-out cities)."""
+    cms = np.asarray([[[r["tn"], r["fp"]], [r["fn"], r["tp"]]] for r in rows], dtype=np.float64)
+    n = cms.shape[0]
+    rng = np.random.default_rng(seed)
+    keys = ("f1", "iou", "precision", "recall")
+    samples: dict[str, list[float]] = {k: [] for k in keys}
+    for _ in range(int(n_boot)):
+        idx = rng.integers(0, n, size=n)
+        m = _binary_from_cm(cms[idx].sum(axis=0))
+        for k in keys:
+            samples[k].append(m[k])
+    out: dict[str, Any] = {"n_cities": int(n), "n_boot": int(n_boot), "seed": int(seed), "metrics": {}}
+    for k in keys:
+        arr = np.asarray(samples[k])
+        out["metrics"][k] = {
+            "mean": float(arr.mean()),
+            "ci_low": float(np.percentile(arr, 2.5)),
+            "ci_high": float(np.percentile(arr, 97.5)),
+        }
+    return out
+
+
+def _average_precision(city_probs: dict[str, np.ndarray], scenes: dict) -> dict[str, Any]:
+    """Pixel-pooled average precision (step-wise PR curve over distinct scores)."""
+    ps = np.concatenate([city_probs[c].astype(np.float32).ravel() for c in sorted(city_probs)])
+    ys = np.concatenate([(scenes[c][2].numpy().reshape(-1) > 0).astype(np.uint8) for c in sorted(city_probs)])
+    order = np.argsort(-ps, kind="mergesort")
+    ps_sorted = ps[order]
+    y_sorted = ys[order]
+    tp = np.cumsum(y_sorted, dtype=np.int64)
+    fp = np.cumsum(1 - y_sorted, dtype=np.int64)
+    total_pos = int(y_sorted.sum())
+    if total_pos == 0:
+        return {"average_precision": None, "prevalence": 0.0, "n_pixels": int(len(ys))}
+    precision = tp / np.maximum(tp + fp, 1)
+    recall = tp / total_pos
+    distinct = np.r_[True, ps_sorted[1:] != ps_sorted[:-1]]
+    rec = recall[distinct]
+    prec = precision[distinct]
+    ap = float(np.sum(np.diff(np.r_[0.0, rec]) * prec))
+    return {"average_precision": ap, "prevalence": total_pos / max(len(ys), 1), "n_pixels": int(len(ys))}
+
+
+def _attach_city_details(res: dict[str, Any], maps: dict[str, np.ndarray], scenes: dict,
+                         tau: float, *, ap: bool = True) -> None:
+    rows = _per_city_rows(maps, scenes, tau)
+    res["per_city_at_tau"] = rows
+    res["bootstrap_ci_at_tau"] = _city_bootstrap(rows)
+    if ap:
+        res["average_precision"] = _average_precision(maps, scenes)
+
+
+def _write_per_city_csv(rows: list[dict[str, Any]], path: Path) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
+
+
 def _fmt_row(row: dict[str, Any], key_prefix: str = "") -> str:
     def g(name, default=0.0):
         return float(row.get(key_prefix + name, row.get(name, default)))
@@ -123,6 +213,21 @@ def _markdown(report: dict[str, Any]) -> str:
         f"- **Selected OOF:** {_fmt_row(sel['oof_at_tau'], '')}",
         (f"- **Selected test:** {_fmt_row(sel['test_at_tau'], '')}" if sel.get("test_at_tau") else
          "- **Test:** skipped (`--oof-only` arm-selection mode)"),
+    ]
+    for label, ci_key, ap_key in (("OOF", "oof_bootstrap_ci", "oof_average_precision"),
+                                  ("Test", "test_bootstrap_ci", "test_average_precision")):
+        ci = sel.get(ci_key)
+        if ci:
+            lines.append(
+                f"- **{label} city-bootstrap 95% CI:** " + "; ".join(
+                    f"{k} [{v['ci_low']:.4f}, {v['ci_high']:.4f}]" for k, v in ci["metrics"].items()
+                )
+            )
+        ap = sel.get(ap_key)
+        if ap and ap.get("average_precision") is not None:
+            lines.append(f"- **{label} average precision (pixel-pooled):** {ap['average_precision']:.4f} "
+                         f"(prevalence {ap['prevalence']:.4f})")
+    lines += [
         "",
         "## OOF variants",
         "",
@@ -154,6 +259,21 @@ def _markdown(report: dict[str, Any]) -> str:
                 f"| {name} | {a['f1']:.4f} | {a['iou']:.4f} | {t['f1']:.4f} | {t['iou']:.4f} | "
                 f"{t['precision']:.4f} | {t['recall']:.4f} | {b['f1']:.4f} | {b['threshold']:.2f} |"
             )
+    oof_sel = report["oof"].get(sel["variant"], {})
+    test_sel = report["test"].get(sel.get("test_variant") or "", {})
+    if oof_sel.get("per_city_at_tau") or test_sel.get("per_city_at_tau"):
+        lines += ["", "## Per-city metrics at selected tau", ""]
+        for label, block in (("OOF", oof_sel), ("Test", test_sel)):
+            rows = block.get("per_city_at_tau") or []
+            if not rows:
+                continue
+            lines += [f"### {label} ({sel['variant'] if label == 'OOF' else sel.get('test_variant')}, tau={sel['tau1']:.2f})", "",
+                      "| city | changed px | F1 | IoU | precision | recall | accuracy |",
+                      "|---|---|---|---|---|---|---|"]
+            for r in rows:
+                lines.append(f"| {r['city']} | {r['n_changed']} | {r['f1']:.4f} | {r['iou']:.4f} | "
+                             f"{r['precision']:.4f} | {r['recall']:.4f} | {r['accuracy']:.4f} |")
+            lines.append("")
     lines += [
         "",
         "## Notes",
@@ -238,6 +358,7 @@ def main() -> None:
             [torch.from_numpy(maps[c].astype(np.float32))[None] for c in cities],
             [scenes_oof[c][2].long() for c in cities], tau1,
         )
+    _attach_city_details(oof_results[best_oof_name], oof_maps[best_oof_name], scenes_oof, tau1, ap=True)
     print(f"[stage1-ens] OOF selected variant={best_oof_name} tau1={tau1:.2f} "
           f"F1={oof_results[best_oof_name]['at_selected_tau']['f1']:.4f} "
           f"IoU={oof_results[best_oof_name]['at_selected_tau']['iou']:.4f}", flush=True)
@@ -297,6 +418,11 @@ def main() -> None:
                 [torch.from_numpy(maps[c].astype(np.float32))[None] for c in cities],
                 [scenes_test[c][2].long() for c in cities], tau1,
             )
+        _attach_city_details(test_results[selected_test_name], test_maps[selected_test_name],
+                             scenes_test, tau1, ap=True)
+        if "selected_f0_s2_notta" in test_results:
+            _attach_city_details(test_results["selected_f0_s2_notta"],
+                                 test_maps["selected_f0_s2_notta"], scenes_test, tau1, ap=True)
 
     selected = {
         "variant": best_oof_name,
@@ -308,7 +434,15 @@ def main() -> None:
         "seeds": list(args.seeds),
         "members": selected_members,
         "oof_at_tau": oof_results[best_oof_name]["at_selected_tau"],
+        "oof_bootstrap_ci": oof_results[best_oof_name].get("bootstrap_ci_at_tau"),
+        "oof_average_precision": oof_results[best_oof_name].get("average_precision"),
         "test_at_tau": test_results[selected_test_name]["at_selected_tau"] if test_results else None,
+        "test_bootstrap_ci": (
+            test_results[selected_test_name].get("bootstrap_ci_at_tau") if test_results else None
+        ),
+        "test_average_precision": (
+            test_results[selected_test_name].get("average_precision") if test_results else None
+        ),
         "baseline_f0_s2_test_at_0.5": (
             test_results["selected_f0_s2_notta"]["at_0.5"]
             if "selected_f0_s2_notta" in test_results else None
@@ -329,6 +463,10 @@ def main() -> None:
     (out_dir / "report.json").write_text(json.dumps(report, indent=2, default=str))
     (out_dir / "report.md").write_text(_markdown(report))
     (out_dir / "selection.json").write_text(json.dumps(selected, indent=2, default=str))
+    _write_per_city_csv(oof_results[best_oof_name]["per_city_at_tau"], out_dir / "per_city_oof.csv")
+    if test_results:
+        _write_per_city_csv(test_results[selected_test_name]["per_city_at_tau"],
+                            out_dir / "per_city_test.csv")
 
     try:
         _sweep_plot(oof_results[best_oof_name]["sweep"], out_dir / "sweep_oof.png",

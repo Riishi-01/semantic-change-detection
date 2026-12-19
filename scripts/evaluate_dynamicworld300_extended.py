@@ -556,7 +556,7 @@ def main() -> None:
         f"- **Generated:** {summary['generated']}",
         f"- **Seeds:** {', '.join(summary['seeds'])}; scenes: {len(rows)} (test split; never used for training/selection)",
         "- **Patch mode:** original 2×2 256×256 crops (offsets 0/254); **Tiled mode:** full 510×510, 256/128 Hann-blended (AOI deployment parity).",
-        "- **Bootstrap:** 1000 scene-level cluster resamples per seed (95% percentile CI).",
+        f"- **Bootstrap:** {args.n_boot} scene-level cluster resamples per seed (95% percentile CI).",
         "",
         "## Headline (mean ± std across seeds)",
         "",
