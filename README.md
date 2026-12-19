@@ -1,0 +1,288 @@
+# Semantic Change Detection on Sentinel-2
+
+A two-stage U-Net pipeline that turns a co-registered Sentinel-2 L2A image pair into one
+`uint8` change raster. **Stage 1** (Siamese U-Net) decides *which pixels changed* between
+an earlier date T1 and a later date T2. **Stage 2** (semantic U-Net) assigns an
+11-class land-cover label to T2. **Stage 3** is a deterministic composition rule (no
+learning) that writes a state code per pixel: unchanged, changed → class, ambiguous, or
+nodata. The two models are trained independently on different datasets and frozen before
+composition.
+
+## Problem
+
+Sentinel-2 L2A delivers 10 m imagery. This project uses four bands in a fixed order,
+`[B2, B3, B4, B8]` (blue, green, red, NIR). Given two images on the same grid — an
+earlier date T1 and a later date T2 — a binary change mask says *where* something
+changed, but not *what* the land cover is now.
+
+Three related tasks produce different outputs:
+
+| Task | Output | Answers |
+|---|---|---|
+| Object detection | bounding boxes / instance masks | where objects (e.g. buildings) are |
+| Conventional change detection | binary mask per pixel | whether a pixel changed between T1 and T2 |
+| Semantic segmentation | class label per pixel | which land-cover class each pixel is |
+
+This project combines the last two: a pixel-level change map (Stage 1) and a single-date
+semantic class map (Stage 2) are composed into one raster in which every changed pixel
+carries the land-cover class of the later date.
+
+## Reading the output: 10 May 2024 → 10 May 2025
+
+Take T1 from 10 May 2024 and T2 from 10 May 2025 — two co-registered Sentinel-2 L2A
+rasters with the same CRS, affine transform and shape `H×W`, bands `[B2, B3, B4, B8]`,
+10 m, `uint16` DN.
+
+**Preprocessing (per module, from its own checkpoint).**
+`DN → reflectance (DN / 10000) → clip to the 0.1/99.9 per-band percentiles → (x − μ)/σ`.
+Stage 1's `(μ₁, σ₁)` normalise the pair; Stage 2's `(μ₂, σ₂)` normalise T2. Each set of
+stats is computed on its own training split only and stored in the checkpoint manifest.
+
+**Stage 1 — change mask.** The pair `(T1, T2)` is processed in 256×256 windows at
+stride 128 (reflection-padded to a multiple of 16; the final window is shifted in-bounds
+to cover the edge; overlapping windows are combined by Hann-weighted blending). In each
+window the shared encoder is applied to T1 and to T2; at every encoder level the two
+feature maps are concatenated `concat(fA, fB)`; the decoder outputs one logit per pixel;
+sigmoid gives the probability; blending gives `P1[H, W]`. Then `mask = P1 ≥ τ1`
+(`τ1` is set in `configs/inference.yaml`).
+
+**Stage 2 — class map of T2.** The same 256/128 window grid is run over the full T2
+(Stage 2 never receives the change mask). Each window produces 11 logits; softmax over
+the 11 classes; Hann-weighted blending of the probabilities gives
+`C2 = argmax` (class index 0..10) and `M2 = max softmax` (confidence) at every pixel.
+
+**Stage 3 — composition at pixel (x, y).** The output raster is `uint8`; the value at
+`(x, y)` is written by `compose()`:
+
+| `mask(x,y)` | `M2(x,y)` | Value | Meaning |
+|---|---|---|---|
+| 0 | — | 0 | unchanged |
+| 1 | ≥ `cmin` (0.5) | `C2 + 1` ∈ 1..11 | changed → class `C2` |
+| 1 | < `cmin` | 12 | ambiguous |
+| nodata — all four bands are 0 in T1 or T2 | — | 255 | nodata |
+
+Class codes are the WorldCover index + 1: index 4 is `built_up` → output code 5.
+
+**Example.** A building appears at pixel `(x, y)` between the two dates.
+
+- Stage 1 gives `P1(x, y) = 0.88 ≥ τ1`, so `mask(x, y) = 1`.
+- Stage 2 on the 2025 image predicts `built_up` (index 4) at `(x, y)` with max softmax
+  `M2(x, y) = 0.93`.
+- Composition writes **5** at `(x, y)`: a changed pixel whose land cover on 10 May 2025 is
+  built-up. The building is the connected set of pixels carrying code 5 in the raster —
+  the pipeline emits no bounding boxes or object instances.
+
+If the same spot was built-up on both dates, Stage 1 gives `P1 < τ1` and the pixel is 0
+regardless of what Stage 2 predicts. If Stage 1 flags a change but Stage 2 is unsure
+(`M2 < 0.5`), the pixel is 12 (ambiguous), not a class.
+
+**Which date carries the class map.** Stage 2 is a single-date segmenter, and in the
+implemented pipeline (`compose_pair_maps`) it runs on T2 only. What exists per date: for
+10 May 2025, a full 11-class map `C2` with confidence `M2`; for 10 May 2024, no class
+map — the earlier date enters only as the second input of the Siamese U-Net. The output
+therefore states "changed → built-up" (code 5); it does not state the pre-change class.
+
+## System architecture
+
+```mermaid
+flowchart TB
+    subgraph INPUT["Input - co-registered Sentinel-2 L2A pair"]
+        T1["T1 - earlier date<br/>B2 B3 B4 B8 - 10 m - uint16 DN"]
+        T2["T2 - later date<br/>B2 B3 B4 B8 - 10 m - uint16 DN"]
+    end
+
+    subgraph STAGE1["Stage 1 - Siamese U-Net - binary change (OSCD)"]
+        N1["normalise with stats1<br/>reflectance -> clip -> z-score"]
+        U1["shared encoder 32-64-128-256 - bottleneck 512<br/>concat(fA, fB) at every level - decoder -> 1 logit"]
+        B1["tiled 256x256 - stride 128<br/>Hann-weighted sigmoid blending"]
+        P1["P1 - change probability per pixel"]
+        M1["mask = P1 >= tau1"]
+    end
+
+    subgraph STAGE2["Stage 2 - Semantic U-Net - 11 classes (WorldCover + S2)"]
+        N2["normalise with stats2<br/>reflectance -> clip -> z-score"]
+        U2["encoder 32-64-128-256 - bottleneck 512<br/>skip decoder -> 11 logits"]
+        B2["tiled 256x256 - stride 128<br/>Hann-weighted softmax blending"]
+        C2["C2 = argmax class 0..10<br/>M2 = max softmax confidence"]
+    end
+
+    COMP["Stage 3 - composition - no learning"]
+    OUT["uint8 state raster<br/>0 unchanged - 1..11 changed to class - 12 ambiguous - 255 nodata"]
+
+    T1 --> N1
+    T2 --> N1
+    N1 --> U1 --> B1 --> P1 --> M1
+    T2 --> N2 --> U2 --> B2 --> C2
+    M1 --> COMP
+    C2 --> COMP
+    COMP --> OUT
+```
+
+## Models
+
+### Stage 1 — Siamese U-Net (binary change)
+
+| Component | Detail |
+|---|---|
+| Input | pair `(T1, T2)`, each `[4, 256, 256]` float32, normalised |
+| Shared encoder | widths 32 → 64 → 128 → 256; each block `2×(Conv3×3 + BN + ReLU)`, `MaxPool2` between stages |
+| Bottleneck | `MaxPool2` → `Dropout2d(0.15)` → conv block 256 → 512 |
+| Fusion | concat `[fA; fB]` at every level: four skip features (2·w channels each) and the bottleneck (1024) |
+| Decoder | 4 stages: bilinear upsample ×2 → concat fused skip → conv block; widths 256 → 128 → 64 → 32 |
+| Head | `Conv1×1` → 1 logit per pixel (no sigmoid in the model) |
+| Parameters | 9.81 M |
+
+Training (`configs/stage1_oscd.yaml`): loss `0.5·BCEWithLogits(pos_weight = min(neg/pos, 10)) + 0.5·(1 − soft Dice)`, where `pos_weight` is computed from the fold's training masks; AdamW lr 3e-4, weight decay 1e-3; linear warmup 3 epochs → cosine to 1e-6 over 80 epochs; batch 8 pairs (16 image passes), 1,024 random 256×256 crops per epoch, 50% change-positive (changed-pixel fraction > 0.5%); dihedral augmentation applied identically to T1, T2 and the mask; gradient clipping 1.0; fp16 AMP + GradScaler; early stopping on validation IoU, patience 15; 3 seeds.
+
+### Stage 2 — Semantic U-Net (11 classes)
+
+| Component | Detail |
+|---|---|
+| Input | single date T2, `[4, 256, 256]` float32, normalised |
+| Encoder | widths 32 → 64 → 128 → 256; `2×(Conv3×3 + BN + ReLU)`, `MaxPool2` between stages |
+| Bottleneck | `MaxPool2` → `Dropout2d(0.1)` → conv block 256 → 512 |
+| Decoder | 4 stages: bilinear upsample ×2 → concat skip → conv block; widths 256 → 128 → 64 → 32 |
+| Head | `Conv1×1` → 11 logits per pixel (no softmax in the model) |
+| Parameters | 7.85 M |
+
+The default config uses base 32 (`encoder_widths: [32, 64, 128, 256]`); base 64
+(`[64, 128, 256, 512]`) is available in the same config file.
+
+Training (`configs/stage2_worldcover.yaml`): loss `0.3·CE(class weights, ignore_index=255) + 0.7·(1 − macro soft Dice over classes present)`; class weights are the median-frequency balance clipped to `[0.1, 10]`; AdamW lr 3e-4, weight decay 1e-4; linear warmup 1 epoch → cosine to 1e-6 over 60 epochs; batch 16; dihedral augmentation; gradient clipping 1.0; fp16 AMP + GradScaler; early stopping on validation mIoU, patience 15; 3 seeds.
+
+### Stage 3 — Composition (no learning)
+
+`src/scd/inference.py` implements the pixelwise rule in the table above. Both models run
+through `tiled_probability_map`: windows 256×256, stride 128, reflection padding to a
+multiple of 16, `hann2d` weights with a 1e-3 floor, accumulated-weight normalisation.
+Stage 1 probabilities are sigmoid outputs; Stage 2 probabilities are softmax over the 11
+classes. `run_inference.py` writes the state raster as a `uint8` GeoTIFF using the source
+profile (CRS, transform, shape) with nodata 255.
+
+## Class legend
+
+| Output code | Index | WorldCover code | Class |
+|---|---|---|---|
+| 1 | 0 | 10 | Tree cover |
+| 2 | 1 | 20 | Shrubland |
+| 3 | 2 | 30 | Grassland |
+| 4 | 3 | 40 | Cropland |
+| 5 | 4 | 50 | Built-up |
+| 6 | 5 | 60 | Bare / sparse vegetation |
+| 7 | 6 | 70 | Snow and ice |
+| 8 | 7 | 80 | Permanent water bodies |
+| 9 | 8 | 90 | Herbaceous wetland |
+| 10 | 9 | 95 | Mangroves |
+| 11 | 10 | 100 | Moss and lichen |
+| — | 255 | 0 / other | Ignore |
+
+## Datasets and preprocessing
+
+**Stage 1 — OSCD.** 24 cities, official split 14 train / 10 test. Each city is a pair of
+rectified scenes (`imgs_1_rect`, `imgs_2_rect`) with one TIFF per band; the loader reads
+`B02`, `B03`, `B04`, `B08`. The mask (`cm.png`, 0/255) is converted to `{0, 1}` — 255 is
+change, there is no ignore class. Scene sizes vary by city (about 340×360 to 1180×1070).
+`fetch_oscd.py` downloads the three archives with SHA-256 verification; `inspect_oscd.py`
+prints per-city shape, DN range and change fraction. Validation is city-grouped:
+`city_folds(regions, 3)` holds out `sorted(regions)[f::3]`; normalisation stats and
+`pos_weight` for a fold are computed from that fold's training cities only.
+
+**Stage 2 — ESA WorldCover 2020 v100 + Sentinel-2 L2A.** AOI: MGRS tiles `32ULV` and
+`32ULU`. `fetch_worldcover.py` picks the lowest-`eo:cloud_cover` summer 2020 granule per
+tile from the public `sentinel-cogs` bucket (`B02`, `B03`, `B04`, `B08`, `SCL`) plus the
+covering WorldCover tiles. `ingest_worldcover.py` reprojects WorldCover to the S2 grid
+(nearest), maps codes 10..100 → 0..10 and 0/other → 255, drops windows with more than 5%
+cloud/nodata/ignore pixels, and stores 256×256 `.npz` patches (`image` uint16
+`[4, 256, 256]`, `label` uint8 `[256, 256]`) with a manifest: 3,020 patches —
+2,105 train / 458 validation / 457 test — split spatially into 0.05° geographic blocks
+so overlapping areas stay in one split. `compute_norm_stats.py` writes the train-only
+clip bounds and `(μ, σ)`. Eight of the 11 classes occur in this AOI (snow/ice, mangroves
+and moss/lichen have zero pixels; shrubland has 356 pixels).
+
+**Shared preprocessing.** Reflectance is `DN / 10000` for both datasets (offset 0).
+Per-band 0.1/99.9 percentile clip bounds and `(μ, σ)` are computed per module on its own
+training split and stored in the checkpoint manifest; training and inference apply the
+same transform (`apply_normalisation`).
+
+## Training and evaluation
+
+- **Stage 1 evaluation.** Full-scene tiled inference (256 window, stride 128, Hann-blended
+  sigmoid probabilities); threshold swept over 0.1–0.9 on the held-out-city scenes;
+  precision, recall, F1, IoU and a 2×2 confusion matrix are reported at 0.5 and at the
+  best-F1 threshold (`evaluate_stage1.py`).
+- **Stage 2 evaluation.** Per-class IoU, mIoU over classes present in the split, mIoU
+  over classes with ≥ 0.5% of labelled pixels, per-class support and pixel accuracy
+  (`evaluate_stage2.py --split val|test`).
+- **Checkpoints.** `runs/<module>/<run_id>/ckpt_best.pt` holds model and optimizer state
+  plus a `manifest.json` with config, seed, band order, normalisation stats, label map,
+  split hash, epoch and metric (`src/scd/training/checkpoint.py`). The loop in
+  `src/scd/training/engine.py` handles AMP, warmup + cosine schedule, gradient clipping,
+  early stopping and best-checkpoint selection.
+- **Monitoring and reports.** Every epoch appends to `history.jsonl` and rewrites
+  `curves.png` (training loss + validation metrics) in the run directory.
+  `scripts/make_report.py --checkpoint <ckpt>` evaluates the checkpoint and writes
+  `report.json`, `report.md`, per-class IoU and confusion-matrix plots (Stage 2) or the
+  threshold-sweep plot (Stage 1). `scripts/collect_outputs.py` bundles checkpoints,
+  manifests, logs, history, plots and reports into `outputs_bundle.tar.gz` with a
+  `runs_summary.csv`.
+
+## Running the project
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest                                    # 59 unit tests, no data or GPU needed
+```
+
+```bash
+# data
+python scripts/fetch_oscd.py
+python scripts/inspect_oscd.py
+python scripts/fetch_worldcover.py
+python scripts/ingest_worldcover.py
+python scripts/compute_norm_stats.py
+python scripts/validate_data.py
+
+# training (`--device auto` picks cuda, mps or cpu)
+python scripts/train_stage2.py --config configs/stage2_worldcover.yaml --run-dir runs/stage2/s0 --seed 0 --device auto
+python scripts/train_stage1.py --config configs/stage1_oscd.yaml --fold 0 --run-dir runs/stage1/f0_s0 --seed 0 --device auto
+# overfit-one-batch gate:
+python scripts/train_stage2.py --overfit --max-steps 100 --lr 1e-3 --run-dir runs/stage2/overfit --device auto
+
+# evaluation / reports / inference
+python scripts/evaluate_stage2.py --checkpoint runs/stage2/s0/ckpt_best.pt --split test --device auto
+python scripts/evaluate_stage1.py --checkpoint runs/stage1/f0_s0/ckpt_best.pt --split test --device auto
+python scripts/make_report.py --checkpoint runs/stage2/s0/ckpt_best.pt --device auto
+python scripts/run_inference.py --config configs/inference.yaml --t1 T1.tif --t2 T2.tif --out state.tif
+python scripts/collect_outputs.py --runs-dir runs --out outputs_bundle.tar.gz
+```
+
+`run_inference.py` expects four-band `[B2, B3, B4, B8]` GeoTIFFs with the same CRS,
+transform and shape; checkpoint paths, `tau1`, `cmin`, window size and stride live in
+`configs/inference.yaml`.
+
+## Repository layout
+
+```
+configs/            stage1_oscd.yaml · stage2_worldcover.yaml · inference.yaml
+scripts/            fetch_oscd · inspect_oscd · fetch_worldcover · ingest_worldcover ·
+                    compute_norm_stats · validate_data · train_stage1 · train_stage2 ·
+                    evaluate_stage1 · evaluate_stage2 · make_report · collect_outputs ·
+                    run_inference
+src/scd/
+  contracts.py      band order, output codes, tile/downsample constants
+  config.py         YAML → validated Config dataclass
+  logging_utils.py  console + per-run file logging
+  seed.py           deterministic seeding
+  data/             preprocessing, augmentation, tiling, OSCD and WorldCover datasets
+  models/           U-Net blocks, UNet, SiameseUNet, build_model factory
+  losses.py         BCE + Dice, CE + Dice
+  metrics.py        confusion matrix, IoU, F1, precision/recall, pixel accuracy
+  training/         engine.py (loop, AMP, schedule, early stop), checkpoint.py, monitor.py
+  report.py         checkpoint evaluation, report.json/md, plots
+  evaluate.py       stage evaluation, tiled probability maps, threshold sweep
+  inference.py      composition + GeoTIFF writer
+tests/              59 unit tests
+```
+
+Design notes and decision records live in `docs/plan/` (not tracked in git).

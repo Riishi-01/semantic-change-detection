@@ -1,0 +1,31 @@
+# Data and model artifacts (never committed).
+data/
+runs/
+outputs_bundle.tar.gz
+runs_summary.csv
+
+# Documentation plan (gitignored per project setup).
+docs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

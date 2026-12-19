@@ -1,0 +1,11 @@
+# Stage-3 integration inference (docs/plan/03_integration_pipeline.md).
+stage1:
+  config: configs/stage1_oscd.yaml
+  checkpoint: runs/stage1/best/ckpt_best.pt
+  tau1: 0.5            # frozen from validation (OOF sweep); report at 0.5 as well
+stage2:
+  config: configs/stage2_worldcover.yaml
+  checkpoint: runs/stage2/best/ckpt_best.pt
+cmin: 0.5              # fixed (no hand labelling in v1)
+window_size: 256
+stride: 128

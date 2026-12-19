@@ -1,0 +1,37 @@
+# Stage 1 — OSCD Siamese change U-Net, per docs/plan/01 and docs/plan/04.
+module: stage1
+data_root: data/oscd
+
+# data / labels
+bands: [B2, B3, B4, B8]
+tile_size: 256
+num_classes: 1
+
+# model — shared encoder 32-64-128-256, bottleneck 512, concat fusion
+encoder_widths: [32, 64, 128, 256]
+dropout: 0.15
+
+# training
+seeds: [0, 1, 2]
+epochs: 80
+batch_size: 8                 # 8 pairs = 16 image passes
+lr: 3.0e-4
+weight_decay: 1.0e-3
+betas: [0.9, 0.999]
+warmup_epochs: 3
+grad_clip_norm: 1.0
+amp: true
+amp_dtype: float16
+early_stop_patience: 15
+
+# loss
+loss_weights: [0.5, 0.5]      # (BCE, Dice)
+pos_weight_cap: 10.0
+
+# sampling
+crops_per_epoch: 1024         # ~128 steps/epoch at batch 8
+change_fraction_threshold: 0.005
+
+# tiling (evaluation / inference)
+window_size: 256
+stride: 128
