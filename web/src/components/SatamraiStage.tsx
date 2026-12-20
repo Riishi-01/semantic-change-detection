@@ -185,6 +185,14 @@ export function SatamraiStage({ meta, maskEnabled }: SatamraiStageProps) {
 
   return (
     <section className="imagery-stage" aria-label="Satellite imagery before and after">
+      <div className="stage-location">
+        <span className="stage-place">{meta.name}</span>
+        <span className="stage-sep" aria-hidden="true">
+          ·
+        </span>
+        <span className="stage-center-coords">{formatLatLon(meta.center)}</span>
+      </div>
+
       <div className="image-grid">
         <figure className="image-panel">
           <figcaption className="image-caption">

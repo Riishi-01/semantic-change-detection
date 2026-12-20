@@ -6,7 +6,6 @@ interface MaskControlProps {
 export function MaskControl({ enabled, onToggle }: MaskControlProps) {
   return (
     <div className={`mask-control${enabled ? ' is-on' : ''}`}>
-      <span className="mask-control-label">SCD Mask</span>
       <button
         type="button"
         role="switch"

@@ -18,7 +18,7 @@
   --blue: #bedffe;
   --blue-ink: #001433;
 
-  --ai-w: clamp(300px, 24vw, 350px);
+  --ai-w: clamp(290px, 23vw, 330px);
   --font-sans: 'DM Sans Variable', 'DM Sans', ui-sans-serif, -apple-system,
     BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -68,7 +68,7 @@ button {
 .page {
   --top-offset: 14px;
   --top-h: 96px;
-  --ai-w: clamp(300px, 24vw, 350px);
+  --ai-w: clamp(290px, 23vw, 330px);
   position: relative;
   min-height: 100dvh;
   overflow-x: clip;
@@ -87,7 +87,7 @@ button {
 }
 
 .page.ai-open .workspace {
-  padding-right: calc(var(--ai-w) + 46px);
+  padding-right: calc(var(--ai-w) + 44px);
 }
 
 .stage {
@@ -125,7 +125,7 @@ button {
 .island-primary {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   height: 36px;
   flex: none;
 }
@@ -143,13 +143,6 @@ button {
 
 .top-island .brand-name {
   font-size: 13.5px;
-}
-
-.top-divider {
-  width: 1px;
-  height: 16px;
-  flex: none;
-  background: var(--line-soft);
 }
 
 .island-links {
@@ -268,19 +261,52 @@ button {
 }
 
 .imagery-stage {
-  width: 100%;
-  max-width: 900px;
+  width: min(100%, 1048px, calc((100dvh - var(--top-offset) - var(--top-h) - 112px) * 2 + 16px));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+}
+
+.stage-location {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 8px;
+  width: 100%;
+  padding: 0 2px;
+  text-align: center;
+}
+
+.stage-place {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 620;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.stage-sep {
+  color: var(--muted-2);
+  font-size: 11px;
+}
+
+.stage-center-coords {
+  color: #217658;
+  font-size: 11px;
+  font-weight: 620;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .image-grid {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 
 .image-panel {
@@ -352,41 +378,19 @@ button {
   white-space: nowrap;
 }
 
-/* ---------- Integrated SCD mask control ---------- */
+/* ---------- SCD mask switch (inline beside brand) ---------- */
 
 .mask-control {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
   flex: none;
-  height: 28px;
-  padding: 0 6px 0 8px;
-  border: 1px solid var(--line-soft);
-  border-radius: 999px;
-  background: var(--surface);
-  transition:
-    border-color 0.16s ease,
-    background 0.16s ease;
-}
-
-.mask-control.is-on {
-  border-color: rgba(33, 118, 88, 0.32);
-  background: rgba(33, 118, 88, 0.06);
-}
-
-.mask-control-label {
-  color: var(--ink-soft);
-  font-size: 9.5px;
-  font-weight: 650;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  white-space: nowrap;
+  margin-left: 2px;
 }
 
 .mask-switch {
   position: relative;
-  width: 32px;
-  height: 18px;
+  width: 34px;
+  height: 20px;
   flex: none;
   padding: 0;
   border: 1px solid var(--line);
@@ -402,8 +406,8 @@ button {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border: 1px solid rgba(27, 26, 24, 0.14);
   border-radius: 50%;
   background: var(--paper);
@@ -1135,11 +1139,11 @@ button {
 
 @media (max-width: 1279px) {
   .page {
-    --ai-w: clamp(300px, 30vw, 340px);
+    --ai-w: clamp(290px, 28vw, 320px);
   }
 
   .page.ai-open .workspace {
-    padding-right: calc(var(--ai-w) + 40px);
+    padding-right: calc(var(--ai-w) + 38px);
   }
 }
 
@@ -1173,18 +1177,18 @@ button {
     font-size: 12.5px;
   }
 
-  .top-divider {
-    display: none;
+  .mask-switch {
+    width: 32px;
+    height: 18px;
   }
 
-  .mask-control {
-    height: 26px;
-    gap: 6px;
-    padding: 0 6px 0 7px;
+  .mask-switch-knob {
+    width: 12px;
+    height: 12px;
   }
 
-  .mask-control-label {
-    font-size: 9px;
+  .mask-switch.is-on .mask-switch-knob {
+    transform: translateX(14px);
   }
 
   .island-link {
@@ -1221,7 +1225,7 @@ button {
 
 @media (max-width: 560px) {
   .page {
-    --top-h: 126px;
+    --top-h: 116px;
   }
 
   .island-primary {
@@ -1232,14 +1236,6 @@ button {
 
   .island-divider {
     margin: 4px 0;
-  }
-
-  .mask-control-label {
-    display: none;
-  }
-
-  .mask-control {
-    padding: 0 4px;
   }
 
   .island-legend {
@@ -1269,6 +1265,14 @@ button {
   }
 
   .image-coords {
+    font-size: 10px;
+  }
+
+  .stage-place {
+    font-size: 11.5px;
+  }
+
+  .stage-center-coords {
     font-size: 10px;
   }
 

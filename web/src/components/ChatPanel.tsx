@@ -10,7 +10,6 @@ import {
   CheckIcon,
   CloseIcon,
   CopyIcon,
-  PlusIcon,
   SendIcon,
   SparkleIcon,
   StopIcon,
@@ -153,16 +152,6 @@ export function ChatPanel({ open, onClose }: ChatPanelProps) {
     abortRef.current?.abort();
   }
 
-  function handleNewChat() {
-    abortRef.current?.abort();
-    setMessages([]);
-    setInput('');
-    setCopiedId(null);
-    setIsStreaming(false);
-    setStreamingId(null);
-    window.requestAnimationFrame(() => textareaRef.current?.focus());
-  }
-
   async function copyMessage(id: string, content: string) {
     try {
       await navigator.clipboard.writeText(content);
@@ -193,15 +182,6 @@ export function ChatPanel({ open, onClose }: ChatPanelProps) {
           </p>
         </div>
         <div className="header-actions">
-          <button
-            type="button"
-            className="icon-button"
-            onClick={handleNewChat}
-            title="New chat"
-            aria-label="New chat"
-          >
-            <PlusIcon />
-          </button>
           <button
             type="button"
             className="icon-button"

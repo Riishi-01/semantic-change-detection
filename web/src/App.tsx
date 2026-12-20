@@ -37,7 +37,6 @@ export default function App() {
             <span className="brand-mark">SC</span>
             <h1 className="brand-name">Semantic change detection</h1>
           </div>
-          <span className="top-divider" aria-hidden="true" />
           <MaskControl
             enabled={maskEnabled}
             onToggle={() => setMaskEnabled((prev) => !prev)}
