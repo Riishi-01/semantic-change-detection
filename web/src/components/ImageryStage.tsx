@@ -12,7 +12,7 @@ import {
   type LegendItem,
 } from '../lib/imagery';
 import { ArrowLeftIcon, ArrowRightIcon, ChevronIcon } from './Icons';
-import { MaskSlider } from './MaskSlider';
+import { MaskToggle } from './MaskToggle';
 
 type CoordKey = 'before' | 'after';
 type PanelKey = CoordKey | 'mask';
@@ -35,12 +35,12 @@ interface ImageryStageProps {
   aois: AoiMeta[];
   activeIndex: number;
   legend: LegendItem[];
-  maskOpacity: number;
+  maskEnabled: boolean;
   loading: boolean;
   loadError: string | null;
   onNavigate: (delta: number) => void;
   onSelect: (id: string) => void;
-  onMaskOpacityChange: (value: number) => void;
+  onMaskToggle: () => void;
 }
 
 interface PendingPointer {
@@ -92,12 +92,12 @@ export function ImageryStage({
   aois,
   activeIndex,
   legend,
-  maskOpacity,
+  maskEnabled,
   loading,
   loadError,
   onNavigate,
   onSelect,
-  onMaskOpacityChange,
+  onMaskToggle,
 }: ImageryStageProps) {
   const meta = aois[activeIndex] ?? null;
   const activeId = meta?.id ?? null;
@@ -124,8 +124,8 @@ export function ImageryStage({
   const pickerButtonRef = useRef<HTMLButtonElement>(null);
 
   const buffers = bufferEntry && bufferEntry.id === activeId ? bufferEntry.buffers : null;
-  const stateRef = useRef({ meta, buffers, maskOpacity });
-  stateRef.current = { meta, buffers, maskOpacity };
+  const stateRef = useRef({ meta, buffers, maskEnabled });
+  stateRef.current = { meta, buffers, maskEnabled };
   navigateRef.current = onNavigate;
 
   useLayoutEffect(() => {
@@ -215,8 +215,8 @@ export function ImageryStage({
   }, []);
 
   useEffect(() => {
-    if (maskOpacity === 0) setTooltip(null);
-  }, [maskOpacity]);
+    if (!maskEnabled) setTooltip(null);
+  }, [maskEnabled]);
 
   useEffect(() => {
     setPickerOpen(false);
@@ -297,7 +297,7 @@ export function ImageryStage({
       if (!pending || !active.meta || !active.buffers) return;
 
       const { panel: p, clientX, clientY, rect } = pending;
-      const { meta: m, buffers: b, maskOpacity: opacity } = active;
+      const { meta: m, buffers: b, maskEnabled: enabled } = active;
       const nx = clamp((clientX - rect.left) / rect.width, 0, 0.999999);
       const ny = clamp((clientY - rect.top) / rect.height, 0, 0.999999);
 
@@ -308,7 +308,7 @@ export function ImageryStage({
         setCoords((prev) => ({ ...prev, [p]: ll }));
       }
 
-      const showTooltip = p === 'mask' || (p === 'after' && opacity > 0);
+      const showTooltip = p === 'mask' || (p === 'after' && enabled);
       if (showTooltip) {
         const col = clamp(Math.floor(nx * m.width), 0, m.width - 1);
         const row = clamp(Math.floor(ny * m.height), 0, m.height - 1);
@@ -399,7 +399,7 @@ export function ImageryStage({
     tooltip && legendByCode.get(tooltip.toCode)
       ? displayName(legendByCode.get(tooltip.toCode)!.name)
       : 'unknown';
-  const overlayOpacity = maskOpacity / 100;
+  const overlayOpacity = maskEnabled ? 1 : 0;
   const prevAoi = aois[activeIndex - 1] ?? null;
   const nextAoi = aois[activeIndex + 1] ?? null;
   const classTable = meta.stats.classTable;
@@ -513,7 +513,7 @@ export function ImageryStage({
               <figcaption className="image-caption">
                 <div className="caption-row">
                   <span className="image-title">After · {meta.dates.after}</span>
-                  <MaskSlider value={maskOpacity} onChange={onMaskOpacityChange} />
+                  <MaskToggle enabled={maskEnabled} onToggle={onMaskToggle} />
                 </div>
                 <div className="caption-row caption-row-end">
                   <span
@@ -601,13 +601,15 @@ export function ImageryStage({
                               : 'is-zero';
                         return (
                           <tr key={row.code}>
-                            <th scope="row">
-                              <span
-                                className="table-swatch"
-                                style={{ backgroundColor: row.color }}
-                                aria-hidden="true"
-                              />
-                              <span className="table-class">{displayName(row.name)}</span>
+                            <th scope="row" title={displayName(row.name)}>
+                              <span className="table-class-cell">
+                                <span
+                                  className="table-swatch"
+                                  style={{ backgroundColor: row.color }}
+                                  aria-hidden="true"
+                                />
+                                <span className="table-class">{displayName(row.name)}</span>
+                              </span>
                             </th>
                             <td className="table-num">
                               <span className="table-value">
@@ -632,7 +634,7 @@ export function ImageryStage({
                                 {formatSignedHa(row.changeHa)}
                               </span>
                               <span className="table-pct">
-                                {formatSignedPct(row.changePct)}
+                                {formatSignedPct(row.changePct, 2)}
                               </span>
                             </td>
                           </tr>
@@ -647,9 +649,6 @@ export function ImageryStage({
                     )}
                   </tbody>
                 </table>
-                <p className="data-note">
-                  Predicted Stage-2 area · full AOI · ranked by |change| · excludes unchanged
-                </p>
               </div>
             </figure>
           </div>

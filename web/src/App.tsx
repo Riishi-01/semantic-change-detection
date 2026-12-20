@@ -10,7 +10,7 @@ export default function App() {
   const [index, setIndex] = useState<AoiIndex | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [maskOpacity, setMaskOpacity] = useState(100);
+  const [maskEnabled, setMaskEnabled] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -95,8 +95,8 @@ export default function App() {
             aois={aois}
             activeIndex={activeIndex}
             legend={index?.legend ?? []}
-            maskOpacity={maskOpacity}
-            onMaskOpacityChange={setMaskOpacity}
+            maskEnabled={maskEnabled}
+            onMaskToggle={() => setMaskEnabled((prev) => !prev)}
             loading={!index && !loadError}
             loadError={loadError}
             onNavigate={navigate}

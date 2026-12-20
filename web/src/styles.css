@@ -751,20 +751,16 @@ button {
   white-space: nowrap;
 }
 
-/* ---------- Change mask slider (beside After date) ---------- */
+/* ---------- Change mask switch (beside After date) ---------- */
 
-.mask-slider {
+.mask-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 5px;
   flex: none;
-  color: var(--muted);
-  font-size: 9px;
-  font-weight: 620;
-  line-height: 1;
 }
 
-.mask-slider-label {
+.mask-toggle-label {
   color: var(--muted);
   font-size: 8px;
   font-weight: 650;
@@ -772,20 +768,43 @@ button {
   text-transform: uppercase;
 }
 
-.mask-slider input[type='range'] {
-  width: clamp(42px, 5vw, 60px);
-  height: 14px;
-  margin: 0;
-  accent-color: #217658;
+.mask-toggle-switch {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-strong);
   cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease;
 }
 
-.mask-slider-value {
-  min-width: 27px;
-  color: var(--ink-soft);
-  font-size: 9px;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.mask-toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(27, 26, 24, 0.14);
+  border-radius: 50%;
+  background: var(--paper);
+  transition:
+    transform 0.18s var(--ease-out),
+    border-color 0.16s ease;
+}
+
+.mask-toggle-switch.is-on {
+  border-color: #1b6249;
+  background: #217658;
+}
+
+.mask-toggle-switch.is-on .mask-toggle-knob {
+  transform: translateX(12px);
+  border-color: transparent;
 }
 
 /* ---------- Change mask + class data panels ---------- */
@@ -841,7 +860,7 @@ button {
 }
 
 .class-table thead th:first-child {
-  width: 31%;
+  width: 30%;
   text-align: left;
 }
 
@@ -853,13 +872,13 @@ button {
 }
 
 .class-table thead th:nth-child(4) {
-  width: 27%;
+  width: 28%;
   color: var(--ink-soft);
 }
 
 .class-table tbody th,
 .class-table tbody td {
-  padding: 4px 0;
+  padding: 5px 0;
   border-bottom: 1px solid var(--line-soft);
   vertical-align: middle;
   text-align: right;
@@ -871,25 +890,38 @@ button {
 }
 
 .class-table tbody th {
-  overflow: hidden;
   color: var(--ink);
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  vertical-align: middle;
+  white-space: normal;
+}
+
+.table-class-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.table-class {
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  white-space: normal;
 }
 
 .table-swatch {
   display: inline-block;
+  flex: none;
   width: 7px;
   height: 7px;
-  margin-right: 4px;
+  margin-top: 2px;
   border: 1px solid rgba(27, 26, 24, 0.16);
   border-radius: 2px;
-  vertical-align: 0;
 }
 
 .table-value {
@@ -937,15 +969,6 @@ button {
   color: var(--muted);
   font-size: 9.5px;
   text-align: center !important;
-}
-
-.data-note {
-  margin: auto 0 0;
-  padding-top: 5px;
-  color: var(--muted-2);
-  font-size: 7.5px;
-  line-height: 1.35;
-  letter-spacing: -0.003em;
 }
 
 .map-tooltip {
@@ -1903,9 +1926,6 @@ button {
     font-size: 9.5px;
   }
 
-  .mask-slider input[type='range'] {
-    width: 74px;
-  }
 
   .stage-place {
     font-size: 11.5px;

@@ -314,7 +314,7 @@ def prepare_aoi(spec: dict) -> dict:
             }
         )
     class_areas.sort(key=lambda row: abs(row["changeHa"]), reverse=True)
-    class_table = [row for row in class_areas if abs(row["changeHa"]) > 0][:5]
+    class_table = [row for row in class_areas if abs(row["changeHa"]) > 0]
 
     stats = {
         "changedPct": round(float(summary.get("changed_frac", 0.0)) * 100, 2),
