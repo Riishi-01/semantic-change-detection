@@ -67,18 +67,12 @@ button {
 
 .page {
   --top-offset: 14px;
-  --top-h: 52px;
-  --legend-offset: 14px;
-  --legend-h: 44px;
+  --top-h: 96px;
   --ai-w: clamp(300px, 24vw, 350px);
   position: relative;
   min-height: 100dvh;
   overflow-x: clip;
   background: var(--canvas);
-}
-
-.page.legend-open {
-  --legend-h: 64px;
 }
 
 /* ---------- Workspace / stage ---------- */
@@ -88,11 +82,8 @@ button {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--top-offset) + var(--top-h) + 20px) 18px
-    calc(var(--legend-offset) + var(--legend-h) + 20px);
-  transition:
-    padding-right 0.42s var(--ease-out),
-    padding-bottom 0.3s ease;
+  padding: calc(var(--top-offset) + var(--top-h) + 18px) 18px 16px;
+  transition: padding-right 0.42s var(--ease-out);
 }
 
 .page.ai-open .workspace {
@@ -109,7 +100,7 @@ button {
   padding: 8px 0 4px;
 }
 
-/* ---------- Floating top island ---------- */
+/* ---------- Single floating top island ---------- */
 
 .top-island {
   position: fixed;
@@ -119,9 +110,9 @@ button {
   right: var(--top-offset);
   height: var(--top-h);
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0 16px;
+  flex-direction: column;
+  padding: 6px 14px;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: rgba(254, 253, 251, 0.95);
@@ -131,10 +122,60 @@ button {
   backdrop-filter: blur(10px);
 }
 
+.island-primary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  flex: none;
+}
+
+.top-island .brand {
+  gap: 8px;
+}
+
+.top-island .brand-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  font-size: 9px;
+}
+
+.top-island .brand-name {
+  font-size: 13.5px;
+}
+
 .top-divider {
   width: 1px;
-  height: 20px;
+  height: 16px;
   flex: none;
+  background: var(--line-soft);
+}
+
+.island-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex: none;
+}
+
+.island-link {
+  gap: 4px;
+  padding: 6px 9px;
+  background: transparent;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.island-link:hover {
+  background: var(--surface);
+}
+
+.island-divider {
+  height: 1px;
+  flex: none;
+  margin: 4px 0;
   background: var(--line-soft);
 }
 
@@ -316,10 +357,10 @@ button {
 .mask-control {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   flex: none;
-  height: 32px;
-  padding: 0 8px 0 11px;
+  height: 28px;
+  padding: 0 6px 0 8px;
   border: 1px solid var(--line-soft);
   border-radius: 999px;
   background: var(--surface);
@@ -335,17 +376,17 @@ button {
 
 .mask-control-label {
   color: var(--ink-soft);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 650;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .mask-switch {
   position: relative;
-  width: 34px;
-  height: 20px;
+  width: 32px;
+  height: 18px;
   flex: none;
   padding: 0;
   border: 1px solid var(--line);
@@ -361,8 +402,8 @@ button {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border: 1px solid rgba(27, 26, 24, 0.14);
   border-radius: 50%;
   background: var(--paper);
@@ -430,44 +471,21 @@ button {
   line-height: 1.4;
 }
 
-/* ---------- Floating bottom legend island ---------- */
+/* ---------- Legend row inside top island ---------- */
 
-.legend-island {
-  position: fixed;
-  z-index: 25;
-  left: var(--legend-offset);
-  right: var(--legend-offset);
-  bottom: var(--legend-offset);
-  height: var(--legend-h);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 10px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: rgba(254, 253, 251, 0.96);
-  box-shadow:
-    0 1px 2px rgba(27, 26, 24, 0.04),
-    0 18px 38px -30px rgba(27, 26, 24, 0.32);
-  backdrop-filter: blur(10px);
-  transition: height 0.28s var(--ease-out);
-}
-
-.legend-scroll {
+.island-legend {
   flex: 1;
-  min-width: 0;
-  height: 100%;
+  min-height: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0 2px;
+  padding: 0 1px;
   scrollbar-width: none;
 }
 
-.legend-scroll::-webkit-scrollbar {
+.island-legend::-webkit-scrollbar {
   display: none;
 }
 
@@ -477,9 +495,9 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 6px;
-  border-radius: 9px;
+  gap: 4px;
+  padding: 2px 5px;
+  border-radius: 7px;
   cursor: default;
 }
 
@@ -488,8 +506,8 @@ button {
 }
 
 .legend-chip {
-  width: 24px;
-  height: 8px;
+  width: 22px;
+  height: 7px;
   flex: none;
   border: 1px solid rgba(27, 26, 24, 0.16);
   border-radius: 3px;
@@ -497,7 +515,7 @@ button {
 
 .legend-label {
   color: var(--ink-soft);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 560;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -507,90 +525,7 @@ button {
 .legend-loading {
   margin: 0 6px;
   color: var(--muted);
-  font-size: 11px;
-}
-
-.legend-island-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  height: 100%;
-  padding-left: 10px;
-  border-left: 1px solid var(--line-soft);
-}
-
-.legend-collapse {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink-soft);
-  cursor: pointer;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.legend-collapse:hover {
-  border-color: var(--line-soft);
-  background: var(--surface);
-}
-
-.legend-arch-link {
-  flex: none;
-  padding: 8px 11px;
-  font-size: 11.5px;
-  white-space: nowrap;
-}
-
-.legend-collapsed {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-  padding: 0 2px;
-  border: 0;
-  background: transparent;
-  color: var(--ink-soft);
-  cursor: pointer;
-  text-align: left;
-}
-
-.legend-dots {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.legend-dot {
-  width: 9px;
-  height: 9px;
-  flex: none;
-  border: 1px solid rgba(27, 26, 24, 0.16);
-  border-radius: 3px;
-}
-
-.legend-collapsed-label {
-  flex: none;
-  color: var(--ink-soft);
-  font-size: 11px;
-  font-weight: 620;
-  letter-spacing: -0.01em;
-}
-
-.legend-collapsed svg {
-  flex: none;
-  transform: rotate(180deg);
+  font-size: 10.5px;
 }
 
 /* ---------- Chat panel ---------- */
@@ -598,13 +533,13 @@ button {
 .chat-panel {
   position: fixed;
   right: 16px;
-  bottom: calc(var(--legend-offset) + var(--legend-h) + 14px);
+  bottom: 16px;
   z-index: 30;
   display: flex;
   flex-direction: column;
   width: var(--ai-w);
   height: clamp(400px, 68dvh, 560px);
-  max-height: calc(100dvh - var(--top-offset) - var(--top-h) - var(--legend-offset) - var(--legend-h) - 40px);
+  max-height: calc(100dvh - var(--top-offset) - var(--top-h) - 32px);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 22px;
@@ -1107,7 +1042,7 @@ button {
 .reopen-pill {
   position: fixed;
   right: 16px;
-  bottom: calc(var(--legend-offset) + var(--legend-h) + 14px);
+  bottom: 16px;
   z-index: 35;
   display: inline-flex;
   align-items: center;
@@ -1124,8 +1059,7 @@ button {
   box-shadow: 0 10px 30px -22px rgba(27, 26, 24, 0.45);
   transition:
     transform 0.18s ease,
-    border-color 0.18s ease,
-    bottom 0.28s ease;
+    border-color 0.18s ease;
 }
 
 .reopen-pill:hover {
@@ -1212,34 +1146,31 @@ button {
 @media (max-width: 840px) {
   .page {
     --top-offset: 10px;
-    --top-h: 48px;
-    --legend-offset: 10px;
-    --legend-h: 42px;
-  }
-
-  .page.legend-open {
-    --legend-h: 58px;
+    --top-h: 96px;
   }
 
   .top-island {
-    gap: 10px;
-    padding: 0 10px;
+    padding: 5px 10px;
     border-radius: 14px;
   }
 
-  .brand {
+  .island-primary {
     gap: 8px;
   }
 
-  .brand-mark {
-    width: 24px;
-    height: 24px;
-    border-radius: 8px;
-    font-size: 9px;
+  .top-island .brand {
+    gap: 7px;
   }
 
-  .brand-name {
-    font-size: 13px;
+  .top-island .brand-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 8px;
+    font-size: 8px;
+  }
+
+  .top-island .brand-name {
+    font-size: 12.5px;
   }
 
   .top-divider {
@@ -1247,34 +1178,24 @@ button {
   }
 
   .mask-control {
-    height: 28px;
+    height: 26px;
     gap: 6px;
-    padding: 0 6px 0 8px;
+    padding: 0 6px 0 7px;
   }
 
   .mask-control-label {
     font-size: 9px;
-    letter-spacing: 0.06em;
   }
 
-  .mask-switch {
-    width: 32px;
-    height: 19px;
-  }
-
-  .mask-switch-knob {
-    width: 13px;
-    height: 13px;
-  }
-
-  .mask-switch.is-on .mask-switch-knob {
-    transform: translateX(13px);
+  .island-link {
+    gap: 3px;
+    padding: 5px 7px;
+    font-size: 10px;
   }
 
   .workspace,
   .page.ai-open .workspace {
-    padding: calc(var(--top-offset) + var(--top-h) + 14px) 12px
-      calc(var(--legend-offset) + var(--legend-h) + 14px);
+    padding: calc(var(--top-offset) + var(--top-h) + 12px) 12px 12px;
   }
 
   .stage {
@@ -1286,35 +1207,44 @@ button {
     left: 10px;
     right: 10px;
     width: auto;
-    bottom: calc(var(--legend-offset) + var(--legend-h) + 12px);
+    bottom: 10px;
     height: min(72dvh, 600px);
-    max-height: calc(100dvh - var(--top-offset) - var(--top-h) - var(--legend-offset) - var(--legend-h) - 28px);
+    max-height: calc(100dvh - var(--top-offset) - var(--top-h) - 24px);
     border-radius: 20px;
-  }
-
-  .legend-island {
-    gap: 8px;
-    padding: 0 8px;
-    border-radius: 14px;
-  }
-
-  .legend-island-right {
-    gap: 4px;
-    padding-left: 8px;
-  }
-
-  .legend-collapse {
-    width: 24px;
-    height: 24px;
-  }
-
-  .legend-arch-link {
-    padding: 7px 9px;
-    font-size: 10.5px;
   }
 
   .reopen-pill {
     right: 12px;
+    bottom: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    --top-h: 126px;
+  }
+
+  .island-primary {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 5px;
+  }
+
+  .island-divider {
+    margin: 4px 0;
+  }
+
+  .mask-control-label {
+    display: none;
+  }
+
+  .mask-control {
+    padding: 0 4px;
+  }
+
+  .island-legend {
+    flex: none;
+    height: 34px;
   }
 }
 
@@ -1343,16 +1273,16 @@ button {
   }
 
   .legend-item {
-    padding: 5px;
+    padding: 2px 4px;
   }
 
   .legend-chip {
-    width: 20px;
-    height: 7px;
+    width: 19px;
+    height: 6px;
   }
 
   .legend-label {
-    font-size: 9px;
+    font-size: 8.5px;
   }
 }
 
@@ -1375,15 +1305,6 @@ button {
 
   .empty-copy h3 {
     font-size: 18px;
-  }
-
-  .legend-collapsed-label {
-    display: none;
-  }
-
-  .legend-island-right .legend-arch-link {
-    padding: 7px 8px;
-    font-size: 10px;
   }
 }
 

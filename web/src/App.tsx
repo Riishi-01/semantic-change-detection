@@ -6,16 +6,8 @@ import { SatamraiStage } from './components/SatamraiStage';
 import { SparkleIcon } from './components/Icons';
 import { DATA_BASE, type ImageryMeta } from './lib/imagery';
 
-const DESKTOP_BREAKPOINT = 1280;
-const LEGEND_STORAGE_KEY = 'scd-legend-open';
-
 export default function App() {
   const [panelOpen, setPanelOpen] = useState(true);
-  const [legendOpen, setLegendOpen] = useState<boolean>(() => {
-    const saved = window.localStorage.getItem(LEGEND_STORAGE_KEY);
-    if (window.innerWidth < DESKTOP_BREAKPOINT) return false;
-    return saved === null ? true : saved === '1';
-  });
   const [meta, setMeta] = useState<ImageryMeta | null>(null);
   const [maskEnabled, setMaskEnabled] = useState(true);
 
@@ -37,44 +29,37 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    const media = window.matchMedia(`(max-width: ${DESKTOP_BREAKPOINT - 1}px)`);
-    const onChange = () => {
-      if (media.matches && panelOpen) setLegendOpen(false);
-    };
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, [panelOpen]);
-
-  function toggleLegend() {
-    setLegendOpen((prev) => {
-      const next = !prev;
-      window.localStorage.setItem(LEGEND_STORAGE_KEY, next ? '1' : '0');
-      return next;
-    });
-  }
-
-  function openAssistant() {
-    if (window.innerWidth < DESKTOP_BREAKPOINT) setLegendOpen(false);
-    setPanelOpen(true);
-  }
-
   return (
-    <div
-      className={`page${panelOpen ? ' ai-open' : ' panel-closed'}${
-        legendOpen ? ' legend-open' : ''
-      }`}
-    >
+    <div className={`page${panelOpen ? ' ai-open' : ' panel-closed'}`}>
       <header className="top-island">
-        <div className="brand">
-          <span className="brand-mark">SC</span>
-          <h1 className="brand-name">Semantic change detection</h1>
+        <div className="island-primary">
+          <div className="brand">
+            <span className="brand-mark">SC</span>
+            <h1 className="brand-name">Semantic change detection</h1>
+          </div>
+          <span className="top-divider" aria-hidden="true" />
+          <MaskControl
+            enabled={maskEnabled}
+            onToggle={() => setMaskEnabled((prev) => !prev)}
+          />
+          <nav className="island-links" aria-label="Project links">
+            <a
+              className="header-link island-link"
+              href="https://github.com/Riishi-01/semantic-change-detection"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              <span>GitHub</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a className="header-link island-link" href="./architecture.html">
+              <span>Project Architecture</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </nav>
         </div>
-        <span className="top-divider" aria-hidden="true" />
-        <MaskControl
-          enabled={maskEnabled}
-          onToggle={() => setMaskEnabled((prev) => !prev)}
-        />
+        <div className="island-divider" aria-hidden="true" />
+        <ScLegend meta={meta} />
       </header>
 
       <div className="workspace">
@@ -83,15 +68,13 @@ export default function App() {
         </main>
       </div>
 
-      <ScLegend meta={meta} open={legendOpen} onToggle={toggleLegend} />
-
       <ChatPanel open={panelOpen} onClose={() => setPanelOpen(false)} />
 
       {!panelOpen ? (
         <button
           type="button"
           className="reopen-pill"
-          onClick={openAssistant}
+          onClick={() => setPanelOpen(true)}
           aria-label="Open AI assistant"
         >
           <span className="reopen-mark">
