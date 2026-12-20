@@ -236,11 +236,13 @@ function buildDemoReply(prompt: string, context: AoiContext | null): string {
     p.includes('architecture') ||
     p.includes('how')
   ) {
-    return `Two models in sequence:
+    return `Semantic change detection, end to end:
 
-- **Change detection (Siamese U-Net)** — shared encoder on T1 and T2 (9.81 M params); a 9-model ensemble + TTA flags changed pixels at τ1 = 0.30.
-- **Segmentation (Semantic U-Net)** — labels the changes into 11 WorldCover classes (7.85 M params); pixels below confidence 0.5 are ambiguous. Deterministic rules compose the final map.
-- **Evaluation** — Stage 1 OSCD test F1 0.594 / IoU 0.422; Stage 2 held-out test mIoU 0.524; external DW300 mIoU 0.268. Model-based predictions, not ground truth.`;
+- **What it does** — compares two Sentinel-2 dates (T1 earlier, T2 later) per 10 m pixel: flags which pixels changed and labels what changed into what (predicted before → after class, e.g. bare soil → built-up); pixels below the confidence cutoff are ambiguous.
+- **Change detection (Siamese U-Net)** — shared encoder on T1 and T2 (9.81 M params); 9-model ensemble + 8× TTA at τ1 = 0.30 flags changed pixels.
+- **Segmentation (Semantic U-Net)** — labels 11 WorldCover classes (7.85 M params) on T1 and T2 for before → after changes; cmin = 0.5. Deterministic rules compose the final map. U-Nets keep inference light and tiling handles size.
+- **Training** — OSCD (24 cities) for change detection; WorldCover 2020 + Sentinel-2 (3,020 patches) for segmentation; DW300 external only; 200 / 150 epochs, 3 seeds.
+- **Evaluation** — Stage 1 OSCD test F1 0.5936 / IoU 0.4221 / AP 0.6359; Stage 2 held-out mIoU 0.524 (support 0.788, pixel acc 0.916); external DW300 mIoU 0.2676 shows domain shift. Predictions, not ground truth.`;
   }
 
   if (p.includes('accuracy') || p.includes('eval') || p.includes('caveat') || p.includes('trust')) {

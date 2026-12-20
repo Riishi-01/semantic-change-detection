@@ -106,17 +106,30 @@ def test_summary_messages_include_details_and_tone_rules():
 
 
 def test_project_context_is_shared_across_aois():
+    assert "Semantic change detection" in PROJECT_DETAILS
+    assert "before -> after" in PROJECT_DETAILS
+    assert "bare soil -> built-up" in PROJECT_DETAILS
     assert "Change detection" in PROJECT_DETAILS
     assert "Siamese U-Net" in PROJECT_DETAILS
+    assert "Segmentation" in PROJECT_DETAILS
     assert "Semantic U-Net" in PROJECT_DETAILS
+    assert "OSCD" in PROJECT_DETAILS
+    assert "WorldCover 2020" in PROJECT_DETAILS
+    assert "Dynamic World 300" in PROJECT_DETAILS
+    assert "200 epochs" in PROJECT_DETAILS and "150 epochs" in PROJECT_DETAILS
     assert "F1 0.5936" in PROJECT_DETAILS
     assert "mIoU 0.524" in PROJECT_DETAILS
+    assert "domain shift" in PROJECT_DETAILS.lower()
+    assert "model-based predictions, not ground truth" in PROJECT_DETAILS.lower()
     for term in ("precomputed", "cache", "manifest", "fact sheet", "prompt"):
         assert term not in PROJECT_DETAILS.lower()
 
     sat = build_chat_messages("satamrai", [], prompt="Explain the project")[0]["content"]
     ams = build_chat_messages("amsterdam", [], prompt="Explain the project")[0]["content"]
     assert PROJECT_DETAILS in sat and PROJECT_DETAILS in ams
+    assert "PROJECT EXPLANATION BLUEPRINT" in sat
+    assert "~150 words" in sat
+    assert "do NOT add the active AOI" in sat
     sat_prefix, sat_aoi = sat.split("AOI DETAILS:", 1)
     ams_prefix, ams_aoi = ams.split("AOI DETAILS:", 1)
     assert sat_prefix == ams_prefix  # project context identical across AOIs
