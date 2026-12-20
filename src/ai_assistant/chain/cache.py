@@ -1,0 +1,62 @@
+"""Persistent summary cache keyed by manifest version + AOI id."""
+
+from __future__ import annotations
+
+import json
+import os
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def default_cache_path() -> Path:
+    cache_dir = os.environ.get("AI_CACHE_DIR")
+    base = Path(cache_dir) if cache_dir else ROOT / ".cache"
+    return base / "ai_summaries.json"
+
+
+class SummaryCache:
+    def __init__(self, path: Path | str | None = None):
+        self.path = Path(path) if path is not None else default_cache_path()
+        self._lock = threading.Lock()
+        self._memory: dict[str, str] | None = None
+
+    def _load(self) -> dict[str, str]:
+        if self._memory is not None:
+            return self._memory
+        try:
+            data = json.loads(self.path.read_text())
+            self._memory = {str(k): str(v) for k, v in data.items()}
+        except (OSError, ValueError, TypeError):
+            self._memory = {}
+        return self._memory
+
+    def _save(self) -> None:
+        if self._memory is None:
+            return
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_suffix(self.path.suffix + ".tmp")
+            tmp.write_text(json.dumps(self._memory, indent=2, ensure_ascii=False) + "\n")
+            tmp.replace(self.path)
+        except OSError:
+            # Cache is an optimization; never fail a request because disk is read-only.
+            pass
+
+    @staticmethod
+    def key(version: str, aoi_id: str) -> str:
+        return f"{version}:{aoi_id}"
+
+    def get(self, version: str, aoi_id: str) -> str | None:
+        with self._lock:
+            return self._load().get(self.key(version, aoi_id))
+
+    def set(self, version: str, aoi_id: str, summary: str) -> None:
+        with self._lock:
+            self._load()[self.key(version, aoi_id)] = summary
+            self._save()
+
+    def clear_memory(self) -> None:
+        with self._lock:
+            self._memory = None

@@ -1,0 +1,5556 @@
+{
+  "schemaVersion": 1,
+  "version": "67b41adcef2a",
+  "defaultAoi": "satamrai",
+  "order": [
+    "satamrai",
+    "kokapet",
+    "tukkuguda",
+    "sunnam",
+    "uppal",
+    "amsterdam",
+    "bordeaux",
+    "grenoble",
+    "orleans",
+    "32ulu",
+    "32ulv"
+  ],
+  "aois": {
+    "satamrai": {
+      "meta": {
+        "id": "satamrai",
+        "aoi": "out_hyderabad",
+        "name": "Satamrai, Shamshabad, Hyderabad",
+        "shortName": "Satamrai",
+        "group": "hyderabad",
+        "groupLabel": "Hyderabad, India",
+        "tile": "44QKE",
+        "crs": "EPSG:32644",
+        "dates": {
+          "before": "2020-03-29",
+          "after": "2024-03-23"
+        },
+        "granules": {
+          "before": "S2A_44QKE_20200329_1_L2A",
+          "after": "S2B_44QKE_20240323_0_L2A"
+        },
+        "center": {
+          "lat": 17.280075,
+          "lon": 78.429864
+        },
+        "areaHa": 2621.44,
+        "pixelAreaHa": 0.01
+      },
+      "change": {
+        "changedPct": 12.24,
+        "confidentPct": 11.99,
+        "confidentHa": 314.24,
+        "ambiguousHa": 6.57,
+        "ambiguousPctOfChanged": 2.05,
+        "changedPixels": 31424,
+        "ambiguousPixels": 657,
+        "stage1ChangedPct": 12.24,
+        "stage1ChangedHa": 320.81
+      },
+      "classTable": [
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 430.38,
+          "afterHa": 137.73,
+          "changeHa": -292.65,
+          "beforePct": 16.42,
+          "afterPct": 5.25,
+          "changePct": -11.16
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 1866.68,
+          "afterHa": 2049.96,
+          "changeHa": 183.28,
+          "beforePct": 71.21,
+          "afterPct": 78.2,
+          "changePct": 6.99
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 53.89,
+          "afterHa": 129.77,
+          "changeHa": 75.88,
+          "beforePct": 2.06,
+          "afterPct": 4.95,
+          "changePct": 2.89
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 174.67,
+          "afterHa": 243.14,
+          "changeHa": 68.47,
+          "beforePct": 6.66,
+          "afterPct": 9.28,
+          "changePct": 2.61
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 75.69,
+          "afterHa": 35.64,
+          "changeHa": -40.05,
+          "beforePct": 2.89,
+          "afterPct": 1.36,
+          "changePct": -1.53
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 20.11,
+          "afterHa": 24.84,
+          "changeHa": 4.73,
+          "beforePct": 0.77,
+          "afterPct": 0.95,
+          "changePct": 0.18
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.02,
+          "afterHa": 0.36,
+          "changeHa": 0.34,
+          "beforePct": 0.0,
+          "afterPct": 0.01,
+          "changePct": 0.01
+        }
+      ],
+      "classAreas": [
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 430.38,
+          "afterHa": 137.73,
+          "changeHa": -292.65,
+          "beforePct": 16.42,
+          "afterPct": 5.25,
+          "changePct": -11.16
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 1866.68,
+          "afterHa": 2049.96,
+          "changeHa": 183.28,
+          "beforePct": 71.21,
+          "afterPct": 78.2,
+          "changePct": 6.99
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 53.89,
+          "afterHa": 129.77,
+          "changeHa": 75.88,
+          "beforePct": 2.06,
+          "afterPct": 4.95,
+          "changePct": 2.89
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 174.67,
+          "afterHa": 243.14,
+          "changeHa": 68.47,
+          "beforePct": 6.66,
+          "afterPct": 9.28,
+          "changePct": 2.61
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 75.69,
+          "afterHa": 35.64,
+          "changeHa": -40.05,
+          "beforePct": 2.89,
+          "afterPct": 1.36,
+          "changePct": -1.53
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 20.11,
+          "afterHa": 24.84,
+          "changeHa": 4.73,
+          "beforePct": 0.77,
+          "afterPct": 0.95,
+          "changePct": 0.18
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.02,
+          "afterHa": 0.36,
+          "changeHa": 0.34,
+          "beforePct": 0.0,
+          "afterPct": 0.01,
+          "changePct": 0.01
+        },
+        {
+          "code": 2,
+          "name": "shrubland",
+          "color": "#a0783c",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 7,
+          "name": "snow_ice",
+          "color": "#aadcff",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 10,
+          "name": "mangroves",
+          "color": "#8c50c8",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 11,
+          "name": "moss_lichen",
+          "color": "#6ea06e",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        }
+      ],
+      "topChangedClasses": [
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "pct": 88.21
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "pct": 4.59
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "pct": 2.72
+        }
+      ],
+      "topTransitions": [
+        {
+          "from": "bare_sparse",
+          "to": "bare_sparse",
+          "pixels": 22736,
+          "areaHa": 227.36,
+          "sharePct": 72.35,
+          "sameClass": true
+        },
+        {
+          "from": "cropland",
+          "to": "bare_sparse",
+          "pixels": 3423,
+          "areaHa": 34.23,
+          "sharePct": 10.89,
+          "sameClass": false
+        },
+        {
+          "from": "bare_sparse",
+          "to": "built_up",
+          "pixels": 1303,
+          "areaHa": 13.03,
+          "sharePct": 4.15,
+          "sameClass": false
+        },
+        {
+          "from": "grassland",
+          "to": "bare_sparse",
+          "pixels": 860,
+          "areaHa": 8.6,
+          "sharePct": 2.74,
+          "sameClass": false
+        },
+        {
+          "from": "tree_cover",
+          "to": "bare_sparse",
+          "pixels": 772,
+          "areaHa": 7.72,
+          "sharePct": 2.46,
+          "sameClass": false
+        }
+      ],
+      "transitionMatrix": {
+        "classes": [
+          "tree_cover",
+          "shrubland",
+          "grassland",
+          "cropland",
+          "built_up",
+          "bare_sparse",
+          "snow_ice",
+          "water",
+          "herbaceous_wetland",
+          "mangroves",
+          "moss_lichen"
+        ],
+        "counts": [
+          [
+            5,
+            0,
+            1,
+            0,
+            51,
+            772,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            27,
+            7,
+            860,
+            0,
+            36,
+            0,
+            0,
+            0
+          ],
+          [
+            73,
+            0,
+            346,
+            568,
+            32,
+            3423,
+            0,
+            10,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            10,
+            79,
+            503,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            70,
+            0,
+            174,
+            269,
+            1303,
+            22736,
+            0,
+            58,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "confidence": {
+        "to_changed": {
+          "n": 31424,
+          "mean": 0.863,
+          "median": 0.914,
+          "p10": 0.646,
+          "p90": 0.976
+        },
+        "to_ambiguous": {
+          "n": 657,
+          "mean": 0.452,
+          "median": 0.464,
+          "p10": 0.39,
+          "p90": 0.496
+        },
+        "change_prob_changed": {
+          "n": 31424,
+          "mean": 0.545,
+          "median": 0.512,
+          "p10": 0.332,
+          "p90": 0.79
+        },
+        "change_prob_ambiguous": {
+          "n": 657,
+          "mean": 0.477,
+          "median": 0.471,
+          "p10": 0.332,
+          "p90": 0.611
+        }
+      },
+      "provenance": {
+        "thresholds": {
+          "tau1": 0.3,
+          "cmin": 0.5
+        },
+        "windowSize": 256,
+        "stride": 128,
+        "stage1EnsembleSize": 9,
+        "stage1Tta": true,
+        "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
+      },
+      "caveats": [
+        "Predictions from frozen models, not ground truth.",
+        "Hyderabad evaluation AOI evaluated qualitatively (no ground truth)."
+      ]
+    },
+    "kokapet": {
+      "meta": {
+        "id": "kokapet",
+        "aoi": "in_kokapet_neopolis",
+        "name": "Kokapet–Neopolis, Hyderabad",
+        "shortName": "Kokapet–Neopolis",
+        "group": "hyderabad",
+        "groupLabel": "Hyderabad, India",
+        "tile": "44QKE",
+        "crs": "EPSG:32644",
+        "dates": {
+          "before": "2023-02-02",
+          "after": "2026-02-21"
+        },
+        "granules": {
+          "before": "S2A_44QKE_20230202_0_L2A",
+          "after": "S2B_44QKE_20260221_0_L2A"
+        },
+        "center": {
+          "lat": 17.409208,
+          "lon": 78.305207
+        },
+        "areaHa": 10485.76,
+        "pixelAreaHa": 0.01
+      },
+      "change": {
+        "changedPct": 9.51,
+        "confidentPct": 9.41,
+        "confidentHa": 987.03,
+        "ambiguousHa": 9.76,
+        "ambiguousPctOfChanged": 0.98,
+        "changedPixels": 98703,
+        "ambiguousPixels": 976,
+        "stage1ChangedPct": 9.51,
+        "stage1ChangedHa": 996.79
+      },
+      "classTable": [
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 4895.1,
+          "afterHa": 5572.59,
+          "changeHa": 677.49,
+          "beforePct": 46.68,
+          "afterPct": 53.14,
+          "changePct": 6.46
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 984.74,
+          "afterHa": 363.06,
+          "changeHa": -621.68,
+          "beforePct": 9.39,
+          "afterPct": 3.46,
+          "changePct": -5.93
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 1760.89,
+          "afterHa": 2113.51,
+          "changeHa": 352.62,
+          "beforePct": 16.79,
+          "afterPct": 20.16,
+          "changePct": 3.36
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 550.06,
+          "afterHa": 285.97,
+          "changeHa": -264.09,
+          "beforePct": 5.25,
+          "afterPct": 2.73,
+          "changePct": -2.52
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 409.34,
+          "afterHa": 306.55,
+          "changeHa": -102.79,
+          "beforePct": 3.9,
+          "afterPct": 2.92,
+          "changePct": -0.98
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 51.61,
+          "afterHa": 29.94,
+          "changeHa": -21.67,
+          "beforePct": 0.49,
+          "afterPct": 0.29,
+          "changePct": -0.21
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 1834.02,
+          "afterHa": 1814.14,
+          "changeHa": -19.88,
+          "beforePct": 17.49,
+          "afterPct": 17.3,
+          "changePct": -0.19
+        }
+      ],
+      "classAreas": [
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 4895.1,
+          "afterHa": 5572.59,
+          "changeHa": 677.49,
+          "beforePct": 46.68,
+          "afterPct": 53.14,
+          "changePct": 6.46
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 984.74,
+          "afterHa": 363.06,
+          "changeHa": -621.68,
+          "beforePct": 9.39,
+          "afterPct": 3.46,
+          "changePct": -5.93
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 1760.89,
+          "afterHa": 2113.51,
+          "changeHa": 352.62,
+          "beforePct": 16.79,
+          "afterPct": 20.16,
+          "changePct": 3.36
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 550.06,
+          "afterHa": 285.97,
+          "changeHa": -264.09,
+          "beforePct": 5.25,
+          "afterPct": 2.73,
+          "changePct": -2.52
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 409.34,
+          "afterHa": 306.55,
+          "changeHa": -102.79,
+          "beforePct": 3.9,
+          "afterPct": 2.92,
+          "changePct": -0.98
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 51.61,
+          "afterHa": 29.94,
+          "changeHa": -21.67,
+          "beforePct": 0.49,
+          "afterPct": 0.29,
+          "changePct": -0.21
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 1834.02,
+          "afterHa": 1814.14,
+          "changeHa": -19.88,
+          "beforePct": 17.49,
+          "afterPct": 17.3,
+          "changePct": -0.19
+        },
+        {
+          "code": 2,
+          "name": "shrubland",
+          "color": "#a0783c",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 7,
+          "name": "snow_ice",
+          "color": "#aadcff",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 10,
+          "name": "mangroves",
+          "color": "#8c50c8",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 11,
+          "name": "moss_lichen",
+          "color": "#6ea06e",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        }
+      ],
+      "topChangedClasses": [
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "pct": 67.39
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "pct": 30.43
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "pct": 0.53
+        }
+      ],
+      "topTransitions": [
+        {
+          "from": "bare_sparse",
+          "to": "bare_sparse",
+          "pixels": 50253,
+          "areaHa": 502.53,
+          "sharePct": 50.91,
+          "sameClass": true
+        },
+        {
+          "from": "bare_sparse",
+          "to": "built_up",
+          "pixels": 23694,
+          "areaHa": 236.94,
+          "sharePct": 24.01,
+          "sameClass": false
+        },
+        {
+          "from": "built_up",
+          "to": "built_up",
+          "pixels": 5006,
+          "areaHa": 50.06,
+          "sharePct": 5.07,
+          "sameClass": true
+        },
+        {
+          "from": "grassland",
+          "to": "bare_sparse",
+          "pixels": 4870,
+          "areaHa": 48.7,
+          "sharePct": 4.93,
+          "sameClass": false
+        },
+        {
+          "from": "cropland",
+          "to": "bare_sparse",
+          "pixels": 4503,
+          "areaHa": 45.03,
+          "sharePct": 4.56,
+          "sameClass": false
+        }
+      ],
+      "transitionMatrix": {
+        "classes": [
+          "tree_cover",
+          "shrubland",
+          "grassland",
+          "cropland",
+          "built_up",
+          "bare_sparse",
+          "snow_ice",
+          "water",
+          "herbaceous_wetland",
+          "mangroves",
+          "moss_lichen"
+        ],
+        "counts": [
+          [
+            0,
+            0,
+            5,
+            5,
+            244,
+            2419,
+            0,
+            15,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            7,
+            71,
+            437,
+            4870,
+            0,
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            56,
+            150,
+            803,
+            4503,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            17,
+            0,
+            5006,
+            4288,
+            0,
+            14,
+            0,
+            0,
+            0
+          ],
+          [
+            68,
+            0,
+            223,
+            47,
+            23694,
+            50253,
+            0,
+            467,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            11,
+            3,
+            134,
+            454,
+            0,
+            24,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            15,
+            387,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "confidence": {
+        "to_changed": {
+          "n": 98703,
+          "mean": 0.822,
+          "median": 0.867,
+          "p10": 0.59,
+          "p90": 0.976
+        },
+        "to_ambiguous": {
+          "n": 976,
+          "mean": 0.462,
+          "median": 0.479,
+          "p10": 0.4,
+          "p90": 0.499
+        },
+        "change_prob_changed": {
+          "n": 98703,
+          "mean": 0.587,
+          "median": 0.567,
+          "p10": 0.342,
+          "p90": 0.864
+        },
+        "change_prob_ambiguous": {
+          "n": 976,
+          "mean": 0.566,
+          "median": 0.517,
+          "p10": 0.325,
+          "p90": 0.889
+        }
+      },
+      "provenance": {
+        "thresholds": {
+          "tau1": 0.3,
+          "cmin": 0.5
+        },
+        "windowSize": 256,
+        "stride": 128,
+        "stage1EnsembleSize": 9,
+        "stage1Tta": true,
+        "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
+      },
+      "caveats": [
+        "Predictions from frozen models, not ground truth.",
+        "Hyderabad evaluation AOI evaluated qualitatively (no ground truth)."
+      ]
+    },
+    "tukkuguda": {
+      "meta": {
+        "id": "tukkuguda",
+        "aoi": "in_tukkuguda_raviryal",
+        "name": "Tukkuguda–Raviryal, Hyderabad",
+        "shortName": "Tukkuguda–Raviryal",
+        "group": "hyderabad",
+        "groupLabel": "Hyderabad, India",
+        "tile": "44QKE",
+        "crs": "EPSG:32644",
+        "dates": {
+          "before": "2023-02-02",
+          "after": "2026-02-21"
+        },
+        "granules": {
+          "before": "S2A_44QKE_20230202_0_L2A",
+          "after": "S2B_44QKE_20260221_0_L2A"
+        },
+        "center": {
+          "lat": 17.224782,
+          "lon": 78.47123
+        },
+        "areaHa": 10485.76,
+        "pixelAreaHa": 0.01
+      },
+      "change": {
+        "changedPct": 10.27,
+        "confidentPct": 10.13,
+        "confidentHa": 1062.01,
+        "ambiguousHa": 14.59,
+        "ambiguousPctOfChanged": 1.36,
+        "changedPixels": 106201,
+        "ambiguousPixels": 1459,
+        "stage1ChangedPct": 10.27,
+        "stage1ChangedHa": 1076.6
+      },
+      "classTable": [
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 4496.68,
+          "afterHa": 5384.87,
+          "changeHa": 888.19,
+          "beforePct": 42.88,
+          "afterPct": 51.35,
+          "changePct": 8.47
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 2296.0,
+          "afterHa": 2033.65,
+          "changeHa": -262.35,
+          "beforePct": 21.9,
+          "afterPct": 19.39,
+          "changePct": -2.5
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 1021.34,
+          "afterHa": 808.51,
+          "changeHa": -212.83,
+          "beforePct": 9.74,
+          "afterPct": 7.71,
+          "changePct": -2.03
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 1160.33,
+          "afterHa": 972.29,
+          "changeHa": -188.04,
+          "beforePct": 11.07,
+          "afterPct": 9.27,
+          "changePct": -1.79
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 1014.4,
+          "afterHa": 878.05,
+          "changeHa": -136.35,
+          "beforePct": 9.67,
+          "afterPct": 8.37,
+          "changePct": -1.3
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 86.28,
+          "afterHa": 8.0,
+          "changeHa": -78.28,
+          "beforePct": 0.82,
+          "afterPct": 0.08,
+          "changePct": -0.75
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 410.73,
+          "afterHa": 400.39,
+          "changeHa": -10.34,
+          "beforePct": 3.92,
+          "afterPct": 3.82,
+          "changePct": -0.1
+        }
+      ],
+      "classAreas": [
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 4496.68,
+          "afterHa": 5384.87,
+          "changeHa": 888.19,
+          "beforePct": 42.88,
+          "afterPct": 51.35,
+          "changePct": 8.47
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 2296.0,
+          "afterHa": 2033.65,
+          "changeHa": -262.35,
+          "beforePct": 21.9,
+          "afterPct": 19.39,
+          "changePct": -2.5
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 1021.34,
+          "afterHa": 808.51,
+          "changeHa": -212.83,
+          "beforePct": 9.74,
+          "afterPct": 7.71,
+          "changePct": -2.03
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 1160.33,
+          "afterHa": 972.29,
+          "changeHa": -188.04,
+          "beforePct": 11.07,
+          "afterPct": 9.27,
+          "changePct": -1.79
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 1014.4,
+          "afterHa": 878.05,
+          "changeHa": -136.35,
+          "beforePct": 9.67,
+          "afterPct": 8.37,
+          "changePct": -1.3
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 86.28,
+          "afterHa": 8.0,
+          "changeHa": -78.28,
+          "beforePct": 0.82,
+          "afterPct": 0.08,
+          "changePct": -0.75
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 410.73,
+          "afterHa": 400.39,
+          "changeHa": -10.34,
+          "beforePct": 3.92,
+          "afterPct": 3.82,
+          "changePct": -0.1
+        },
+        {
+          "code": 2,
+          "name": "shrubland",
+          "color": "#a0783c",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 7,
+          "name": "snow_ice",
+          "color": "#aadcff",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 10,
+          "name": "mangroves",
+          "color": "#8c50c8",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 11,
+          "name": "moss_lichen",
+          "color": "#6ea06e",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        }
+      ],
+      "topChangedClasses": [
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "pct": 81.71
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "pct": 10.39
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "pct": 3.62
+        }
+      ],
+      "topTransitions": [
+        {
+          "from": "bare_sparse",
+          "to": "bare_sparse",
+          "pixels": 55404,
+          "areaHa": 554.04,
+          "sharePct": 52.17,
+          "sameClass": true
+        },
+        {
+          "from": "cropland",
+          "to": "bare_sparse",
+          "pixels": 11417,
+          "areaHa": 114.17,
+          "sharePct": 10.75,
+          "sameClass": false
+        },
+        {
+          "from": "grassland",
+          "to": "bare_sparse",
+          "pixels": 10328,
+          "areaHa": 103.28,
+          "sharePct": 9.72,
+          "sameClass": false
+        },
+        {
+          "from": "built_up",
+          "to": "bare_sparse",
+          "pixels": 6886,
+          "areaHa": 68.86,
+          "sharePct": 6.48,
+          "sameClass": false
+        },
+        {
+          "from": "bare_sparse",
+          "to": "built_up",
+          "pixels": 5884,
+          "areaHa": 58.84,
+          "sharePct": 5.54,
+          "sameClass": false
+        }
+      ],
+      "transitionMatrix": {
+        "classes": [
+          "tree_cover",
+          "shrubland",
+          "grassland",
+          "cropland",
+          "built_up",
+          "bare_sparse",
+          "snow_ice",
+          "water",
+          "herbaceous_wetland",
+          "mangroves",
+          "moss_lichen"
+        ],
+        "counts": [
+          [
+            0,
+            0,
+            16,
+            641,
+            522,
+            3295,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            35,
+            710,
+            888,
+            10328,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            337,
+            0,
+            746,
+            789,
+            811,
+            11417,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            15,
+            0,
+            70,
+            267,
+            3020,
+            6886,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            279,
+            0,
+            1575,
+            1482,
+            5884,
+            55404,
+            0,
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            12,
+            0,
+            0,
+            100,
+            0,
+            24,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            5,
+            56,
+            542,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "confidence": {
+        "to_changed": {
+          "n": 106201,
+          "mean": 0.851,
+          "median": 0.896,
+          "p10": 0.637,
+          "p90": 0.978
+        },
+        "to_ambiguous": {
+          "n": 1459,
+          "mean": 0.458,
+          "median": 0.471,
+          "p10": 0.395,
+          "p90": 0.498
+        },
+        "change_prob_changed": {
+          "n": 106201,
+          "mean": 0.573,
+          "median": 0.545,
+          "p10": 0.34,
+          "p90": 0.856
+        },
+        "change_prob_ambiguous": {
+          "n": 1459,
+          "mean": 0.515,
+          "median": 0.482,
+          "p10": 0.328,
+          "p90": 0.742
+        }
+      },
+      "provenance": {
+        "thresholds": {
+          "tau1": 0.3,
+          "cmin": 0.5
+        },
+        "windowSize": 256,
+        "stride": 128,
+        "stage1EnsembleSize": 9,
+        "stage1Tta": true,
+        "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
+      },
+      "caveats": [
+        "Predictions from frozen models, not ground truth.",
+        "Hyderabad evaluation AOI evaluated qualitatively (no ground truth)."
+      ]
+    },
+    "sunnam": {
+      "meta": {
+        "id": "sunnam",
+        "aoi": "in_sunnam_cheruvu",
+        "name": "Sunnam Cheruvu, Hyderabad",
+        "shortName": "Sunnam Cheruvu",
+        "group": "hyderabad",
+        "groupLabel": "Hyderabad, India",
+        "tile": "44QKE",
+        "crs": "EPSG:32644",
+        "dates": {
+          "before": "2023-10-25",
+          "after": "2026-12-13"
+        },
+        "granules": {
+          "before": "S2B_44QKE_20231025_0_L2A",
+          "after": "S2C_44QKE_20261213_0_L2A"
+        },
+        "center": {
+          "lat": 17.452414,
+          "lon": 78.403181
+        },
+        "areaHa": 10485.76,
+        "pixelAreaHa": 0.01
+      },
+      "change": {
+        "changedPct": 5.69,
+        "confidentPct": 5.64,
+        "confidentHa": 590.98,
+        "ambiguousHa": 5.78,
+        "ambiguousPctOfChanged": 0.97,
+        "changedPixels": 59098,
+        "ambiguousPixels": 578,
+        "stage1ChangedPct": 5.69,
+        "stage1ChangedHa": 596.76
+      },
+      "classTable": [
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 6137.87,
+          "afterHa": 6871.4,
+          "changeHa": 733.53,
+          "beforePct": 58.54,
+          "afterPct": 65.53,
+          "changePct": 7.0
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 1780.14,
+          "afterHa": 1247.84,
+          "changeHa": -532.3,
+          "beforePct": 16.98,
+          "afterPct": 11.9,
+          "changePct": -5.08
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 242.31,
+          "afterHa": 133.8,
+          "changeHa": -108.51,
+          "beforePct": 2.31,
+          "afterPct": 1.28,
+          "changePct": -1.03
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 1829.28,
+          "afterHa": 1746.68,
+          "changeHa": -82.6,
+          "beforePct": 17.45,
+          "afterPct": 16.66,
+          "changePct": -0.79
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 484.63,
+          "afterHa": 450.83,
+          "changeHa": -33.8,
+          "beforePct": 4.62,
+          "afterPct": 4.3,
+          "changePct": -0.32
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 9.27,
+          "afterHa": 34.42,
+          "changeHa": 25.15,
+          "beforePct": 0.09,
+          "afterPct": 0.33,
+          "changePct": 0.24
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 2.26,
+          "afterHa": 0.79,
+          "changeHa": -1.47,
+          "beforePct": 0.02,
+          "afterPct": 0.01,
+          "changePct": -0.01
+        }
+      ],
+      "classAreas": [
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 6137.87,
+          "afterHa": 6871.4,
+          "changeHa": 733.53,
+          "beforePct": 58.54,
+          "afterPct": 65.53,
+          "changePct": 7.0
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 1780.14,
+          "afterHa": 1247.84,
+          "changeHa": -532.3,
+          "beforePct": 16.98,
+          "afterPct": 11.9,
+          "changePct": -5.08
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 242.31,
+          "afterHa": 133.8,
+          "changeHa": -108.51,
+          "beforePct": 2.31,
+          "afterPct": 1.28,
+          "changePct": -1.03
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 1829.28,
+          "afterHa": 1746.68,
+          "changeHa": -82.6,
+          "beforePct": 17.45,
+          "afterPct": 16.66,
+          "changePct": -0.79
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 484.63,
+          "afterHa": 450.83,
+          "changeHa": -33.8,
+          "beforePct": 4.62,
+          "afterPct": 4.3,
+          "changePct": -0.32
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 9.27,
+          "afterHa": 34.42,
+          "changeHa": 25.15,
+          "beforePct": 0.09,
+          "afterPct": 0.33,
+          "changePct": 0.24
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 2.26,
+          "afterHa": 0.79,
+          "changeHa": -1.47,
+          "beforePct": 0.02,
+          "afterPct": 0.01,
+          "changePct": -0.01
+        },
+        {
+          "code": 2,
+          "name": "shrubland",
+          "color": "#a0783c",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 7,
+          "name": "snow_ice",
+          "color": "#aadcff",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 10,
+          "name": "mangroves",
+          "color": "#8c50c8",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 11,
+          "name": "moss_lichen",
+          "color": "#6ea06e",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        }
+      ],
+      "topChangedClasses": [
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "pct": 55.08
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "pct": 41.34
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "pct": 1.23
+        }
+      ],
+      "topTransitions": [
+        {
+          "from": "bare_sparse",
+          "to": "built_up",
+          "pixels": 12417,
+          "areaHa": 124.17,
+          "sharePct": 21.01,
+          "sameClass": false
+        },
+        {
+          "from": "bare_sparse",
+          "to": "bare_sparse",
+          "pixels": 11805,
+          "areaHa": 118.05,
+          "sharePct": 19.98,
+          "sameClass": true
+        },
+        {
+          "from": "tree_cover",
+          "to": "bare_sparse",
+          "pixels": 10356,
+          "areaHa": 103.56,
+          "sharePct": 17.52,
+          "sameClass": false
+        },
+        {
+          "from": "built_up",
+          "to": "built_up",
+          "pixels": 9768,
+          "areaHa": 97.68,
+          "sharePct": 16.53,
+          "sameClass": true
+        },
+        {
+          "from": "water",
+          "to": "bare_sparse",
+          "pixels": 4828,
+          "areaHa": 48.28,
+          "sharePct": 8.17,
+          "sameClass": false
+        }
+      ],
+      "transitionMatrix": {
+        "classes": [
+          "tree_cover",
+          "shrubland",
+          "grassland",
+          "cropland",
+          "built_up",
+          "bare_sparse",
+          "snow_ice",
+          "water",
+          "herbaceous_wetland",
+          "mangroves",
+          "moss_lichen"
+        ],
+        "counts": [
+          [
+            12,
+            0,
+            3,
+            112,
+            904,
+            10356,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1472,
+            4143,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            17,
+            58,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            90,
+            0,
+            62,
+            0,
+            9768,
+            1589,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            576,
+            0,
+            671,
+            3,
+            12417,
+            11805,
+            0,
+            29,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            91,
+            4828,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            92,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "confidence": {
+        "to_changed": {
+          "n": 59098,
+          "mean": 0.886,
+          "median": 0.939,
+          "p10": 0.675,
+          "p90": 0.99
+        },
+        "to_ambiguous": {
+          "n": 578,
+          "mean": 0.456,
+          "median": 0.47,
+          "p10": 0.393,
+          "p90": 0.498
+        },
+        "change_prob_changed": {
+          "n": 59098,
+          "mean": 0.589,
+          "median": 0.583,
+          "p10": 0.346,
+          "p90": 0.833
+        },
+        "change_prob_ambiguous": {
+          "n": 578,
+          "mean": 0.543,
+          "median": 0.508,
+          "p10": 0.333,
+          "p90": 0.821
+        }
+      },
+      "provenance": {
+        "thresholds": {
+          "tau1": 0.3,
+          "cmin": 0.5
+        },
+        "windowSize": 256,
+        "stride": 128,
+        "stage1EnsembleSize": 9,
+        "stage1Tta": true,
+        "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
+      },
+      "caveats": [
+        "Predictions from frozen models, not ground truth.",
+        "Hyderabad evaluation AOI evaluated qualitatively (no ground truth).",
+        "The Dec-2026 lake surface is green/turbid and Stage 2 labels it bare_sparse rather than water — a known class-transfer limitation."
+      ]
+    },
+    "uppal": {
+      "meta": {
+        "id": "uppal",
+        "aoi": "in_uppal_nalla_cheruvu",
+        "name": "Uppal Nalla Cheruvu, Hyderabad",
+        "shortName": "Uppal Nalla Cheruvu",
+        "group": "hyderabad",
+        "groupLabel": "Hyderabad, India",
+        "tile": "44QKE",
+        "crs": "EPSG:32644",
+        "dates": {
+          "before": "2023-10-25",
+          "after": "2026-12-13"
+        },
+        "granules": {
+          "before": "S2B_44QKE_20231025_0_L2A",
+          "after": "S2C_44QKE_20261213_0_L2A"
+        },
+        "center": {
+          "lat": 17.403868,
+          "lon": 78.57885
+        },
+        "areaHa": 10485.76,
+        "pixelAreaHa": 0.01
+      },
+      "change": {
+        "changedPct": 2.59,
+        "confidentPct": 2.56,
+        "confidentHa": 268.14,
+        "ambiguousHa": 3.16,
+        "ambiguousPctOfChanged": 1.16,
+        "changedPixels": 26814,
+        "ambiguousPixels": 316,
+        "stage1ChangedPct": 2.59,
+        "stage1ChangedHa": 271.3
+      },
+      "classTable": [
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 4162.67,
+          "afterHa": 5156.71,
+          "changeHa": 994.04,
+          "beforePct": 39.7,
+          "afterPct": 49.18,
+          "changePct": 9.48
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 2674.59,
+          "afterHa": 1973.23,
+          "changeHa": -701.36,
+          "beforePct": 25.51,
+          "afterPct": 18.82,
+          "changePct": -6.69
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 1082.35,
+          "afterHa": 842.05,
+          "changeHa": -240.3,
+          "beforePct": 10.32,
+          "afterPct": 8.03,
+          "changePct": -2.29
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 47.38,
+          "afterHa": 175.41,
+          "changeHa": 128.03,
+          "beforePct": 0.45,
+          "afterPct": 1.67,
+          "changePct": 1.22
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 2285.77,
+          "afterHa": 2170.04,
+          "changeHa": -115.73,
+          "beforePct": 21.8,
+          "afterPct": 20.7,
+          "changePct": -1.1
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 231.73,
+          "afterHa": 152.92,
+          "changeHa": -78.81,
+          "beforePct": 2.21,
+          "afterPct": 1.46,
+          "changePct": -0.75
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 1.27,
+          "afterHa": 15.4,
+          "changeHa": 14.13,
+          "beforePct": 0.01,
+          "afterPct": 0.15,
+          "changePct": 0.13
+        }
+      ],
+      "classAreas": [
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 4162.67,
+          "afterHa": 5156.71,
+          "changeHa": 994.04,
+          "beforePct": 39.7,
+          "afterPct": 49.18,
+          "changePct": 9.48
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 2674.59,
+          "afterHa": 1973.23,
+          "changeHa": -701.36,
+          "beforePct": 25.51,
+          "afterPct": 18.82,
+          "changePct": -6.69
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 1082.35,
+          "afterHa": 842.05,
+          "changeHa": -240.3,
+          "beforePct": 10.32,
+          "afterPct": 8.03,
+          "changePct": -2.29
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 47.38,
+          "afterHa": 175.41,
+          "changeHa": 128.03,
+          "beforePct": 0.45,
+          "afterPct": 1.67,
+          "changePct": 1.22
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 2285.77,
+          "afterHa": 2170.04,
+          "changeHa": -115.73,
+          "beforePct": 21.8,
+          "afterPct": 20.7,
+          "changePct": -1.1
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 231.73,
+          "afterHa": 152.92,
+          "changeHa": -78.81,
+          "beforePct": 2.21,
+          "afterPct": 1.46,
+          "changePct": -0.75
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 1.27,
+          "afterHa": 15.4,
+          "changeHa": 14.13,
+          "beforePct": 0.01,
+          "afterPct": 0.15,
+          "changePct": 0.13
+        },
+        {
+          "code": 2,
+          "name": "shrubland",
+          "color": "#a0783c",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 7,
+          "name": "snow_ice",
+          "color": "#aadcff",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 10,
+          "name": "mangroves",
+          "color": "#8c50c8",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 11,
+          "name": "moss_lichen",
+          "color": "#6ea06e",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        }
+      ],
+      "topChangedClasses": [
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "pct": 55.4
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "pct": 38.52
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "pct": 2.9
+        }
+      ],
+      "topTransitions": [
+        {
+          "from": "bare_sparse",
+          "to": "bare_sparse",
+          "pixels": 6001,
+          "areaHa": 60.01,
+          "sharePct": 22.38,
+          "sameClass": true
+        },
+        {
+          "from": "bare_sparse",
+          "to": "built_up",
+          "pixels": 5579,
+          "areaHa": 55.79,
+          "sharePct": 20.81,
+          "sameClass": false
+        },
+        {
+          "from": "built_up",
+          "to": "built_up",
+          "pixels": 3174,
+          "areaHa": 31.74,
+          "sharePct": 11.84,
+          "sameClass": true
+        },
+        {
+          "from": "grassland",
+          "to": "bare_sparse",
+          "pixels": 2927,
+          "areaHa": 29.27,
+          "sharePct": 10.92,
+          "sameClass": false
+        },
+        {
+          "from": "tree_cover",
+          "to": "bare_sparse",
+          "pixels": 2473,
+          "areaHa": 24.73,
+          "sharePct": 9.22,
+          "sameClass": false
+        }
+      ],
+      "transitionMatrix": {
+        "classes": [
+          "tree_cover",
+          "shrubland",
+          "grassland",
+          "cropland",
+          "built_up",
+          "bare_sparse",
+          "snow_ice",
+          "water",
+          "herbaceous_wetland",
+          "mangroves",
+          "moss_lichen"
+        ],
+        "counts": [
+          [
+            0,
+            0,
+            1,
+            59,
+            435,
+            2473,
+            0,
+            12,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            6,
+            13,
+            1141,
+            2927,
+            0,
+            29,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            51,
+            146,
+            43,
+            909,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            25,
+            0,
+            3174,
+            471,
+            0,
+            99,
+            0,
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            705,
+            55,
+            5579,
+            6001,
+            0,
+            59,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            79,
+            2249,
+            0,
+            56,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "confidence": {
+        "to_changed": {
+          "n": 26814,
+          "mean": 0.849,
+          "median": 0.899,
+          "p10": 0.622,
+          "p90": 0.981
+        },
+        "to_ambiguous": {
+          "n": 316,
+          "mean": 0.469,
+          "median": 0.483,
+          "p10": 0.416,
+          "p90": 0.499
+        },
+        "change_prob_changed": {
+          "n": 26814,
+          "mean": 0.524,
+          "median": 0.486,
+          "p10": 0.331,
+          "p90": 0.763
+        },
+        "change_prob_ambiguous": {
+          "n": 316,
+          "mean": 0.5,
+          "median": 0.46,
+          "p10": 0.328,
+          "p90": 0.715
+        }
+      },
+      "provenance": {
+        "thresholds": {
+          "tau1": 0.3,
+          "cmin": 0.5
+        },
+        "windowSize": 256,
+        "stride": 128,
+        "stage1EnsembleSize": 9,
+        "stage1Tta": true,
+        "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
+      },
+      "caveats": [
+        "Predictions from frozen models, not ground truth.",
+        "Hyderabad evaluation AOI evaluated qualitatively (no ground truth).",
+        "The water-level increase is only partly flagged by Stage 1; lake-polygon validation shows spectral water rising from 6.1% to 68.7%."
+      ]
+    },
+    "amsterdam": {
+      "meta": {
+        "id": "amsterdam",
+        "aoi": "out_amsterdam",
+        "name": "Amsterdam, Netherlands",
+        "shortName": "Amsterdam",
+        "group": "out_of_domain",
+        "groupLabel": "Out-of-domain · Europe",
+        "tile": "31UFU",
+        "crs": "EPSG:32631",
+        "dates": {
+          "before": "2020-09-22",
+          "after": "2024-08-12"
+        },
+        "granules": {
+          "before": "S2B_31UFU_20200922_1_L2A",
+          "after": "S2B_31UFU_20240812_0_L2A"
+        },
+        "center": {
+          "lat": 52.365049,
+          "lon": 4.899906
+        },
+        "areaHa": 2621.44,
+        "pixelAreaHa": 0.01
+      },
+      "change": {
+        "changedPct": 0.84,
+        "confidentPct": 0.82,
+        "confidentHa": 21.61,
+        "ambiguousHa": 0.48,
+        "ambiguousPctOfChanged": 2.17,
+        "changedPixels": 2161,
+        "ambiguousPixels": 48,
+        "stage1ChangedPct": 0.84,
+        "stage1ChangedHa": 22.09
+      },
+      "classTable": [
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 1882.35,
+          "afterHa": 1843.68,
+          "changeHa": -38.67,
+          "beforePct": 71.81,
+          "afterPct": 70.33,
+          "changePct": -1.48
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 271.43,
+          "afterHa": 295.1,
+          "changeHa": 23.67,
+          "beforePct": 10.35,
+          "afterPct": 11.26,
+          "changePct": 0.9
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 438.69,
+          "afterHa": 446.29,
+          "changeHa": 7.6,
+          "beforePct": 16.73,
+          "afterPct": 17.02,
+          "changePct": 0.29
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 10.72,
+          "afterHa": 16.29,
+          "changeHa": 5.57,
+          "beforePct": 0.41,
+          "afterPct": 0.62,
+          "changePct": 0.21
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 17.16,
+          "afterHa": 19.37,
+          "changeHa": 2.21,
+          "beforePct": 0.65,
+          "afterPct": 0.74,
+          "changePct": 0.08
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.6,
+          "afterHa": 0.0,
+          "changeHa": -0.6,
+          "beforePct": 0.02,
+          "afterPct": 0.0,
+          "changePct": -0.02
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 0.49,
+          "afterHa": 0.71,
+          "changeHa": 0.22,
+          "beforePct": 0.02,
+          "afterPct": 0.03,
+          "changePct": 0.01
+        }
+      ],
+      "classAreas": [
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 1882.35,
+          "afterHa": 1843.68,
+          "changeHa": -38.67,
+          "beforePct": 71.81,
+          "afterPct": 70.33,
+          "changePct": -1.48
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 271.43,
+          "afterHa": 295.1,
+          "changeHa": 23.67,
+          "beforePct": 10.35,
+          "afterPct": 11.26,
+          "changePct": 0.9
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 438.69,
+          "afterHa": 446.29,
+          "changeHa": 7.6,
+          "beforePct": 16.73,
+          "afterPct": 17.02,
+          "changePct": 0.29
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 10.72,
+          "afterHa": 16.29,
+          "changeHa": 5.57,
+          "beforePct": 0.41,
+          "afterPct": 0.62,
+          "changePct": 0.21
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 17.16,
+          "afterHa": 19.37,
+          "changeHa": 2.21,
+          "beforePct": 0.65,
+          "afterPct": 0.74,
+          "changePct": 0.08
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.6,
+          "afterHa": 0.0,
+          "changeHa": -0.6,
+          "beforePct": 0.02,
+          "afterPct": 0.0,
+          "changePct": -0.02
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 0.49,
+          "afterHa": 0.71,
+          "changeHa": 0.22,
+          "beforePct": 0.02,
+          "afterPct": 0.03,
+          "changePct": 0.01
+        },
+        {
+          "code": 2,
+          "name": "shrubland",
+          "color": "#a0783c",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 7,
+          "name": "snow_ice",
+          "color": "#aadcff",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 10,
+          "name": "mangroves",
+          "color": "#8c50c8",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 11,
+          "name": "moss_lichen",
+          "color": "#6ea06e",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        }
+      ],
+      "topChangedClasses": [
+        {
+          "code": 5,
+          "name": "built_up",
+          "pct": 91.08
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "pct": 5.3
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "pct": 1.18
+        }
+      ],
+      "topTransitions": [
+        {
+          "from": "built_up",
+          "to": "built_up",
+          "pixels": 1833,
+          "areaHa": 18.33,
+          "sharePct": 84.82,
+          "sameClass": true
+        },
+        {
+          "from": "water",
+          "to": "built_up",
+          "pixels": 121,
+          "areaHa": 1.21,
+          "sharePct": 5.6,
+          "sameClass": false
+        },
+        {
+          "from": "water",
+          "to": "water",
+          "pixels": 92,
+          "areaHa": 0.92,
+          "sharePct": 4.26,
+          "sameClass": true
+        },
+        {
+          "from": "tree_cover",
+          "to": "built_up",
+          "pixels": 36,
+          "areaHa": 0.36,
+          "sharePct": 1.67,
+          "sameClass": false
+        },
+        {
+          "from": "built_up",
+          "to": "water",
+          "pixels": 25,
+          "areaHa": 0.25,
+          "sharePct": 1.16,
+          "sameClass": false
+        }
+      ],
+      "transitionMatrix": {
+        "classes": [
+          "tree_cover",
+          "shrubland",
+          "grassland",
+          "cropland",
+          "built_up",
+          "bare_sparse",
+          "snow_ice",
+          "water",
+          "herbaceous_wetland",
+          "mangroves",
+          "moss_lichen"
+        ],
+        "counts": [
+          [
+            3,
+            0,
+            0,
+            0,
+            36,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0,
+            1833,
+            23,
+            0,
+            25,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            14,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            121,
+            0,
+            0,
+            92,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "confidence": {
+        "to_changed": {
+          "n": 2161,
+          "mean": 0.927,
+          "median": 0.972,
+          "p10": 0.771,
+          "p90": 0.995
+        },
+        "to_ambiguous": {
+          "n": 48,
+          "mean": 0.438,
+          "median": 0.445,
+          "p10": 0.38,
+          "p90": 0.495
+        },
+        "change_prob_changed": {
+          "n": 2161,
+          "mean": 0.52,
+          "median": 0.5,
+          "p10": 0.331,
+          "p90": 0.741
+        },
+        "change_prob_ambiguous": {
+          "n": 48,
+          "mean": 0.423,
+          "median": 0.406,
+          "p10": 0.32,
+          "p90": 0.534
+        }
+      },
+      "provenance": {
+        "thresholds": {
+          "tau1": 0.3,
+          "cmin": 0.5
+        },
+        "windowSize": 256,
+        "stride": 128,
+        "stage1EnsembleSize": 9,
+        "stage1Tta": true,
+        "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
+      },
+      "caveats": [
+        "Predictions from frozen models, not ground truth.",
+        "Out-of-domain AOI; external evaluation is weaker than on in-domain tiles."
+      ]
+    },
+    "bordeaux": {
+      "meta": {
+        "id": "bordeaux",
+        "aoi": "out_bordeaux",
+        "name": "Bordeaux, France",
+        "shortName": "Bordeaux",
+        "group": "out_of_domain",
+        "groupLabel": "Out-of-domain · Europe",
+        "tile": "30TXQ",
+        "crs": "EPSG:32630",
+        "dates": {
+          "before": "2020-07-27",
+          "after": "2024-08-05"
+        },
+        "granules": {
+          "before": "S2B_30TXQ_20200727_1_L2A",
+          "after": "S2B_30TXQ_20240805_0_L2A"
+        },
+        "center": {
+          "lat": 44.850106,
+          "lon": -0.575065
+        },
+        "areaHa": 2621.44,
+        "pixelAreaHa": 0.01
+      },
+      "change": {
+        "changedPct": 2.42,
+        "confidentPct": 2.36,
+        "confidentHa": 61.95,
+        "ambiguousHa": 1.42,
+        "ambiguousPctOfChanged": 2.24,
+        "changedPixels": 6195,
+        "ambiguousPixels": 142,
+        "stage1ChangedPct": 2.42,
+        "stage1ChangedHa": 63.37
+      },
+      "classTable": [
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 264.22,
+          "afterHa": 220.77,
+          "changeHa": -43.45,
+          "beforePct": 10.08,
+          "afterPct": 8.42,
+          "changePct": -1.66
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 200.87,
+          "afterHa": 243.68,
+          "changeHa": 42.81,
+          "beforePct": 7.66,
+          "afterPct": 9.3,
+          "changePct": 1.63
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 139.14,
+          "afterHa": 122.9,
+          "changeHa": -16.24,
+          "beforePct": 5.31,
+          "afterPct": 4.69,
+          "changePct": -0.62
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 5.96,
+          "afterHa": 14.85,
+          "changeHa": 8.89,
+          "beforePct": 0.23,
+          "afterPct": 0.57,
+          "changePct": 0.34
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 1951.57,
+          "afterHa": 1956.03,
+          "changeHa": 4.46,
+          "beforePct": 74.45,
+          "afterPct": 74.62,
+          "changePct": 0.17
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 59.57,
+          "afterHa": 63.08,
+          "changeHa": 3.51,
+          "beforePct": 2.27,
+          "afterPct": 2.41,
+          "changePct": 0.13
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.11,
+          "afterHa": 0.13,
+          "changeHa": 0.02,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        }
+      ],
+      "classAreas": [
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 264.22,
+          "afterHa": 220.77,
+          "changeHa": -43.45,
+          "beforePct": 10.08,
+          "afterPct": 8.42,
+          "changePct": -1.66
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 200.87,
+          "afterHa": 243.68,
+          "changeHa": 42.81,
+          "beforePct": 7.66,
+          "afterPct": 9.3,
+          "changePct": 1.63
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 139.14,
+          "afterHa": 122.9,
+          "changeHa": -16.24,
+          "beforePct": 5.31,
+          "afterPct": 4.69,
+          "changePct": -0.62
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 5.96,
+          "afterHa": 14.85,
+          "changeHa": 8.89,
+          "beforePct": 0.23,
+          "afterPct": 0.57,
+          "changePct": 0.34
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 1951.57,
+          "afterHa": 1956.03,
+          "changeHa": 4.46,
+          "beforePct": 74.45,
+          "afterPct": 74.62,
+          "changePct": 0.17
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 59.57,
+          "afterHa": 63.08,
+          "changeHa": 3.51,
+          "beforePct": 2.27,
+          "afterPct": 2.41,
+          "changePct": 0.13
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.11,
+          "afterHa": 0.13,
+          "changeHa": 0.02,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 2,
+          "name": "shrubland",
+          "color": "#a0783c",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 7,
+          "name": "snow_ice",
+          "color": "#aadcff",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 10,
+          "name": "mangroves",
+          "color": "#8c50c8",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 11,
+          "name": "moss_lichen",
+          "color": "#6ea06e",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        }
+      ],
+      "topChangedClasses": [
+        {
+          "code": 5,
+          "name": "built_up",
+          "pct": 81.69
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "pct": 12.56
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "pct": 2.62
+        }
+      ],
+      "topTransitions": [
+        {
+          "from": "built_up",
+          "to": "built_up",
+          "pixels": 2819,
+          "areaHa": 28.19,
+          "sharePct": 45.5,
+          "sameClass": true
+        },
+        {
+          "from": "bare_sparse",
+          "to": "built_up",
+          "pixels": 1603,
+          "areaHa": 16.03,
+          "sharePct": 25.88,
+          "sameClass": false
+        },
+        {
+          "from": "grassland",
+          "to": "built_up",
+          "pixels": 528,
+          "areaHa": 5.28,
+          "sharePct": 8.52,
+          "sameClass": false
+        },
+        {
+          "from": "built_up",
+          "to": "bare_sparse",
+          "pixels": 407,
+          "areaHa": 4.07,
+          "sharePct": 6.57,
+          "sameClass": false
+        },
+        {
+          "from": "tree_cover",
+          "to": "built_up",
+          "pixels": 224,
+          "areaHa": 2.24,
+          "sharePct": 3.62,
+          "sameClass": false
+        }
+      ],
+      "transitionMatrix": {
+        "classes": [
+          "tree_cover",
+          "shrubland",
+          "grassland",
+          "cropland",
+          "built_up",
+          "bare_sparse",
+          "snow_ice",
+          "water",
+          "herbaceous_wetland",
+          "mangroves",
+          "moss_lichen"
+        ],
+        "counts": [
+          [
+            1,
+            0,
+            0,
+            0,
+            224,
+            100,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            27,
+            0,
+            528,
+            73,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            19,
+            0,
+            54,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            24,
+            0,
+            2819,
+            407,
+            0,
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            61,
+            9,
+            1603,
+            216,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "confidence": {
+        "to_changed": {
+          "n": 6195,
+          "mean": 0.893,
+          "median": 0.961,
+          "p10": 0.644,
+          "p90": 0.994
+        },
+        "to_ambiguous": {
+          "n": 142,
+          "mean": 0.443,
+          "median": 0.458,
+          "p10": 0.369,
+          "p90": 0.497
+        },
+        "change_prob_changed": {
+          "n": 6195,
+          "mean": 0.579,
+          "median": 0.548,
+          "p10": 0.34,
+          "p90": 0.873
+        },
+        "change_prob_ambiguous": {
+          "n": 142,
+          "mean": 0.618,
+          "median": 0.523,
+          "p10": 0.329,
+          "p90": 1.0
+        }
+      },
+      "provenance": {
+        "thresholds": {
+          "tau1": 0.3,
+          "cmin": 0.5
+        },
+        "windowSize": 256,
+        "stride": 128,
+        "stage1EnsembleSize": 9,
+        "stage1Tta": true,
+        "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
+      },
+      "caveats": [
+        "Predictions from frozen models, not ground truth.",
+        "Out-of-domain AOI; external evaluation is weaker than on in-domain tiles."
+      ]
+    },
+    "grenoble": {
+      "meta": {
+        "id": "grenoble",
+        "aoi": "out_grenoble",
+        "name": "Grenoble, France",
+        "shortName": "Grenoble",
+        "group": "out_of_domain",
+        "groupLabel": "Out-of-domain · Europe",
+        "tile": "31TGL",
+        "crs": "EPSG:32631",
+        "dates": {
+          "before": "2020-09-04",
+          "after": "2024-08-09"
+        },
+        "granules": {
+          "before": "S2A_31TGL_20200904_1_L2A",
+          "after": "S2B_31TGL_20240809_1_L2A"
+        },
+        "center": {
+          "lat": 45.190032,
+          "lon": 5.734928
+        },
+        "areaHa": 2621.44,
+        "pixelAreaHa": 0.01
+      },
+      "change": {
+        "changedPct": 1.05,
+        "confidentPct": 1.04,
+        "confidentHa": 27.3,
+        "ambiguousHa": 0.3,
+        "ambiguousPctOfChanged": 1.09,
+        "changedPixels": 2730,
+        "ambiguousPixels": 30,
+        "stage1ChangedPct": 1.05,
+        "stage1ChangedHa": 27.6
+      },
+      "classTable": [
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 843.56,
+          "afterHa": 882.11,
+          "changeHa": 38.55,
+          "beforePct": 32.18,
+          "afterPct": 33.65,
+          "changePct": 1.47
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 1601.01,
+          "afterHa": 1577.78,
+          "changeHa": -23.23,
+          "beforePct": 61.07,
+          "afterPct": 60.19,
+          "changePct": -0.89
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 39.19,
+          "afterHa": 21.01,
+          "changeHa": -18.18,
+          "beforePct": 1.49,
+          "afterPct": 0.8,
+          "changePct": -0.69
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 70.3,
+          "afterHa": 56.23,
+          "changeHa": -14.07,
+          "beforePct": 2.68,
+          "afterPct": 2.15,
+          "changePct": -0.54
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 67.1,
+          "afterHa": 79.1,
+          "changeHa": 12.0,
+          "beforePct": 2.56,
+          "afterPct": 3.02,
+          "changePct": 0.46
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 0.25,
+          "afterHa": 4.43,
+          "changeHa": 4.18,
+          "beforePct": 0.01,
+          "afterPct": 0.17,
+          "changePct": 0.16
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.03,
+          "afterHa": 0.78,
+          "changeHa": 0.75,
+          "beforePct": 0.0,
+          "afterPct": 0.03,
+          "changePct": 0.03
+        }
+      ],
+      "classAreas": [
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 843.56,
+          "afterHa": 882.11,
+          "changeHa": 38.55,
+          "beforePct": 32.18,
+          "afterPct": 33.65,
+          "changePct": 1.47
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 1601.01,
+          "afterHa": 1577.78,
+          "changeHa": -23.23,
+          "beforePct": 61.07,
+          "afterPct": 60.19,
+          "changePct": -0.89
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 39.19,
+          "afterHa": 21.01,
+          "changeHa": -18.18,
+          "beforePct": 1.49,
+          "afterPct": 0.8,
+          "changePct": -0.69
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 70.3,
+          "afterHa": 56.23,
+          "changeHa": -14.07,
+          "beforePct": 2.68,
+          "afterPct": 2.15,
+          "changePct": -0.54
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 67.1,
+          "afterHa": 79.1,
+          "changeHa": 12.0,
+          "beforePct": 2.56,
+          "afterPct": 3.02,
+          "changePct": 0.46
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 0.25,
+          "afterHa": 4.43,
+          "changeHa": 4.18,
+          "beforePct": 0.01,
+          "afterPct": 0.17,
+          "changePct": 0.16
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.03,
+          "afterHa": 0.78,
+          "changeHa": 0.75,
+          "beforePct": 0.0,
+          "afterPct": 0.03,
+          "changePct": 0.03
+        },
+        {
+          "code": 2,
+          "name": "shrubland",
+          "color": "#a0783c",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 7,
+          "name": "snow_ice",
+          "color": "#aadcff",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 10,
+          "name": "mangroves",
+          "color": "#8c50c8",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 11,
+          "name": "moss_lichen",
+          "color": "#6ea06e",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        }
+      ],
+      "topChangedClasses": [
+        {
+          "code": 5,
+          "name": "built_up",
+          "pct": 94.13
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "pct": 3.66
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "pct": 0.76
+        }
+      ],
+      "topTransitions": [
+        {
+          "from": "built_up",
+          "to": "built_up",
+          "pixels": 2102,
+          "areaHa": 21.02,
+          "sharePct": 77.0,
+          "sameClass": true
+        },
+        {
+          "from": "tree_cover",
+          "to": "built_up",
+          "pixels": 241,
+          "areaHa": 2.41,
+          "sharePct": 8.83,
+          "sameClass": false
+        },
+        {
+          "from": "bare_sparse",
+          "to": "built_up",
+          "pixels": 128,
+          "areaHa": 1.28,
+          "sharePct": 4.69,
+          "sameClass": false
+        },
+        {
+          "from": "grassland",
+          "to": "built_up",
+          "pixels": 127,
+          "areaHa": 1.27,
+          "sharePct": 4.65,
+          "sameClass": false
+        },
+        {
+          "from": "grassland",
+          "to": "bare_sparse",
+          "pixels": 46,
+          "areaHa": 0.46,
+          "sharePct": 1.68,
+          "sameClass": false
+        }
+      ],
+      "transitionMatrix": {
+        "classes": [
+          "tree_cover",
+          "shrubland",
+          "grassland",
+          "cropland",
+          "built_up",
+          "bare_sparse",
+          "snow_ice",
+          "water",
+          "herbaceous_wetland",
+          "mangroves",
+          "moss_lichen"
+        ],
+        "counts": [
+          [
+            3,
+            0,
+            0,
+            4,
+            241,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            1,
+            0,
+            127,
+            46,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            20,
+            0,
+            2102,
+            18,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            128,
+            17,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "confidence": {
+        "to_changed": {
+          "n": 2730,
+          "mean": 0.938,
+          "median": 0.98,
+          "p10": 0.809,
+          "p90": 0.996
+        },
+        "to_ambiguous": {
+          "n": 30,
+          "mean": 0.427,
+          "median": 0.43,
+          "p10": 0.355,
+          "p90": 0.491
+        },
+        "change_prob_changed": {
+          "n": 2730,
+          "mean": 0.545,
+          "median": 0.523,
+          "p10": 0.334,
+          "p90": 0.78
+        },
+        "change_prob_ambiguous": {
+          "n": 30,
+          "mean": 0.427,
+          "median": 0.433,
+          "p10": 0.316,
+          "p90": 0.521
+        }
+      },
+      "provenance": {
+        "thresholds": {
+          "tau1": 0.3,
+          "cmin": 0.5
+        },
+        "windowSize": 256,
+        "stride": 128,
+        "stage1EnsembleSize": 9,
+        "stage1Tta": true,
+        "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
+      },
+      "caveats": [
+        "Predictions from frozen models, not ground truth.",
+        "Out-of-domain AOI; external evaluation is weaker than on in-domain tiles."
+      ]
+    },
+    "orleans": {
+      "meta": {
+        "id": "orleans",
+        "aoi": "out_orleans",
+        "name": "Orléans, France",
+        "shortName": "Orléans",
+        "group": "out_of_domain",
+        "groupLabel": "Out-of-domain · Europe",
+        "tile": "31UDP",
+        "crs": "EPSG:32631",
+        "dates": {
+          "before": "2020-06-24",
+          "after": "2024-08-22"
+        },
+        "granules": {
+          "before": "S2B_31UDP_20200624_1_L2A",
+          "after": "S2B_31UDP_20240822_0_L2A"
+        },
+        "center": {
+          "lat": 47.950103,
+          "lon": 1.899915
+        },
+        "areaHa": 2621.44,
+        "pixelAreaHa": 0.01
+      },
+      "change": {
+        "changedPct": 1.56,
+        "confidentPct": 1.45,
+        "confidentHa": 37.93,
+        "ambiguousHa": 2.91,
+        "ambiguousPctOfChanged": 7.13,
+        "changedPixels": 3793,
+        "ambiguousPixels": 291,
+        "stage1ChangedPct": 1.56,
+        "stage1ChangedHa": 40.84
+      },
+      "classTable": [
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 355.31,
+          "afterHa": 102.63,
+          "changeHa": -252.68,
+          "beforePct": 13.55,
+          "afterPct": 3.92,
+          "changePct": -9.64
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 1070.32,
+          "afterHa": 1293.74,
+          "changeHa": 223.42,
+          "beforePct": 40.83,
+          "afterPct": 49.35,
+          "changePct": 8.52
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 882.75,
+          "afterHa": 979.89,
+          "changeHa": 97.14,
+          "beforePct": 33.67,
+          "afterPct": 37.38,
+          "changePct": 3.71
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 235.92,
+          "afterHa": 153.67,
+          "changeHa": -82.25,
+          "beforePct": 9.0,
+          "afterPct": 5.86,
+          "changePct": -3.14
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 71.98,
+          "afterHa": 86.42,
+          "changeHa": 14.44,
+          "beforePct": 2.75,
+          "afterPct": 3.3,
+          "changePct": 0.55
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.36,
+          "afterHa": 0.0,
+          "changeHa": -0.36,
+          "beforePct": 0.01,
+          "afterPct": 0.0,
+          "changePct": -0.01
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 4.8,
+          "afterHa": 5.09,
+          "changeHa": 0.29,
+          "beforePct": 0.18,
+          "afterPct": 0.19,
+          "changePct": 0.01
+        }
+      ],
+      "classAreas": [
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 355.31,
+          "afterHa": 102.63,
+          "changeHa": -252.68,
+          "beforePct": 13.55,
+          "afterPct": 3.92,
+          "changePct": -9.64
+        },
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 1070.32,
+          "afterHa": 1293.74,
+          "changeHa": 223.42,
+          "beforePct": 40.83,
+          "afterPct": 49.35,
+          "changePct": 8.52
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 882.75,
+          "afterHa": 979.89,
+          "changeHa": 97.14,
+          "beforePct": 33.67,
+          "afterPct": 37.38,
+          "changePct": 3.71
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 235.92,
+          "afterHa": 153.67,
+          "changeHa": -82.25,
+          "beforePct": 9.0,
+          "afterPct": 5.86,
+          "changePct": -3.14
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 71.98,
+          "afterHa": 86.42,
+          "changeHa": 14.44,
+          "beforePct": 2.75,
+          "afterPct": 3.3,
+          "changePct": 0.55
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.36,
+          "afterHa": 0.0,
+          "changeHa": -0.36,
+          "beforePct": 0.01,
+          "afterPct": 0.0,
+          "changePct": -0.01
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 4.8,
+          "afterHa": 5.09,
+          "changeHa": 0.29,
+          "beforePct": 0.18,
+          "afterPct": 0.19,
+          "changePct": 0.01
+        },
+        {
+          "code": 2,
+          "name": "shrubland",
+          "color": "#a0783c",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 7,
+          "name": "snow_ice",
+          "color": "#aadcff",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 10,
+          "name": "mangroves",
+          "color": "#8c50c8",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 11,
+          "name": "moss_lichen",
+          "color": "#6ea06e",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        }
+      ],
+      "topChangedClasses": [
+        {
+          "code": 5,
+          "name": "built_up",
+          "pct": 70.4
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "pct": 16.5
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "pct": 3.35
+        }
+      ],
+      "topTransitions": [
+        {
+          "from": "built_up",
+          "to": "built_up",
+          "pixels": 1314,
+          "areaHa": 13.14,
+          "sharePct": 34.64,
+          "sameClass": true
+        },
+        {
+          "from": "bare_sparse",
+          "to": "built_up",
+          "pixels": 894,
+          "areaHa": 8.94,
+          "sharePct": 23.57,
+          "sameClass": false
+        },
+        {
+          "from": "grassland",
+          "to": "built_up",
+          "pixels": 548,
+          "areaHa": 5.48,
+          "sharePct": 14.45,
+          "sameClass": false
+        },
+        {
+          "from": "grassland",
+          "to": "bare_sparse",
+          "pixels": 415,
+          "areaHa": 4.15,
+          "sharePct": 10.94,
+          "sameClass": false
+        },
+        {
+          "from": "bare_sparse",
+          "to": "bare_sparse",
+          "pixels": 138,
+          "areaHa": 1.38,
+          "sharePct": 3.64,
+          "sameClass": true
+        }
+      ],
+      "transitionMatrix": {
+        "classes": [
+          "tree_cover",
+          "shrubland",
+          "grassland",
+          "cropland",
+          "built_up",
+          "bare_sparse",
+          "snow_ice",
+          "water",
+          "herbaceous_wetland",
+          "mangroves",
+          "moss_lichen"
+        ],
+        "counts": [
+          [
+            1,
+            0,
+            0,
+            1,
+            118,
+            60,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            19,
+            5,
+            548,
+            415,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            28,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            1,
+            0,
+            1314,
+            61,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            66,
+            0,
+            117,
+            0,
+            894,
+            138,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "confidence": {
+        "to_changed": {
+          "n": 3793,
+          "mean": 0.849,
+          "median": 0.909,
+          "p10": 0.601,
+          "p90": 0.987
+        },
+        "to_ambiguous": {
+          "n": 291,
+          "mean": 0.44,
+          "median": 0.45,
+          "p10": 0.366,
+          "p90": 0.495
+        },
+        "change_prob_changed": {
+          "n": 3793,
+          "mean": 0.584,
+          "median": 0.545,
+          "p10": 0.335,
+          "p90": 0.894
+        },
+        "change_prob_ambiguous": {
+          "n": 291,
+          "mean": 0.511,
+          "median": 0.502,
+          "p10": 0.337,
+          "p90": 0.718
+        }
+      },
+      "provenance": {
+        "thresholds": {
+          "tau1": 0.3,
+          "cmin": 0.5
+        },
+        "windowSize": 256,
+        "stride": 128,
+        "stage1EnsembleSize": 9,
+        "stage1Tta": true,
+        "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
+      },
+      "caveats": [
+        "Predictions from frozen models, not ground truth.",
+        "Out-of-domain AOI; external evaluation is weaker than on in-domain tiles."
+      ]
+    },
+    "32ulu": {
+      "meta": {
+        "id": "32ulu",
+        "aoi": "in_32ULU",
+        "name": "32ULU · Vosges, France",
+        "shortName": "32ULU",
+        "group": "in_domain",
+        "groupLabel": "In-domain · WorldCover tile",
+        "tile": "32ULU",
+        "crs": "EPSG:32632",
+        "dates": {
+          "before": "2020-07-31",
+          "after": "2024-08-24"
+        },
+        "granules": {
+          "before": "S2B_32ULU_20200731_1_L2A",
+          "after": "S2A_32ULU_20240824_0_L2A"
+        },
+        "center": {
+          "lat": 48.342106,
+          "lon": 6.888232
+        },
+        "areaHa": 2621.44,
+        "pixelAreaHa": 0.01
+      },
+      "change": {
+        "changedPct": 0.51,
+        "confidentPct": 0.51,
+        "confidentHa": 13.25,
+        "ambiguousHa": 0.09,
+        "ambiguousPctOfChanged": 0.67,
+        "changedPixels": 1325,
+        "ambiguousPixels": 9,
+        "stage1ChangedPct": 0.51,
+        "stage1ChangedHa": 13.34
+      },
+      "classTable": [
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 1415.72,
+          "afterHa": 1456.39,
+          "changeHa": 40.67,
+          "beforePct": 54.01,
+          "afterPct": 55.56,
+          "changePct": 1.55
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 124.51,
+          "afterHa": 88.72,
+          "changeHa": -35.79,
+          "beforePct": 4.75,
+          "afterPct": 3.38,
+          "changePct": -1.37
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 27.59,
+          "afterHa": 20.0,
+          "changeHa": -7.59,
+          "beforePct": 1.05,
+          "afterPct": 0.76,
+          "changePct": -0.29
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 961.51,
+          "afterHa": 966.36,
+          "changeHa": 4.85,
+          "beforePct": 36.68,
+          "afterPct": 36.86,
+          "changePct": 0.19
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 72.03,
+          "afterHa": 68.85,
+          "changeHa": -3.18,
+          "beforePct": 2.75,
+          "afterPct": 2.63,
+          "changePct": -0.12
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 19.27,
+          "afterHa": 20.91,
+          "changeHa": 1.64,
+          "beforePct": 0.74,
+          "afterPct": 0.8,
+          "changePct": 0.06
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.81,
+          "afterHa": 0.21,
+          "changeHa": -0.6,
+          "beforePct": 0.03,
+          "afterPct": 0.01,
+          "changePct": -0.02
+        }
+      ],
+      "classAreas": [
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 1415.72,
+          "afterHa": 1456.39,
+          "changeHa": 40.67,
+          "beforePct": 54.01,
+          "afterPct": 55.56,
+          "changePct": 1.55
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 124.51,
+          "afterHa": 88.72,
+          "changeHa": -35.79,
+          "beforePct": 4.75,
+          "afterPct": 3.38,
+          "changePct": -1.37
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 27.59,
+          "afterHa": 20.0,
+          "changeHa": -7.59,
+          "beforePct": 1.05,
+          "afterPct": 0.76,
+          "changePct": -0.29
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 961.51,
+          "afterHa": 966.36,
+          "changeHa": 4.85,
+          "beforePct": 36.68,
+          "afterPct": 36.86,
+          "changePct": 0.19
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 72.03,
+          "afterHa": 68.85,
+          "changeHa": -3.18,
+          "beforePct": 2.75,
+          "afterPct": 2.63,
+          "changePct": -0.12
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 19.27,
+          "afterHa": 20.91,
+          "changeHa": 1.64,
+          "beforePct": 0.74,
+          "afterPct": 0.8,
+          "changePct": 0.06
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.81,
+          "afterHa": 0.21,
+          "changeHa": -0.6,
+          "beforePct": 0.03,
+          "afterPct": 0.01,
+          "changePct": -0.02
+        },
+        {
+          "code": 2,
+          "name": "shrubland",
+          "color": "#a0783c",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 7,
+          "name": "snow_ice",
+          "color": "#aadcff",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 10,
+          "name": "mangroves",
+          "color": "#8c50c8",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 11,
+          "name": "moss_lichen",
+          "color": "#6ea06e",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        }
+      ],
+      "topChangedClasses": [
+        {
+          "code": 3,
+          "name": "grassland",
+          "pct": 67.62
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "pct": 20.84
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "pct": 9.52
+        }
+      ],
+      "topTransitions": [
+        {
+          "from": "cropland",
+          "to": "grassland",
+          "pixels": 568,
+          "areaHa": 5.68,
+          "sharePct": 42.87,
+          "sameClass": false
+        },
+        {
+          "from": "grassland",
+          "to": "grassland",
+          "pixels": 330,
+          "areaHa": 3.3,
+          "sharePct": 24.91,
+          "sameClass": true
+        },
+        {
+          "from": "cropland",
+          "to": "cropland",
+          "pixels": 268,
+          "areaHa": 2.68,
+          "sharePct": 20.23,
+          "sameClass": true
+        },
+        {
+          "from": "built_up",
+          "to": "built_up",
+          "pixels": 126,
+          "areaHa": 1.26,
+          "sharePct": 9.51,
+          "sameClass": true
+        },
+        {
+          "from": "cropland",
+          "to": "tree_cover",
+          "pixels": 13,
+          "areaHa": 0.13,
+          "sharePct": 0.98,
+          "sameClass": false
+        }
+      ],
+      "transitionMatrix": {
+        "classes": [
+          "tree_cover",
+          "shrubland",
+          "grassland",
+          "cropland",
+          "built_up",
+          "bare_sparse",
+          "snow_ice",
+          "water",
+          "herbaceous_wetland",
+          "mangroves",
+          "moss_lichen"
+        ],
+        "counts": [
+          [
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            330,
+            10,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            13,
+            0,
+            568,
+            268,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            126,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "confidence": {
+        "to_changed": {
+          "n": 1325,
+          "mean": 0.927,
+          "median": 0.973,
+          "p10": 0.769,
+          "p90": 0.998
+        },
+        "to_ambiguous": {
+          "n": 9,
+          "mean": 0.446,
+          "median": 0.479,
+          "p10": 0.361,
+          "p90": 0.488
+        },
+        "change_prob_changed": {
+          "n": 1325,
+          "mean": 0.467,
+          "median": 0.439,
+          "p10": 0.317,
+          "p90": 0.638
+        },
+        "change_prob_ambiguous": {
+          "n": 9,
+          "mean": 0.388,
+          "median": 0.359,
+          "p10": 0.307,
+          "p90": 0.481
+        }
+      },
+      "provenance": {
+        "thresholds": {
+          "tau1": 0.3,
+          "cmin": 0.5
+        },
+        "windowSize": 256,
+        "stride": 128,
+        "stage1EnsembleSize": 9,
+        "stage1Tta": true,
+        "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
+      },
+      "caveats": [
+        "Predictions from frozen models, not ground truth.",
+        "In-domain WorldCover tile; outputs remain qualitative predictions.",
+        "In-domain WorldCover tile; most flagged change is grassland/cropland same-season shifts and should be checked visually."
+      ]
+    },
+    "32ulv": {
+      "meta": {
+        "id": "32ulv",
+        "aoi": "in_32ULV",
+        "name": "32ULV · Moselle border, France",
+        "shortName": "32ULV",
+        "group": "in_domain",
+        "groupLabel": "In-domain · WorldCover tile",
+        "tile": "32ULV",
+        "crs": "EPSG:32632",
+        "dates": {
+          "before": "2020-09-21",
+          "after": "2024-08-24"
+        },
+        "granules": {
+          "before": "S2A_32ULV_20200921_1_L2A",
+          "after": "S2A_32ULV_20240824_0_L2A"
+        },
+        "center": {
+          "lat": 49.241258,
+          "lon": 6.850139
+        },
+        "areaHa": 2621.44,
+        "pixelAreaHa": 0.01
+      },
+      "change": {
+        "changedPct": 1.7,
+        "confidentPct": 1.66,
+        "confidentHa": 43.42,
+        "ambiguousHa": 1.14,
+        "ambiguousPctOfChanged": 2.56,
+        "changedPixels": 4342,
+        "ambiguousPixels": 114,
+        "stage1ChangedPct": 1.7,
+        "stage1ChangedHa": 44.56
+      },
+      "classTable": [
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 1479.88,
+          "afterHa": 1626.04,
+          "changeHa": 146.16,
+          "beforePct": 56.45,
+          "afterPct": 62.03,
+          "changePct": 5.58
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 118.92,
+          "afterHa": 50.81,
+          "changeHa": -68.11,
+          "beforePct": 4.54,
+          "afterPct": 1.94,
+          "changePct": -2.6
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 795.76,
+          "afterHa": 733.68,
+          "changeHa": -62.08,
+          "beforePct": 30.36,
+          "afterPct": 27.99,
+          "changePct": -2.37
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 126.27,
+          "afterHa": 107.17,
+          "changeHa": -19.1,
+          "beforePct": 4.82,
+          "afterPct": 4.09,
+          "changePct": -0.73
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 43.68,
+          "afterHa": 45.85,
+          "changeHa": 2.17,
+          "beforePct": 1.67,
+          "afterPct": 1.75,
+          "changePct": 0.08
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 56.93,
+          "afterHa": 57.64,
+          "changeHa": 0.71,
+          "beforePct": 2.17,
+          "afterPct": 2.2,
+          "changePct": 0.03
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.0,
+          "afterHa": 0.25,
+          "changeHa": 0.25,
+          "beforePct": 0.0,
+          "afterPct": 0.01,
+          "changePct": 0.01
+        }
+      ],
+      "classAreas": [
+        {
+          "code": 1,
+          "name": "tree_cover",
+          "color": "#006400",
+          "beforeHa": 1479.88,
+          "afterHa": 1626.04,
+          "changeHa": 146.16,
+          "beforePct": 56.45,
+          "afterPct": 62.03,
+          "changePct": 5.58
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "color": "#c8aa8c",
+          "beforeHa": 118.92,
+          "afterHa": 50.81,
+          "changeHa": -68.11,
+          "beforePct": 4.54,
+          "afterPct": 1.94,
+          "changePct": -2.6
+        },
+        {
+          "code": 5,
+          "name": "built_up",
+          "color": "#dc2828",
+          "beforeHa": 795.76,
+          "afterHa": 733.68,
+          "changeHa": -62.08,
+          "beforePct": 30.36,
+          "afterPct": 27.99,
+          "changePct": -2.37
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "color": "#aadc50",
+          "beforeHa": 126.27,
+          "afterHa": 107.17,
+          "changeHa": -19.1,
+          "beforePct": 4.82,
+          "afterPct": 4.09,
+          "changePct": -0.73
+        },
+        {
+          "code": 8,
+          "name": "water",
+          "color": "#005aff",
+          "beforeHa": 43.68,
+          "afterHa": 45.85,
+          "changeHa": 2.17,
+          "beforePct": 1.67,
+          "afterPct": 1.75,
+          "changePct": 0.08
+        },
+        {
+          "code": 4,
+          "name": "cropland",
+          "color": "#f0c83c",
+          "beforeHa": 56.93,
+          "afterHa": 57.64,
+          "changeHa": 0.71,
+          "beforePct": 2.17,
+          "afterPct": 2.2,
+          "changePct": 0.03
+        },
+        {
+          "code": 9,
+          "name": "herbaceous_wetland",
+          "color": "#00b4c8",
+          "beforeHa": 0.0,
+          "afterHa": 0.25,
+          "changeHa": 0.25,
+          "beforePct": 0.0,
+          "afterPct": 0.01,
+          "changePct": 0.01
+        },
+        {
+          "code": 2,
+          "name": "shrubland",
+          "color": "#a0783c",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 7,
+          "name": "snow_ice",
+          "color": "#aadcff",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 10,
+          "name": "mangroves",
+          "color": "#8c50c8",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        },
+        {
+          "code": 11,
+          "name": "moss_lichen",
+          "color": "#6ea06e",
+          "beforeHa": 0.0,
+          "afterHa": 0.0,
+          "changeHa": 0.0,
+          "beforePct": 0.0,
+          "afterPct": 0.0,
+          "changePct": 0.0
+        }
+      ],
+      "topChangedClasses": [
+        {
+          "code": 5,
+          "name": "built_up",
+          "pct": 56.62
+        },
+        {
+          "code": 3,
+          "name": "grassland",
+          "pct": 20.92
+        },
+        {
+          "code": 6,
+          "name": "bare_sparse",
+          "pct": 12.39
+        }
+      ],
+      "topTransitions": [
+        {
+          "from": "built_up",
+          "to": "built_up",
+          "pixels": 1028,
+          "areaHa": 10.28,
+          "sharePct": 23.68,
+          "sameClass": true
+        },
+        {
+          "from": "bare_sparse",
+          "to": "grassland",
+          "pixels": 760,
+          "areaHa": 7.6,
+          "sharePct": 17.5,
+          "sameClass": false
+        },
+        {
+          "from": "bare_sparse",
+          "to": "built_up",
+          "pixels": 718,
+          "areaHa": 7.18,
+          "sharePct": 16.54,
+          "sameClass": false
+        },
+        {
+          "from": "tree_cover",
+          "to": "built_up",
+          "pixels": 563,
+          "areaHa": 5.63,
+          "sharePct": 12.97,
+          "sameClass": false
+        },
+        {
+          "from": "bare_sparse",
+          "to": "bare_sparse",
+          "pixels": 413,
+          "areaHa": 4.13,
+          "sharePct": 9.51,
+          "sameClass": true
+        }
+      ],
+      "transitionMatrix": {
+        "classes": [
+          "tree_cover",
+          "shrubland",
+          "grassland",
+          "cropland",
+          "built_up",
+          "bare_sparse",
+          "snow_ice",
+          "water",
+          "herbaceous_wetland",
+          "mangroves",
+          "moss_lichen"
+        ],
+        "counts": [
+          [
+            7,
+            0,
+            0,
+            0,
+            563,
+            119,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            8,
+            38,
+            198,
+            19,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            164,
+            170,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0,
+            0,
+            1028,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            67,
+            0,
+            760,
+            0,
+            718,
+            413,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            12,
+            0,
+            0,
+            22,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "confidence": {
+        "to_changed": {
+          "n": 4342,
+          "mean": 0.909,
+          "median": 0.956,
+          "p10": 0.731,
+          "p90": 0.997
+        },
+        "to_ambiguous": {
+          "n": 114,
+          "mean": 0.431,
+          "median": 0.442,
+          "p10": 0.357,
+          "p90": 0.493
+        },
+        "change_prob_changed": {
+          "n": 4342,
+          "mean": 0.587,
+          "median": 0.552,
+          "p10": 0.342,
+          "p90": 0.886
+        },
+        "change_prob_ambiguous": {
+          "n": 114,
+          "mean": 0.452,
+          "median": 0.436,
+          "p10": 0.319,
+          "p90": 0.599
+        }
+      },
+      "provenance": {
+        "thresholds": {
+          "tau1": 0.3,
+          "cmin": 0.5
+        },
+        "windowSize": 256,
+        "stride": 128,
+        "stage1EnsembleSize": 9,
+        "stage1Tta": true,
+        "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
+      },
+      "caveats": [
+        "Predictions from frozen models, not ground truth.",
+        "In-domain WorldCover tile; outputs remain qualitative predictions."
+      ]
+    }
+  }
+}

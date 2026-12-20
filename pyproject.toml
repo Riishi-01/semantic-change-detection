@@ -21,6 +21,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest"]
 eval = ["huggingface_hub", "pyarrow"]
+assistant = ["fastapi", "uvicorn", "httpx"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -8,6 +8,12 @@ runs_summary.csv
 /downloads/
 /Macbook/
 
+# Local env + assistant cache (never committed).
+.env
+.env.*
+!.env.example
+.cache/
+
 # Documentation plan (gitignored per project setup).
 /docs/
 

@@ -1501,7 +1501,7 @@ button {
   height: 5px;
   border-radius: 50%;
   background: var(--muted);
-  animation: dot-pulse 1.15s ease-in-out infinite;
+  animation: dot-wave 1.05s ease-in-out infinite;
 }
 
 .typing-dots span:nth-child(2) {
@@ -1691,16 +1691,16 @@ button {
   }
 }
 
-@keyframes dot-pulse {
+@keyframes dot-wave {
   0%,
-  80%,
+  60%,
   100% {
-    opacity: 0.25;
-    transform: translateY(0);
+    opacity: 0.35;
+    transform: translateY(0) scale(0.92);
   }
-  40% {
+  30% {
     opacity: 1;
-    transform: translateY(-2px);
+    transform: translateY(-4px) scale(1);
   }
 }
 

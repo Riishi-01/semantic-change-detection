@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { buildAoiContext } from '../lib/aoi';
 import {
+  CHAT_API_URL,
+  fetchAoiSummary,
   sendMessage,
   newMessageId,
   type ChatMessage,
@@ -39,6 +41,21 @@ function isMessage(item: ChatItem): item is ChatMessage {
   return !('kind' in item);
 }
 
+function isSummaryPrompt(text: string): boolean {
+  return text.trim().toLowerCase() === 'summarize what changed in this aoi';
+}
+
+function currentAoiMessages(items: ChatItem[]): ChatMessage[] {
+  let start = 0;
+  for (let index = items.length - 1; index >= 0; index -= 1) {
+    if (!isMessage(items[index])) {
+      start = index + 1;
+      break;
+    }
+  }
+  return items.slice(start).filter(isMessage);
+}
+
 interface ChatPanelProps {
   open: boolean;
   onClose: () => void;
@@ -66,6 +83,7 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const prevAoiIdRef = useRef<string | null>(null);
+  const summaryCacheRef = useRef<Map<string, string>>(new Map());
   const aoiId = aoi?.id ?? null;
   const aoiName = aoi?.name ?? '';
 
@@ -128,7 +146,74 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
       content: text,
     };
     const assistantId = newMessageId();
-    const history = [...items.filter(isMessage), userMessage];
+    const context = buildAoiContext(aoi);
+
+    // In API mode the AOI summary is fetched once (server caches it too), then
+    // reused from memory for the rest of the session.
+    if (CHAT_API_URL && aoi && isSummaryPrompt(text)) {
+      const cached = summaryCacheRef.current.get(aoi.id);
+      setInput('');
+      if (cached) {
+        setItems((prev) => [
+          ...prev,
+          userMessage,
+          { id: assistantId, role: 'assistant', content: cached },
+        ]);
+        window.requestAnimationFrame(() => textareaRef.current?.focus());
+        return;
+      }
+
+      setItems((prev) => [
+        ...prev,
+        userMessage,
+        { id: assistantId, role: 'assistant', content: '' },
+      ]);
+      setIsStreaming(true);
+      setStreamingId(assistantId);
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      try {
+        const result = await fetchAoiSummary(aoi.id, controller.signal);
+        summaryCacheRef.current.set(aoi.id, result.summary);
+        setItems((prev) =>
+          prev.map((item) =>
+            isMessage(item) && item.id === assistantId
+              ? { ...item, content: result.summary }
+              : item,
+          ),
+        );
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          const message =
+            err instanceof Error ? err.message : 'Unable to load the AOI summary';
+          setItems((prev) =>
+            prev.map((item) =>
+              isMessage(item) && item.id === assistantId && !item.content
+                ? { ...item, content: message }
+                : item,
+            ),
+          );
+        }
+      } finally {
+        if (controller.signal.aborted) {
+          setItems((prev) =>
+            prev.map((item) =>
+              isMessage(item) && item.id === assistantId && !item.content
+                ? { ...item, content: 'Response stopped.' }
+                : item,
+            ),
+          );
+        }
+        if (abortRef.current === controller) abortRef.current = null;
+        setIsStreaming(false);
+        setStreamingId(null);
+        window.requestAnimationFrame(() => textareaRef.current?.focus());
+      }
+      return;
+    }
+
+    const history = [...currentAoiMessages(items), userMessage];
 
     setItems((prev) => [
       ...prev,
@@ -141,7 +226,6 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
 
     const controller = new AbortController();
     abortRef.current = controller;
-    const context = buildAoiContext(aoi);
 
     try {
       await sendMessage(history, context, {
@@ -156,6 +240,21 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
           );
         },
       });
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        const message =
+          err instanceof Error ? err.message : 'Assistant request failed';
+        setItems((prev) =>
+          prev.map((item) =>
+            isMessage(item) && item.id === assistantId
+              ? {
+                  ...item,
+                  content: item.content ? `${item.content}\n\n_${message}_` : message,
+                }
+              : item,
+          ),
+        );
+      }
     } finally {
       if (controller.signal.aborted) {
         setItems((prev) =>
