@@ -6,12 +6,16 @@ import {
   displayName,
   formatHa,
   formatPct,
+  formatSignedHa,
+  formatSignedPct,
   type AoiMeta,
   type LegendItem,
 } from '../lib/imagery';
 import { ArrowLeftIcon, ArrowRightIcon, ChevronIcon } from './Icons';
+import { MaskSlider } from './MaskSlider';
 
-type PanelKey = 'before' | 'after';
+type CoordKey = 'before' | 'after';
+type PanelKey = CoordKey | 'mask';
 
 interface Buffers {
   state: Uint8Array;
@@ -31,11 +35,12 @@ interface ImageryStageProps {
   aois: AoiMeta[];
   activeIndex: number;
   legend: LegendItem[];
-  maskEnabled: boolean;
+  maskOpacity: number;
   loading: boolean;
   loadError: string | null;
   onNavigate: (delta: number) => void;
   onSelect: (id: string) => void;
+  onMaskOpacityChange: (value: number) => void;
 }
 
 interface PendingPointer {
@@ -87,11 +92,12 @@ export function ImageryStage({
   aois,
   activeIndex,
   legend,
-  maskEnabled,
+  maskOpacity,
   loading,
   loadError,
   onNavigate,
   onSelect,
+  onMaskOpacityChange,
 }: ImageryStageProps) {
   const meta = aois[activeIndex] ?? null;
   const activeId = meta?.id ?? null;
@@ -100,7 +106,7 @@ export function ImageryStage({
     null,
   );
   const [maskError, setMaskError] = useState<string | null>(null);
-  const [coords, setCoords] = useState<Record<PanelKey, LatLon | null>>({
+  const [coords, setCoords] = useState<Record<CoordKey, LatLon | null>>({
     before: null,
     after: null,
   });
@@ -118,8 +124,8 @@ export function ImageryStage({
   const pickerButtonRef = useRef<HTMLButtonElement>(null);
 
   const buffers = bufferEntry && bufferEntry.id === activeId ? bufferEntry.buffers : null;
-  const stateRef = useRef({ meta, buffers, maskEnabled });
-  stateRef.current = { meta, buffers, maskEnabled };
+  const stateRef = useRef({ meta, buffers, maskOpacity });
+  stateRef.current = { meta, buffers, maskOpacity };
   navigateRef.current = onNavigate;
 
   useLayoutEffect(() => {
@@ -209,8 +215,8 @@ export function ImageryStage({
   }, []);
 
   useEffect(() => {
-    if (!maskEnabled) setTooltip(null);
-  }, [maskEnabled]);
+    if (maskOpacity === 0) setTooltip(null);
+  }, [maskOpacity]);
 
   useEffect(() => {
     setPickerOpen(false);
@@ -291,16 +297,19 @@ export function ImageryStage({
       if (!pending || !active.meta || !active.buffers) return;
 
       const { panel: p, clientX, clientY, rect } = pending;
-      const { meta: m, buffers: b, maskEnabled: enabled } = active;
+      const { meta: m, buffers: b, maskOpacity: opacity } = active;
       const nx = clamp((clientX - rect.left) / rect.width, 0, 0.999999);
       const ny = clamp((clientY - rect.top) / rect.height, 0, 0.999999);
 
       const easting = m.bounds.left + nx * (m.bounds.right - m.bounds.left);
       const northing = m.bounds.top - ny * (m.bounds.top - m.bounds.bottom);
       const ll = utmToLatLon(easting, northing, m.utmZone, m.northern);
-      setCoords((prev) => ({ ...prev, [p]: ll }));
+      if (p !== 'mask') {
+        setCoords((prev) => ({ ...prev, [p]: ll }));
+      }
 
-      if (p === 'after' && enabled) {
+      const showTooltip = p === 'mask' || (p === 'after' && opacity > 0);
+      if (showTooltip) {
         const col = clamp(Math.floor(nx * m.width), 0, m.width - 1);
         const row = clamp(Math.floor(ny * m.height), 0, m.height - 1);
         const index = row * m.width + col;
@@ -334,8 +343,10 @@ export function ImageryStage({
 
   function handlePointerLeave(panel: PanelKey) {
     pendingRef.current = null;
-    setCoords((prev) => ({ ...prev, [panel]: null }));
-    if (panel === 'after') setTooltip(null);
+    if (panel !== 'mask') {
+      setCoords((prev) => ({ ...prev, [panel]: null }));
+    }
+    if (panel === 'after' || panel === 'mask') setTooltip(null);
   }
 
   function handleStagePointerDown(event: ReactPointerEvent<HTMLElement>) {
@@ -343,7 +354,7 @@ export function ImageryStage({
     const target = event.target as HTMLElement | null;
     if (
       target?.closest(
-        'button, a, [role="listbox"], .aoi-picker, .stage-nav, .aoi-card-wrap',
+        'button, a, input, label, [role="listbox"], .aoi-picker, .stage-nav, .aoi-card-wrap',
       )
     ) {
       return;
@@ -388,9 +399,10 @@ export function ImageryStage({
     tooltip && legendByCode.get(tooltip.toCode)
       ? displayName(legendByCode.get(tooltip.toCode)!.name)
       : 'unknown';
-  const overlayOpacity = maskEnabled ? 1 : 0;
+  const overlayOpacity = maskOpacity / 100;
   const prevAoi = aois[activeIndex - 1] ?? null;
   const nextAoi = aois[activeIndex + 1] ?? null;
+  const classTable = meta.stats.classTable;
 
   return (
     <section
@@ -471,16 +483,18 @@ export function ImageryStage({
 
       <div className="stage-body">
         <div key={meta.id} className={`aoi-slide slide-${slideDir}`}>
-          <div className="image-grid">
+          <div className="panel-grid">
             <figure className="image-panel">
               <figcaption className="image-caption">
-                <span className="image-title">Before · {meta.dates.before}</span>
-                <span
-                  className="image-coords"
-                  aria-label="Before image cursor latitude and longitude"
-                >
-                  {coords.before ? formatLatLon(coords.before) : '—'}
-                </span>
+                <div className="caption-row">
+                  <span className="image-title">Before · {meta.dates.before}</span>
+                  <span
+                    className="image-coords"
+                    aria-label="Before image cursor latitude and longitude"
+                  >
+                    {coords.before ? formatLatLon(coords.before) : '—'}
+                  </span>
+                </div>
               </figcaption>
               <div
                 className="image-frame"
@@ -497,13 +511,18 @@ export function ImageryStage({
 
             <figure className="image-panel">
               <figcaption className="image-caption">
-                <span className="image-title">After · {meta.dates.after}</span>
-                <span
-                  className="image-coords"
-                  aria-label="After image cursor latitude and longitude"
-                >
-                  {coords.after ? formatLatLon(coords.after) : '—'}
-                </span>
+                <div className="caption-row">
+                  <span className="image-title">After · {meta.dates.after}</span>
+                  <MaskSlider value={maskOpacity} onChange={onMaskOpacityChange} />
+                </div>
+                <div className="caption-row caption-row-end">
+                  <span
+                    className="image-coords"
+                    aria-label="After image cursor latitude and longitude"
+                  >
+                    {coords.after ? formatLatLon(coords.after) : '—'}
+                  </span>
+                </div>
               </figcaption>
               <div
                 className="image-frame"
@@ -523,6 +542,114 @@ export function ImageryStage({
                   draggable={false}
                   style={{ opacity: overlayOpacity }}
                 />
+              </div>
+            </figure>
+
+            <figure className="aux-panel mask-panel">
+              <figcaption className="aux-caption">
+                <div className="caption-row">
+                  <span className="image-title">Change mask</span>
+                  <span className="aux-caption-stat">
+                    {formatPct(meta.stats.changedPct)} changed
+                  </span>
+                </div>
+                <span className="aux-caption-sub">
+                  {meta.dates.before} → {meta.dates.after}
+                </span>
+              </figcaption>
+              <div
+                className="image-frame mask-frame"
+                onPointerMove={(event) => handlePointerMove('mask', event)}
+                onPointerLeave={() => handlePointerLeave('mask')}
+              >
+                <img
+                  src={`${base}overlay.webp`}
+                  alt={`Change mask — ${meta.name}, ${meta.dates.before} to ${meta.dates.after}`}
+                  draggable={false}
+                />
+              </div>
+            </figure>
+
+            <figure className="aux-panel data-panel">
+              <figcaption className="aux-caption">
+                <div className="caption-row">
+                  <span className="image-title">Top changed classes</span>
+                  <span className="aux-caption-stat">net area</span>
+                </div>
+                <span className="aux-caption-sub">
+                  {meta.dates.before} → {meta.dates.after}
+                </span>
+              </figcaption>
+              <div className="data-card">
+                <table className="class-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Class</th>
+                      <th scope="col">{meta.dates.before}</th>
+                      <th scope="col">{meta.dates.after}</th>
+                      <th scope="col">Change</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {classTable.length > 0 ? (
+                      classTable.map((row) => {
+                        const tone =
+                          row.changeHa > 0
+                            ? 'is-pos'
+                            : row.changeHa < 0
+                              ? 'is-neg'
+                              : 'is-zero';
+                        return (
+                          <tr key={row.code}>
+                            <th scope="row">
+                              <span
+                                className="table-swatch"
+                                style={{ backgroundColor: row.color }}
+                                aria-hidden="true"
+                              />
+                              <span className="table-class">{displayName(row.name)}</span>
+                            </th>
+                            <td className="table-num">
+                              <span className="table-value">
+                                {row.beforeHa.toFixed(1)}
+                                <span className="table-unit"> ha</span>
+                              </span>
+                              <span className="table-pct">
+                                {row.beforePct.toFixed(1)}%
+                              </span>
+                            </td>
+                            <td className="table-num">
+                              <span className="table-value">
+                                {row.afterHa.toFixed(1)}
+                                <span className="table-unit"> ha</span>
+                              </span>
+                              <span className="table-pct">
+                                {row.afterPct.toFixed(1)}%
+                              </span>
+                            </td>
+                            <td className={`table-num table-change ${tone}`}>
+                              <span className="table-value">
+                                {formatSignedHa(row.changeHa)}
+                              </span>
+                              <span className="table-pct">
+                                {formatSignedPct(row.changePct)}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td className="table-empty" colSpan={4}>
+                          No net class area change
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+                <p className="data-note">
+                  Predicted Stage-2 area · full AOI · ranked by |change| · excludes unchanged
+                </p>
               </div>
             </figure>
           </div>

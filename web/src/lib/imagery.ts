@@ -17,6 +17,18 @@ export interface AoiTransition {
   count: number;
 }
 
+export interface AoiClassArea {
+  code: number;
+  name: string;
+  color: string;
+  beforeHa: number;
+  afterHa: number;
+  changeHa: number;
+  beforePct: number;
+  afterPct: number;
+  changePct: number;
+}
+
 export interface AoiStats {
   changedPct: number;
   confidentPct: number;
@@ -28,6 +40,8 @@ export interface AoiStats {
   ambiguousPixels: number;
   topClasses: AoiClassShare[];
   topTransitions: AoiTransition[];
+  classAreas: AoiClassArea[];
+  classTable: AoiClassArea[];
 }
 
 export interface AoiMeta {
@@ -85,4 +99,14 @@ export function formatPct(value: number): string {
 
 export function formatHa(value: number): string {
   return `${value.toFixed(1)} ha`;
+}
+
+export function formatSignedPct(value: number, digits = 1): string {
+  const sign = value > 0 ? '+' : value < 0 ? '−' : '';
+  return `${sign}${Math.abs(value).toFixed(digits)}%`;
+}
+
+export function formatSignedHa(value: number): string {
+  const sign = value > 0 ? '+' : value < 0 ? '−' : '';
+  return `${sign}${Math.abs(value).toFixed(1)} ha`;
 }

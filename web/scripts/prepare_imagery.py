@@ -287,6 +287,35 @@ def prepare_aoi(spec: dict) -> dict:
 
     areas = summary.get("areas_ha", {})
     counts = summary.get("counts", {})
+    total_ha = float(areas.get("valid", 0.0))
+
+    # Full-window Stage-2 class areas on T1 (before) and T2 (after), ranked by
+    # absolute net change. Unchanged is a state code (0), not a land-cover class.
+    landcover = summary.get("landcover_stats", {})
+    before_stats = landcover.get("from", {})
+    after_stats = landcover.get("to", {})
+    class_areas = []
+    for code, name, colour in CLASS_LEGEND:
+        before_ha = float(before_stats.get(name, {}).get("area_ha", 0.0))
+        after_ha = float(after_stats.get(name, {}).get("area_ha", 0.0))
+        change_ha = after_ha - before_ha
+        denom = total_ha if total_ha > 0 else 1.0
+        class_areas.append(
+            {
+                "code": code,
+                "name": name,
+                "color": hex_color(colour),
+                "beforeHa": round(before_ha, 2),
+                "afterHa": round(after_ha, 2),
+                "changeHa": round(change_ha, 2) + 0.0,
+                "beforePct": round(before_ha / denom * 100, 2),
+                "afterPct": round(after_ha / denom * 100, 2),
+                "changePct": round(change_ha / denom * 100, 2) + 0.0,
+            }
+        )
+    class_areas.sort(key=lambda row: abs(row["changeHa"]), reverse=True)
+    class_table = [row for row in class_areas if abs(row["changeHa"]) > 0][:5]
+
     stats = {
         "changedPct": round(float(summary.get("changed_frac", 0.0)) * 100, 2),
         "confidentPct": round(
@@ -297,11 +326,13 @@ def prepare_aoi(spec: dict) -> dict:
         "ambiguousPctOfChanged": round(
             float(summary.get("ambiguous_frac_of_changed", 0.0)) * 100, 2
         ),
-        "totalHa": round(float(areas.get("valid", 0.0)), 1),
+        "totalHa": round(total_ha, 1),
         "changedPixels": int(counts.get("confident_changed", 0)),
         "ambiguousPixels": int(counts.get("ambiguous", 0)),
         "topClasses": top_classes,
         "topTransitions": top_transitions,
+        "classAreas": class_areas,
+        "classTable": class_table,
     }
 
     meta = {

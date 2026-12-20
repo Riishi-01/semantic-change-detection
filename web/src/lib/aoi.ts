@@ -1,5 +1,5 @@
 import { formatLatLon } from './geo';
-import type { AoiClassShare, AoiMeta, AoiTransition } from './imagery';
+import type { AoiClassArea, AoiClassShare, AoiMeta, AoiTransition } from './imagery';
 
 export interface AoiContext {
   id: string;
@@ -21,6 +21,7 @@ export interface AoiContext {
   ambiguousPixels: number;
   topClasses: AoiClassShare[];
   topTransitions: AoiTransition[];
+  classTable: AoiClassArea[];
   note?: string;
 }
 
@@ -46,6 +47,7 @@ export function buildAoiContext(aoi: AoiMeta | null): AoiContext | null {
     ambiguousPixels: aoi.stats.ambiguousPixels,
     topClasses: aoi.stats.topClasses,
     topTransitions: aoi.stats.topTransitions,
+    classTable: aoi.stats.classTable,
     note: aoi.note,
   };
 }

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChatPanel } from './components/ChatPanel';
-import { MaskControl } from './components/MaskControl';
 import { ScLegend } from './components/ScLegend';
 import { ImageryStage } from './components/ImageryStage';
 import { SparkleIcon } from './components/Icons';
@@ -11,7 +10,7 @@ export default function App() {
   const [index, setIndex] = useState<AoiIndex | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [maskEnabled, setMaskEnabled] = useState(true);
+  const [maskOpacity, setMaskOpacity] = useState(100);
 
   useEffect(() => {
     let cancelled = false;
@@ -70,10 +69,6 @@ export default function App() {
             <span className="brand-mark">SC</span>
             <h1 className="brand-name">Semantic change detection</h1>
           </div>
-          <MaskControl
-            enabled={maskEnabled}
-            onToggle={() => setMaskEnabled((prev) => !prev)}
-          />
           <nav className="island-links" aria-label="Project links">
             <a
               className="header-link island-link"
@@ -100,7 +95,8 @@ export default function App() {
             aois={aois}
             activeIndex={activeIndex}
             legend={index?.legend ?? []}
-            maskEnabled={maskEnabled}
+            maskOpacity={maskOpacity}
+            onMaskOpacityChange={setMaskOpacity}
             loading={!index && !loadError}
             loadError={loadError}
             onNavigate={navigate}

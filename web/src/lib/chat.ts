@@ -1,5 +1,9 @@
 import type { AoiContext } from './aoi';
-import { displayName } from './imagery';
+import {
+  displayName,
+  formatSignedHa,
+  formatSignedPct,
+} from './imagery';
 
 export type ChatRole = 'user' | 'assistant';
 
@@ -55,6 +59,16 @@ function topTransitionLine(context: AoiContext): string {
   return items.length ? joinList(items) : 'no confident transitions';
 }
 
+function netClassLine(context: AoiContext): string {
+  const items = context.classTable
+    .slice(0, 3)
+    .map(
+      (item) =>
+        `**${displayName(item.name)}** ${item.beforeHa.toFixed(1)} → ${item.afterHa.toFixed(1)} ha (${formatSignedHa(item.changeHa)}, ${formatSignedPct(item.changePct)} of AOI)`,
+    );
+  return items.length ? joinList(items) : 'no net class area change';
+}
+
 function aoiHeader(context: AoiContext): string {
   return `**${context.name}** (${context.dates.before} → ${context.dates.after})`;
 }
@@ -77,6 +91,7 @@ function buildDemoReply(prompt: string, context: AoiContext | null): string {
   if (p.includes('class') || p.includes('area') || p.includes('transition')) {
     return `For ${aoiHeader(context)}, confident change covers **${context.confidentHa.toFixed(1)} ha** (${pct(context.changedPct)} of the valid window):
 
+- **Net class area change** — ${netClassLine(context)} (full-window Stage-2 area, predicted).
 - **Top changed classes** — ${topClassLine(context)}.
 - **Top transitions** — ${topTransitionLine(context)}.
 - **Rare classes** — shrubland, snow, mangroves and moss are sparse or absent in the training AOI, so treat them cautiously.`;
@@ -113,6 +128,7 @@ Always verify important findings against the source imagery.`;
 
 - **Scale** — **${pct(context.changedPct)}** flagged as changed; **${context.confidentHa.toFixed(1)} ha** confident change (${pct(context.confidentPct)} of valid), plus **${context.ambiguousHa.toFixed(1)} ha** ambiguous (${context.ambiguousPctOfChanged.toFixed(1)}% of flagged change).
 - **Composition** — top changed classes: ${topClassLine(context)}.
+- **Net class area change** — ${netClassLine(context)}.
 - **Transitions** — ${topTransitionLine(context)}.${context.note ? `\n- **Caveat** — ${context.note}` : ''}
 
 This is a local demo response built from the manifest statistics for the active AOI — wire a model API in \`src/lib/chat.ts\` to generate live prose from the same context object.`;
