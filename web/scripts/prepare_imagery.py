@@ -80,8 +80,8 @@ AOIS = [
         "group": "hyderabad",
         "groupLabel": "Hyderabad, India",
         "note": (
-            "The Dec-2026 lake surface is green/turbid and Stage 2 labels it "
-            "bare_sparse rather than water — a known class-transfer limitation."
+            "The Dec-2026 lake surface is green/turbid and is classified as "
+            "bare_sparse rather than water — a known limitation."
         ),
     },
     {
@@ -92,7 +92,7 @@ AOIS = [
         "group": "hyderabad",
         "groupLabel": "Hyderabad, India",
         "note": (
-            "The water-level increase is only partly flagged by Stage 1; lake-polygon "
+            "The water-level increase is only partly flagged as change; lake-polygon "
             "validation shows spectral water rising from 6.1% to 68.7%."
         ),
     },
@@ -136,8 +136,8 @@ AOIS = [
         "group": "in_domain",
         "groupLabel": "In-domain · WorldCover tile",
         "note": (
-            "In-domain WorldCover tile; most flagged change is grassland/cropland "
-            "same-season shifts and should be checked visually."
+            "WorldCover tile near the training area; most flagged change is "
+            "grassland/cropland same-season shifts and should be checked visually."
         ),
     },
     {

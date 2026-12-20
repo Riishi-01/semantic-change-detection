@@ -177,6 +177,7 @@ async def stream_chat_completion(
             "Model API is not configured; set " + ", ".join(config.missing_fields())
         )
     timeout = httpx.Timeout(config.timeout, connect=15.0)
+    emitted = False
     try:
         async with httpx.AsyncClient(timeout=timeout) as client:
             async with client.stream(
@@ -194,11 +195,17 @@ async def stream_chat_completion(
                     if line.startswith("data:"):
                         delta = _delta_from_sse_data(line[5:].strip())
                         if delta:
+                            emitted = True
                             yield delta
     except httpx.TimeoutException as exc:
         raise LLMError("LLM request timed out") from exc
     except httpx.HTTPError as exc:
         raise LLMError(f"LLM connection failed: {exc.__class__.__name__}") from exc
+    if not emitted:
+        # Providers occasionally stream only reasoning tokens; fetch final text once.
+        text = await complete_chat_completion(messages, config)
+        if text:
+            yield text
 
 
 async def complete_chat_completion(

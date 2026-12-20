@@ -22,15 +22,15 @@ import {
 
 const SUGGESTIONS = [
   {
-    label: 'Summarize what changed in this AOI',
+    label: 'Summarize the changes',
     tone: 'peach',
   },
   {
-    label: 'Which land-cover classes gained the most area?',
+    label: 'Biggest class changes',
     tone: 'blue',
   },
   {
-    label: 'Explain the ambiguous pixels in the output',
+    label: 'Where is confidence low?',
     tone: 'lime',
   },
 ] as const;
@@ -42,7 +42,12 @@ function isMessage(item: ChatItem): item is ChatMessage {
 }
 
 function isSummaryPrompt(text: string): boolean {
-  return text.trim().toLowerCase() === 'summarize what changed in this aoi';
+  const normalized = text.trim().toLowerCase().replace(/[?.!]+$/, '');
+  return (
+    normalized === 'summarize the changes' ||
+    normalized === 'summarize what changed in this aoi' ||
+    normalized === 'summarize'
+  );
 }
 
 function currentAoiMessages(items: ChatItem[]): ChatMessage[] {
@@ -345,11 +350,10 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
               <SparkleIcon width={20} height={20} />
             </div>
             <div className="empty-copy">
-              <h3>How can I help you read this change?</h3>
-              <p>
-                Ask about land-cover transitions, ambiguous pixels, or how the two
-                stages fit together{aoi ? ` in ${aoi.shortName}` : ''}.
-              </p>
+              <h3>
+                Hi — I&apos;m the change analyst for {aoi ? aoi.shortName : 'this AOI'}.
+              </h3>
+              <p>Ask about class changes, transitions, or confidence.</p>
             </div>
             <div className="suggestions" aria-label="Suggested prompts">
               {SUGGESTIONS.map((suggestion) => (
@@ -466,8 +470,7 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
           </div>
         </div>
         <p className="composer-note">
-          Demo mode — replies are generated locally from the active AOI. Connect a model
-          API for live answers.
+          Answers use this AOI&apos;s change summary — verify important findings.
         </p>
       </form>
     </aside>

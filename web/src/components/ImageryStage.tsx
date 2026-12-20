@@ -72,9 +72,7 @@ function AoiInfoCard({ aoi }: { aoi: AoiMeta }) {
 
   return (
     <div className="aoi-card">
-      <span className="aoi-card-kicker">
-        {aoi.groupLabel} · {aoi.tile}
-      </span>
+      <span className="aoi-card-kicker">Tile {aoi.tile}</span>
       <strong className="aoi-card-title">{aoi.name}</strong>
       <span className="aoi-card-dates">
         {aoi.dates.before} → {aoi.dates.after}
@@ -469,7 +467,7 @@ export function ImageryStage({
                       {formatHa(aoi.stats.confidentHa)}
                     </span>
                     <span className="aoi-picker-item-meta aoi-picker-item-sub">
-                      {formatLatLon(aoi.center)} · {aoi.groupLabel}
+                      {formatLatLon(aoi.center)}
                     </span>
                   </button>
                 );

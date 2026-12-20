@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "67b41adcef2a",
+  "version": "153ceec14496",
   "defaultAoi": "satamrai",
   "order": [
     "satamrai",
@@ -515,8 +515,8 @@
         "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
       },
       "caveats": [
-        "Predictions from frozen models, not ground truth.",
-        "Hyderabad evaluation AOI evaluated qualitatively (no ground truth)."
+        "Model-based predictions, not ground truth.",
+        "No ground truth for this AOI; estimates are qualitative."
       ]
     },
     "kokapet": {
@@ -1018,8 +1018,8 @@
         "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
       },
       "caveats": [
-        "Predictions from frozen models, not ground truth.",
-        "Hyderabad evaluation AOI evaluated qualitatively (no ground truth)."
+        "Model-based predictions, not ground truth.",
+        "No ground truth for this AOI; estimates are qualitative."
       ]
     },
     "tukkuguda": {
@@ -1521,8 +1521,8 @@
         "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
       },
       "caveats": [
-        "Predictions from frozen models, not ground truth.",
-        "Hyderabad evaluation AOI evaluated qualitatively (no ground truth)."
+        "Model-based predictions, not ground truth.",
+        "No ground truth for this AOI; estimates are qualitative."
       ]
     },
     "sunnam": {
@@ -2024,9 +2024,9 @@
         "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
       },
       "caveats": [
-        "Predictions from frozen models, not ground truth.",
-        "Hyderabad evaluation AOI evaluated qualitatively (no ground truth).",
-        "The Dec-2026 lake surface is green/turbid and Stage 2 labels it bare_sparse rather than water — a known class-transfer limitation."
+        "Model-based predictions, not ground truth.",
+        "No ground truth for this AOI; estimates are qualitative.",
+        "The Dec-2026 lake surface is green/turbid and is classified as bare_sparse rather than water — a known limitation."
       ]
     },
     "uppal": {
@@ -2528,9 +2528,9 @@
         "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
       },
       "caveats": [
-        "Predictions from frozen models, not ground truth.",
-        "Hyderabad evaluation AOI evaluated qualitatively (no ground truth).",
-        "The water-level increase is only partly flagged by Stage 1; lake-polygon validation shows spectral water rising from 6.1% to 68.7%."
+        "Model-based predictions, not ground truth.",
+        "No ground truth for this AOI; estimates are qualitative.",
+        "The water-level increase is only partly flagged as change; lake-polygon validation shows spectral water rising from 6.1% to 68.7%."
       ]
     },
     "amsterdam": {
@@ -3032,8 +3032,8 @@
         "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
       },
       "caveats": [
-        "Predictions from frozen models, not ground truth.",
-        "Out-of-domain AOI; external evaluation is weaker than on in-domain tiles."
+        "Model-based predictions, not ground truth.",
+        "This area is outside the training region, so estimates are less certain."
       ]
     },
     "bordeaux": {
@@ -3535,8 +3535,8 @@
         "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
       },
       "caveats": [
-        "Predictions from frozen models, not ground truth.",
-        "Out-of-domain AOI; external evaluation is weaker than on in-domain tiles."
+        "Model-based predictions, not ground truth.",
+        "This area is outside the training region, so estimates are less certain."
       ]
     },
     "grenoble": {
@@ -4038,8 +4038,8 @@
         "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
       },
       "caveats": [
-        "Predictions from frozen models, not ground truth.",
-        "Out-of-domain AOI; external evaluation is weaker than on in-domain tiles."
+        "Model-based predictions, not ground truth.",
+        "This area is outside the training region, so estimates are less certain."
       ]
     },
     "orleans": {
@@ -4541,8 +4541,8 @@
         "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
       },
       "caveats": [
-        "Predictions from frozen models, not ground truth.",
-        "Out-of-domain AOI; external evaluation is weaker than on in-domain tiles."
+        "Model-based predictions, not ground truth.",
+        "This area is outside the training region, so estimates are less certain."
       ]
     },
     "32ulu": {
@@ -5044,9 +5044,9 @@
         "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
       },
       "caveats": [
-        "Predictions from frozen models, not ground truth.",
-        "In-domain WorldCover tile; outputs remain qualitative predictions.",
-        "In-domain WorldCover tile; most flagged change is grassland/cropland same-season shifts and should be checked visually."
+        "Model-based predictions, not ground truth.",
+        "This tile is near the training region; estimates remain model-based.",
+        "WorldCover tile near the training area; most flagged change is grassland/cropland same-season shifts and should be checked visually."
       ]
     },
     "32ulv": {
@@ -5548,8 +5548,8 @@
         "stage2Checkpoint": "runs/stage2/best/ckpt_best.pt"
       },
       "caveats": [
-        "Predictions from frozen models, not ground truth.",
-        "In-domain WorldCover tile; outputs remain qualitative predictions."
+        "Model-based predictions, not ground truth.",
+        "This tile is near the training region; estimates remain model-based."
       ]
     }
   }

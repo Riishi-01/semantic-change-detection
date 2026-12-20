@@ -54,6 +54,9 @@ def test_aoi_facts_are_sorted_finite_and_complete():
         assert meta["dates"]["before"] < meta["dates"]["after"]
         assert meta["areaHa"] > 0
         assert aoi["caveats"]
+        for caveat in aoi["caveats"]:
+            assert "out-of-domain" not in caveat.lower()
+            assert "in-domain" not in caveat.lower()
         assert len(aoi["classAreas"]) == 11
 
         table = aoi["classTable"]
@@ -75,20 +78,27 @@ def test_aoi_facts_are_sorted_finite_and_complete():
 
 def test_fact_sheet_is_compact_and_contains_key_numbers():
     sheet = format_fact_sheet(get_aoi("satamrai"))
-    assert "Satamrai, Shamshabad, Hyderabad" in sheet
-    assert "2020-03-29 → 2024-03-23" in sheet
+    assert "Place: Satamrai, Shamshabad, Hyderabad" in sheet
+    assert "Timeframe: 2020-03-29 → 2024-03-23" in sheet
+    assert "Centre: 17.28008°N, 78.42986°E" in sheet
     assert "flagged 12.24%" in sheet
     assert "cropland" in sheet
-    assert "predictions not ground truth" in sheet
+    assert "predictions not ground truth" in sheet.lower()
+    assert "groupLabel" not in sheet
+    assert "Out-of-domain" not in sheet and "In-domain" not in sheet
     assert len(sheet) < 2500
 
 
-def test_summary_messages_include_facts():
+def test_summary_messages_include_details_and_tone_rules():
     messages = build_summary_messages("satamrai")
     assert [m["role"] for m in messages] == ["system", "user"]
-    assert "AOI FACTS" in messages[0]["content"]
-    assert "Satamrai" in messages[0]["content"]
-    assert "short" in messages[0]["content"].lower()
+    system = messages[0]["content"]
+    assert "AOI DETAILS" in system
+    assert "Satamrai" in system
+    assert "Never mention precomputed data" in system
+    assert "centre coordinates" in system.lower()
+    assert "timeframe" in system.lower()
+    assert "direct, calm, plain-language" in system.lower()
 
 
 def test_chat_messages_order_summary_and_prompt():
@@ -174,10 +184,14 @@ def test_final_call_helpers_and_env(monkeypatch):
 
 def test_service_summary_once_then_cached(tmp_path, monkeypatch):
     calls = []
+    brief = (
+        "**Satamrai, Shamshabad, Hyderabad** · 17.2801°N, 78.4299°E · "
+        "2020-03-29 → 2024-03-23.\n- Brief AOI summary."
+    )
 
     async def fake_complete(messages, config):
         calls.append(messages)
-        return "Brief AOI summary."
+        return brief
 
     monkeypatch.setattr(service, "complete_chat_completion", fake_complete)
     cache = SummaryCache(tmp_path / "summaries.json")
@@ -189,10 +203,32 @@ def test_service_summary_once_then_cached(tmp_path, monkeypatch):
         return first, second
 
     first, second = asyncio.run(run())
-    assert first["cached"] is False and first["summary"] == "Brief AOI summary."
+    assert first["cached"] is False and first["summary"] == brief
     assert second["cached"] is True and second["summary"] == first["summary"]
     assert len(calls) == 1
     assert calls[0][0]["role"] == "system"
+
+
+def test_service_summary_enforces_place_coords_and_timeframe(tmp_path, monkeypatch):
+    calls = []
+
+    async def fake_complete(messages, config):
+        calls.append(messages)
+        return "Brief without context."
+
+    monkeypatch.setattr(service, "complete_chat_completion", fake_complete)
+    cache = SummaryCache(tmp_path / "summaries.json")
+    config = LLMConfig("https://example.test/v1", "k", "m")
+
+    result = asyncio.run(
+        service.get_summary("satamrai", cache=cache, config=config)
+    )
+    assert len(calls) == 2  # retried once
+    summary = result["summary"]
+    assert "Satamrai, Shamshabad, Hyderabad" in summary
+    assert "17.28008°N, 78.42986°E" in summary
+    assert "2020-03-29 → 2024-03-23" in summary
+    assert "Brief without context." in summary
 
 
 def test_service_summary_requires_config(tmp_path):

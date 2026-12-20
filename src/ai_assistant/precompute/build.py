@@ -130,15 +130,15 @@ def _confidence_summary(summary: dict) -> dict:
 
 
 def _caveats(spec: dict) -> list[str]:
-    notes = ["Predictions from frozen models, not ground truth."]
+    notes = ["Model-based predictions, not ground truth."]
     if spec["group"] == "out_of_domain":
         notes.append(
-            "Out-of-domain AOI; external evaluation is weaker than on in-domain tiles."
+            "This area is outside the training region, so estimates are less certain."
         )
     elif spec["group"] == "in_domain":
-        notes.append("In-domain WorldCover tile; outputs remain qualitative predictions.")
+        notes.append("This tile is near the training region; estimates remain model-based.")
     else:
-        notes.append("Hyderabad evaluation AOI evaluated qualitatively (no ground truth).")
+        notes.append("No ground truth for this AOI; estimates are qualitative.")
     if spec.get("note"):
         notes.append(spec["note"])
     return notes

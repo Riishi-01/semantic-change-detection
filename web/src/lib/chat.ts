@@ -204,77 +204,71 @@ function netClassLine(context: AoiContext): string {
 }
 
 function aoiHeader(context: AoiContext): string {
-  return `**${context.name}** (${context.dates.before} → ${context.dates.after})`;
+  return `**${context.name}** · ${context.centerLabel} · ${context.dates.before} → ${context.dates.after}`;
 }
 
 function buildDemoReply(prompt: string, context: AoiContext | null): string {
   const p = prompt.toLowerCase();
 
   if (!context) {
-    return `I do not have an AOI loaded yet. Pick a place from the stage to ground answers in its dates, bounds, and change statistics.`;
+    return `I can't see that in this AOI. Pick a place from the stage to ask about its changes.`;
   }
 
-  if (p.includes('ambiguous') || p.includes('confidence')) {
-    return `For ${aoiHeader(context)}, Stage 1 flags **${pct(context.changedPct)}** of the window as changed:
+  if (p.includes('ambiguous') || p.includes('confidence') || p.includes('uncertain')) {
+    return `${aoiHeader(context)}
 
-- **Ambiguous pixels** — ${context.ambiguousPixels.toLocaleString()} pixels (${context.ambiguousHa.toFixed(1)} ha), about **${context.ambiguousPctOfChanged.toFixed(1)}%** of flagged change, are below the Stage-2 confidence cutoff and stay code \`12\`.
-- **Confident change** — the remaining **${context.confidentHa.toFixed(1)} ha** (${pct(context.confidentPct)} of the valid window) receives a land-cover class.
-- **Reading it** — ambiguous pixels are where the two stages disagree in confidence: Stage 1 sees change above \`tau1\`, but Stage 2 is not sure enough about the new class. Review those pixels manually before trusting class totals.`;
+- **Low confidence** — ${context.ambiguousPixels.toLocaleString()} pixels (${context.ambiguousHa.toFixed(1)} ha), about ${context.ambiguousPctOfChanged.toFixed(1)}% of flagged change, are too uncertain to classify.
+- **Confident change** — ${context.confidentHa.toFixed(1)} ha (${pct(context.confidentPct)} of the valid window) has a class.
+- **Reading it** — change is flagged, but the new class is uncertain; review these pixels manually.`;
   }
 
-  if (p.includes('class') || p.includes('area') || p.includes('transition')) {
-    return `For ${aoiHeader(context)}, confident change covers **${context.confidentHa.toFixed(1)} ha** (${pct(context.changedPct)} of the valid window):
+  if (p.includes('class') || p.includes('area') || p.includes('transition') || p.includes('grew') || p.includes('fell')) {
+    return `${aoiHeader(context)}
 
-- **Net class area change** — ${netClassLine(context)} (full-window Stage-2 area, predicted).
+- **Net class change** — ${netClassLine(context)}.
 - **Top changed classes** — ${topClassLine(context)}.
-- **Top transitions** — ${topTransitionLine(context)}.
-- **Rare classes** — shrubland, snow, mangroves and moss are sparse or absent in the training AOI, so treat them cautiously.`;
+- **Main transitions** — ${topTransitionLine(context)}.`;
   }
 
   if (p.includes('model') || p.includes('architecture') || p.includes('how')) {
-    return `The pipeline has three stages:
+    return `The pipeline has three steps:
 
-- **Stage 1 — Siamese U-Net:** compares the earlier and later image and predicts a per-pixel change mask.
-- **Stage 2 — Semantic U-Net:** labels the later image with 11 WorldCover classes.
-- **Stage 3 — Composition:** combines both outputs into one \`uint8\` state raster using fixed rules.
+- **Change detection** flags changed pixels between the two dates.
+- **Classification** labels land cover on each date.
+- **Composition** combines both into one change map.
 
-Both models are frozen before composition, so the semantic stage never sees the change mask. For ${context.shortName}, those stages produce **${context.confidentHa.toFixed(1)} ha** of confident change and **${context.ambiguousHa.toFixed(1)} ha** of ambiguous pixels.`;
+For ${context.shortName}, that gives **${context.confidentHa.toFixed(1)} ha** of confident change and **${context.ambiguousHa.toFixed(1)} ha** of uncertain pixels.`;
   }
 
   if (p.includes('accuracy') || p.includes('eval') || p.includes('caveat') || p.includes('trust')) {
-    const domainCaveat =
+    const domainNote =
       context.group === 'out_of_domain'
-        ? `This AOI is **out-of-domain** (${context.groupLabel}), where external evaluation shows weaker performance on classes or regions unlike the training tiles.`
+        ? ' This area is outside the training region, so estimates are less certain.'
         : context.group === 'in_domain'
-          ? `This AOI is an **in-domain** WorldCover tile (${context.groupLabel}), but outputs are still model predictions without ground truth.`
-          : `This is a Hyderabad evaluation AOI (${context.groupLabel}), but outputs remain qualitative predictions without ground truth.`;
-    return `Keep three caveats in mind for ${context.name}:
+          ? ' This tile is near the training region; estimates remain model-based.'
+          : '';
+    return `${aoiHeader(context)}
 
-- **Predictions, not ground truth.** Change masks and \`from → to\` transitions come from the models.
-- **Domain matters.** ${domainCaveat}
-- **Confidence helps.** About **${context.ambiguousHa.toFixed(1)} ha** (${context.ambiguousPctOfChanged.toFixed(1)}% of flagged change) is ambiguous and needs human review.${context.note ? `\n\n**AOI note:** ${context.note}` : ''}
-
-Always verify important findings against the source imagery.`;
+- **Estimates, not ground truth** — change and class totals are model predictions.
+- **Review** — about ${context.ambiguousHa.toFixed(1)} ha (${context.ambiguousPctOfChanged.toFixed(1)}% of flagged change) is uncertain.${domainNote}${context.note ? ` ${context.note}` : ''}`;
   }
 
   if (p.includes('summar')) {
-    return `${aoiHeader(context)} — ${context.groupLabel} · tile \`${context.tile}\` · centre ${context.centerLabel}.
+    return `${aoiHeader(context)}
 
-- **Scale** — **${pct(context.changedPct)}** flagged as changed; **${context.confidentHa.toFixed(1)} ha** confident change (${pct(context.confidentPct)} of valid), plus **${context.ambiguousHa.toFixed(1)} ha** ambiguous (${context.ambiguousPctOfChanged.toFixed(1)}% of flagged change).
-- **Composition** — top changed classes: ${topClassLine(context)}.
-- **Net class area change** — ${netClassLine(context)}.
-- **Transitions** — ${topTransitionLine(context)}.${context.note ? `\n- **Caveat** — ${context.note}` : ''}
-
-This is a local demo response built from the manifest statistics for the active AOI — wire a model API in \`src/lib/chat.ts\` to generate live prose from the same context object.`;
+- **Flagged change** — ${pct(context.changedPct)} of the window; ${context.confidentHa.toFixed(1)} ha confident (${pct(context.confidentPct)}), plus ${context.ambiguousHa.toFixed(1)} ha uncertain.
+- **Biggest net shifts** — ${netClassLine(context)}.
+- **Main transitions** — ${topTransitionLine(context)}.
+- Model-based predictions, not ground truth.`;
   }
 
-  return `For ${aoiHeader(context)} I have this AOI context:
+  return `${aoiHeader(context)}
 
-- **Where change is** — ${pct(context.changedPct)} of the window flagged, **${context.confidentHa.toFixed(1)} ha** confident change.
-- **What it became** — top classes: ${topClassLine(context)}.
-- **How sure it is** — **${context.ambiguousHa.toFixed(1)} ha** ambiguous (${context.ambiguousPctOfChanged.toFixed(1)}% of flagged change).
+- **Change** — ${pct(context.changedPct)} flagged; ${context.confidentHa.toFixed(1)} ha confident change.
+- **Main class shifts** — ${topClassLine(context)}.
+- **Uncertainty** — ${context.ambiguousHa.toFixed(1)} ha (${context.ambiguousPctOfChanged.toFixed(1)}% of flagged change).
 
-Ask me to summarize the AOI, break down classes/transitions, explain ambiguous pixels, or cover model caveats. This is a local demo response grounded in the active AOI's statistics; connect a MiniMax or DeepSeek endpoint in \`src/lib/chat.ts\` to answer with a live model using the same context.`;
+Ask about class changes, transitions, or confidence.`;
 }
 
 function sleep(ms: number, signal?: AbortSignal): Promise<void> {
@@ -297,7 +291,7 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 
 /**
  * Stream a reply. Uses the FastAPI assistant when VITE_CHAT_API_URL is set
- * (SSE deltas), otherwise falls back to the local demo reply generator.
+ * (SSE deltas), otherwise falls back to the built-in reply generator.
  */
 export async function sendMessage(
   messages: ChatMessage[],

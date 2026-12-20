@@ -38,7 +38,7 @@ def get_aoi(aoi_id: str) -> dict[str, Any]:
 
 
 def format_fact_sheet(aoi: dict[str, Any]) -> str:
-    """Render the precomputed context as a compact, LLM-friendly fact sheet."""
+    """Render the AOI context as a compact, LLM-friendly details sheet."""
     meta = aoi["meta"]
     change = aoi["change"]
     lat = meta["center"]["lat"]
@@ -47,8 +47,8 @@ def format_fact_sheet(aoi: dict[str, Any]) -> str:
     ew = "E" if lon >= 0 else "W"
 
     lines = [
-        f"AOI: {meta['name']} ({meta['groupLabel']}; tile {meta['tile']})",
-        f"Dates: {meta['dates']['before']} → {meta['dates']['after']}",
+        f"Place: {meta['name']} (tile {meta['tile']})",
+        f"Timeframe: {meta['dates']['before']} → {meta['dates']['after']}",
         f"Centre: {abs(lat):.5f}°{ns}, {abs(lon):.5f}°{ew}; valid area: {meta['areaHa']:.1f} ha",
         (
             "Change: flagged {changed:.2f}% · confident {confident_ha:.1f} ha ({confident_pct:.2f}%) · "
@@ -142,7 +142,7 @@ def _trim_history(
 
 def build_summary_messages(aoi_id: str) -> list[dict[str, str]]:
     aoi = get_aoi(aoi_id)
-    system = f"{SUMMARY_SYSTEM}\n\nAOI FACTS:\n{format_fact_sheet(aoi)}"
+    system = f"{SUMMARY_SYSTEM}\n\nAOI DETAILS:\n{format_fact_sheet(aoi)}"
     return [
         {"role": "system", "content": system},
         {"role": "user", "content": SUMMARY_USER},
@@ -166,7 +166,7 @@ def build_chat_messages(
     assistant message when available and not already present.
     """
     aoi = get_aoi(aoi_id)
-    system = f"{CHAT_SYSTEM}\n\nAOI FACTS:\n{format_fact_sheet(aoi)}"
+    system = f"{CHAT_SYSTEM}\n\nAOI DETAILS:\n{format_fact_sheet(aoi)}"
 
     convo = _normalize_history(history)
     cleaned_prompt = (prompt or "").strip()
