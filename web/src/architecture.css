@@ -66,7 +66,7 @@
 
 .arch-main {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1240px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -136,8 +136,8 @@
 
 .arch-layout {
   display: grid;
-  grid-template-columns: 152px minmax(0, 1fr);
-  gap: clamp(28px, 4vw, 54px);
+  grid-template-columns: 144px minmax(0, 1fr);
+  gap: clamp(28px, 3.4vw, 44px);
   align-items: start;
 }
 
@@ -479,7 +479,7 @@
 .unet-svg {
   display: block;
   width: 100%;
-  min-width: 430px;
+  min-width: 400px;
   height: auto;
 }
 
@@ -509,14 +509,14 @@
 
 .unet-ch {
   fill: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 680;
   font-variant-numeric: tabular-nums;
 }
 
 .unet-size {
   fill: var(--muted);
-  font-size: 8.2px;
+  font-size: 9px;
   font-weight: 560;
   font-variant-numeric: tabular-nums;
 }
@@ -569,20 +569,20 @@
 
 .unet-input text {
   fill: var(--ink-soft);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 650;
 }
 
 .unet-head {
   fill: var(--ink);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
 .unet-caption {
   fill: var(--muted-2);
-  font-size: 8.8px;
+  font-size: 9.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -799,6 +799,41 @@
   line-height: 1.55;
 }
 
+.arch-why {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin-bottom: 26px;
+}
+
+.arch-why-item {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.arch-why-index {
+  display: block;
+  color: var(--muted-2);
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.arch-why-item h4 {
+  margin: 4px 0 5px;
+  font-size: 13px;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+}
+
+.arch-why-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.58;
+}
+
 .arch-callout {
   margin: 0 0 20px;
   padding: 13px 16px;
@@ -910,7 +945,7 @@
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 980px) {
+@media (max-width: 1160px) {
   .arch-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -968,13 +1003,14 @@
     transform: translateX(-50%);
   }
 
+  .arch-why,
   .arch-choices,
   .arch-repo-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 920px) {
   .unet-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1067,7 +1103,7 @@
   }
 
   .unet-svg {
-    min-width: 400px;
+    min-width: 380px;
   }
 
   .arch-table-wrap {

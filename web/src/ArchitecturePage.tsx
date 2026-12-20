@@ -24,7 +24,7 @@ const STAGES = [
   {
     id: '01',
     tone: 'peach',
-    label: 'Stage 1 · Change',
+    label: 'Stage 1 · Change detection',
     title: 'Siamese U-Net',
     summary:
       'Shared encoder on T1 and T2, fused at every scale. Predicts where change happened between the two dates.',
@@ -32,20 +32,22 @@ const STAGES = [
       ['Input', 'T1 + T2 · 4×256×256'],
       ['Output', '1 change logit (sigmoid)'],
       ['Size', '9.81 M params'],
+      ['Tiling', '256×256 window · stride 128 · Hann blend'],
       ['At inference', '9-model OOF ensemble + TTA · τ1 = 0.30'],
     ],
   },
   {
     id: '02',
     tone: 'blue',
-    label: 'Stage 2 · Classes',
+    label: 'Stage 2 · Segmentation',
     title: 'Semantic U-Net',
     summary:
-      'Plain skip-connected U-Net over T2. Names land cover for each pixel and never sees the Stage-1 mask.',
+      'Plain skip-connected U-Net over T2. Segments land cover for each pixel and never sees the Stage-1 mask.',
     specs: [
       ['Input', 'T2 · 4×256×256'],
       ['Output', '11 class logits (softmax)'],
       ['Size', '7.85 M params'],
+      ['Tiling', '256×256 window · stride 128 · Hann blend'],
       ['At inference', 'Frozen seed-2 checkpoint (s2) · cmin = 0.5'],
     ],
   },
@@ -96,13 +98,13 @@ const UNET_CARDS = [
 const DATASETS = [
   {
     name: 'OSCD',
-    role: 'Stage 1 · change',
+    role: 'Stage 1 · change detection',
     source: '24 cities; official 14 train / 10 test; 3-fold city-grouped CV',
     detail: 'Binary 0/255 change masks; 256×256 random crops, 50% change-positive.',
   },
   {
     name: 'WorldCover 2020 + Sentinel-2 L2A',
-    role: 'Stage 2 · classes',
+    role: 'Stage 2 · segmentation',
     source: 'Tiles 32ULV, 32ULU; 3,020 patches split 2,105 / 458 / 457 by 0.05° blocks',
     detail:
       '11 classes, 8 present in training — snow, mangroves and moss absent; shrubland only 356 px.',
@@ -171,6 +173,24 @@ const DESIGN_CHOICES = [
   {
     title: 'Swappable & reproducible',
     text: 'Each stage is config-driven with its own normalization stats and frozen checkpoint. Retraining Stage 1 does not touch Stage 2. Checkpoints are selected on validation only; test splits are evaluated once.',
+  },
+] as const;
+
+const WHY_UNET = [
+  {
+    index: '01',
+    title: 'Low inference cost',
+    text: 'Compact conv blocks — 9.81 M and 7.85 M parameters — with no heavy backbone. Each stage runs independently, so tiled inference stays fast and light.',
+  },
+  {
+    index: '02',
+    title: 'Size-agnostic inputs',
+    text: 'Fully convolutional with no fixed resolution: the same weights accept any spatial window. Four pooling levels divide height and width by 2⁴ = 16, so both dimensions must be a multiple of 16.',
+  },
+  {
+    index: '03',
+    title: '2ⁿ rule → we tile',
+    text: 'Because of the 2ⁿ divisibility rule, images are cut into 256×256 tiles (256 = 2⁸, a multiple of 16) at stride 128; edges are reflection-padded to a multiple of 16. Overlapping predictions are blended with Hann weights to remove seams.',
   },
 ] as const;
 
@@ -254,14 +274,15 @@ export default function ArchitecturePage() {
             Project architecture
           </p>
           <h2>
-            Two U-Nets.
+            Change detection and
             <br />
-            <span>One composed raster.</span>
+            <span>segmentation model.</span>
           </h2>
           <p className="arch-lede">
-            A co-registered Sentinel-2 L2A pair becomes a single uint8 semantic-change
-            map. Stage 1 finds what changed, Stage 2 names the land cover, and
-            Stage 3 combines them with fixed rules.
+            Two U-Nets and deterministic rules turn a co-registered Sentinel-2 L2A
+            pair into one uint8 semantic-change map. Stage 1 detects what changed,
+            Stage 2 segments the land cover, and Stage 3 combines them with fixed
+            rules.
           </p>
           <div className="arch-meta" aria-label="Project facts">
             {META.map((item, index) => (
@@ -314,8 +335,9 @@ export default function ArchitecturePage() {
                 <div>
                   <h2>Models &amp; pipeline</h2>
                   <p>
-                    Three small stages, each with one clear responsibility. Both
-                    networks take four 10 m bands on 256×256 tiles.
+                    A change detection model, a segmentation model, and fixed
+                    composition rules. Both networks take four 10 m bands on
+                    256×256 tiles.
                   </p>
                 </div>
               </header>
@@ -366,6 +388,24 @@ export default function ArchitecturePage() {
                     </div>
                     <p className="unet-card-note">{card.note}</p>
                     <p className="unet-card-flow">{card.flow}</p>
+                  </article>
+                ))}
+              </div>
+
+              <div className="arch-subhead">
+                <h3>Why U-Net?</h3>
+                <p>
+                  Small, fully convolutional, and tiled so any image size passes
+                  through cleanly.
+                </p>
+              </div>
+
+              <div className="arch-why">
+                {WHY_UNET.map((item) => (
+                  <article key={item.index} className="arch-why-item">
+                    <span className="arch-why-index">{item.index}</span>
+                    <h4>{item.title}</h4>
+                    <p>{item.text}</p>
                   </article>
                 ))}
               </div>
