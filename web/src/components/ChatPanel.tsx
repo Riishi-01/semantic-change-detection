@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
+import { buildAoiContext } from '../lib/aoi';
 import {
   sendMessage,
   newMessageId,
   type ChatMessage,
+  type ContextNotice,
 } from '../lib/chat';
+import type { AoiMeta } from '../lib/imagery';
 import { MarkdownLite } from '../lib/MarkdownLite';
 import {
   CheckIcon,
@@ -30,9 +33,16 @@ const SUGGESTIONS = [
   },
 ] as const;
 
+type ChatItem = ChatMessage | ContextNotice;
+
+function isMessage(item: ChatItem): item is ChatMessage {
+  return !('kind' in item);
+}
+
 interface ChatPanelProps {
   open: boolean;
   onClose: () => void;
+  aoi: AoiMeta | null;
 }
 
 function TypingDots() {
@@ -45,8 +55,8 @@ function TypingDots() {
   );
 }
 
-export function ChatPanel({ open, onClose }: ChatPanelProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
+  const [items, setItems] = useState<ChatItem[]>([]);
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamingId, setStreamingId] = useState<string | null>(null);
@@ -55,10 +65,29 @@ export function ChatPanel({ open, onClose }: ChatPanelProps) {
   const abortRef = useRef<AbortController | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const prevAoiIdRef = useRef<string | null>(null);
+  const aoiId = aoi?.id ?? null;
+  const aoiName = aoi?.name ?? '';
 
   useEffect(() => {
     return () => abortRef.current?.abort();
   }, []);
+
+  useEffect(() => {
+    // Switching AOI changes the assistant's internal context: stop any reply
+    // still streaming under the old place and mark the switch in the thread.
+    const previous = prevAoiIdRef.current;
+    prevAoiIdRef.current = aoiId;
+    if (!aoiId || previous === null || previous === aoiId) return;
+    abortRef.current?.abort();
+    setItems((prev) => {
+      if (!prev.some(isMessage)) return prev;
+      return [
+        ...prev,
+        { id: newMessageId(), kind: 'context', label: aoiName },
+      ];
+    });
+  }, [aoiId, aoiName]);
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -70,17 +99,20 @@ export function ChatPanel({ open, onClose }: ChatPanelProps) {
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    if (messages.length === 0) {
+    if (items.length === 0) {
       el.scrollTop = 0;
       return;
     }
     el.scrollTop = el.scrollHeight;
-  }, [messages, isStreaming]);
+  }, [items, isStreaming]);
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key !== 'Escape') return;
+      // The AOI picker handles Escape itself; don't also collapse the panel.
+      if (document.querySelector('.aoi-picker')) return;
+      onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -96,36 +128,41 @@ export function ChatPanel({ open, onClose }: ChatPanelProps) {
       content: text,
     };
     const assistantId = newMessageId();
-    const history = [...messages, userMessage];
+    const history = [...items.filter(isMessage), userMessage];
 
-    setMessages([...history, { id: assistantId, role: 'assistant', content: '' }]);
+    setItems((prev) => [
+      ...prev,
+      userMessage,
+      { id: assistantId, role: 'assistant', content: '' },
+    ]);
     setInput('');
     setIsStreaming(true);
     setStreamingId(assistantId);
 
     const controller = new AbortController();
     abortRef.current = controller;
+    const context = buildAoiContext(aoi);
 
     try {
-      await sendMessage(history, {
+      await sendMessage(history, context, {
         signal: controller.signal,
         onToken: (token) => {
-          setMessages((prev) =>
-            prev.map((message) =>
-              message.id === assistantId
-                ? { ...message, content: message.content + token }
-                : message,
+          setItems((prev) =>
+            prev.map((item) =>
+              isMessage(item) && item.id === assistantId
+                ? { ...item, content: item.content + token }
+                : item,
             ),
           );
         },
       });
     } finally {
       if (controller.signal.aborted) {
-        setMessages((prev) =>
-          prev.map((message) =>
-            message.id === assistantId && !message.content
-              ? { ...message, content: 'Response stopped.' }
-              : message,
+        setItems((prev) =>
+          prev.map((item) =>
+            isMessage(item) && item.id === assistantId && !item.content
+              ? { ...item, content: 'Response stopped.' }
+              : item,
           ),
         );
       }
@@ -176,9 +213,11 @@ export function ChatPanel({ open, onClose }: ChatPanelProps) {
         </div>
         <div className="chat-heading">
           <h2 className="chat-title">AI Assistant</h2>
-          <p className="chat-status">
-            <span className="status-dot" />
-            Satamrai, Shamshabad, Hyderabad
+          <p className="chat-status" title={aoi?.name}>
+            <span className="chat-aoi-chip">
+              <span className="status-dot" />
+              <span className="chat-aoi-name">{aoi ? aoi.name : 'Loading AOI…'}</span>
+            </span>
           </p>
         </div>
         <div className="header-actions">
@@ -201,7 +240,7 @@ export function ChatPanel({ open, onClose }: ChatPanelProps) {
         aria-live="polite"
         aria-relevant="additions text"
       >
-        {messages.length === 0 ? (
+        {items.length === 0 ? (
           <div className="empty-state">
             <div className="empty-mark">
               <SparkleIcon width={20} height={20} />
@@ -210,7 +249,7 @@ export function ChatPanel({ open, onClose }: ChatPanelProps) {
               <h3>How can I help you read this change?</h3>
               <p>
                 Ask about land-cover transitions, ambiguous pixels, or how the two
-                stages fit together.
+                stages fit together{aoi ? ` in ${aoi.shortName}` : ''}.
               </p>
             </div>
             <div className="suggestions" aria-label="Suggested prompts">
@@ -227,7 +266,17 @@ export function ChatPanel({ open, onClose }: ChatPanelProps) {
             </div>
           </div>
         ) : (
-          messages.map((message) => {
+          items.map((item) => {
+            if (!isMessage(item)) {
+              return (
+                <div key={item.id} className="context-divider" role="separator">
+                  <span>
+                    Context switched to <strong>{item.label}</strong>
+                  </span>
+                </div>
+              );
+            }
+            const message = item;
             const active = isStreaming && message.id === streamingId;
             if (message.role === 'user') {
               return (
@@ -318,7 +367,8 @@ export function ChatPanel({ open, onClose }: ChatPanelProps) {
           </div>
         </div>
         <p className="composer-note">
-          Demo mode — replies are generated locally. Connect a model API for live answers.
+          Demo mode — replies are generated locally from the active AOI. Connect a model
+          API for live answers.
         </p>
       </form>
     </aside>

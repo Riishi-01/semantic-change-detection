@@ -1,0 +1,919 @@
+{
+  "defaultAoi": "satamrai",
+  "legend": [
+    {
+      "code": 0,
+      "name": "unchanged",
+      "color": "#e6e6e6",
+      "kind": "state"
+    },
+    {
+      "code": 12,
+      "name": "ambiguous",
+      "color": "#ff00ff",
+      "kind": "state"
+    },
+    {
+      "code": 255,
+      "name": "nodata",
+      "color": "#000000",
+      "kind": "state"
+    },
+    {
+      "code": 1,
+      "name": "tree_cover",
+      "color": "#006400",
+      "kind": "class"
+    },
+    {
+      "code": 2,
+      "name": "shrubland",
+      "color": "#a0783c",
+      "kind": "class"
+    },
+    {
+      "code": 3,
+      "name": "grassland",
+      "color": "#aadc50",
+      "kind": "class"
+    },
+    {
+      "code": 4,
+      "name": "cropland",
+      "color": "#f0c83c",
+      "kind": "class"
+    },
+    {
+      "code": 5,
+      "name": "built_up",
+      "color": "#dc2828",
+      "kind": "class"
+    },
+    {
+      "code": 6,
+      "name": "bare_sparse",
+      "color": "#c8aa8c",
+      "kind": "class"
+    },
+    {
+      "code": 7,
+      "name": "snow_ice",
+      "color": "#aadcff",
+      "kind": "class"
+    },
+    {
+      "code": 8,
+      "name": "water",
+      "color": "#005aff",
+      "kind": "class"
+    },
+    {
+      "code": 9,
+      "name": "herbaceous_wetland",
+      "color": "#00b4c8",
+      "kind": "class"
+    },
+    {
+      "code": 10,
+      "name": "mangroves",
+      "color": "#8c50c8",
+      "kind": "class"
+    },
+    {
+      "code": 11,
+      "name": "moss_lichen",
+      "color": "#6ea06e",
+      "kind": "class"
+    }
+  ],
+  "aois": [
+    {
+      "id": "satamrai",
+      "aoi": "out_hyderabad",
+      "name": "Satamrai, Shamshabad, Hyderabad",
+      "shortName": "Satamrai",
+      "group": "hyderabad",
+      "groupLabel": "Hyderabad, India",
+      "tile": "44QKE",
+      "width": 512,
+      "height": 512,
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "crs": "EPSG:32644",
+      "utmZone": 44,
+      "northern": true,
+      "pixelSizeM": 10.0,
+      "bounds": {
+        "left": 224200.0,
+        "bottom": 1909800.0,
+        "right": 229320.0,
+        "top": 1914920.0
+      },
+      "center": {
+        "lat": 17.280075,
+        "lon": 78.429864
+      },
+      "dates": {
+        "before": "2020-03-29",
+        "after": "2024-03-23"
+      },
+      "stats": {
+        "changedPct": 12.24,
+        "confidentPct": 11.99,
+        "confidentHa": 314.2,
+        "ambiguousHa": 6.6,
+        "ambiguousPctOfChanged": 2.05,
+        "totalHa": 2621.4,
+        "changedPixels": 31424,
+        "ambiguousPixels": 657,
+        "topClasses": [
+          {
+            "code": 6,
+            "name": "bare_sparse",
+            "pct": 88.21
+          },
+          {
+            "code": 5,
+            "name": "built_up",
+            "pct": 4.59
+          },
+          {
+            "code": 4,
+            "name": "cropland",
+            "pct": 2.72
+          }
+        ],
+        "topTransitions": [
+          {
+            "from": "bare_sparse",
+            "to": "bare_sparse",
+            "count": 22736
+          },
+          {
+            "from": "cropland",
+            "to": "bare_sparse",
+            "count": 3423
+          },
+          {
+            "from": "bare_sparse",
+            "to": "built_up",
+            "count": 1303
+          }
+        ]
+      }
+    },
+    {
+      "id": "kokapet",
+      "aoi": "in_kokapet_neopolis",
+      "name": "Kokapet–Neopolis, Hyderabad",
+      "shortName": "Kokapet–Neopolis",
+      "group": "hyderabad",
+      "groupLabel": "Hyderabad, India",
+      "tile": "44QKE",
+      "width": 512,
+      "height": 512,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "crs": "EPSG:32644",
+      "utmZone": 44,
+      "northern": true,
+      "pixelSizeM": 10.0,
+      "bounds": {
+        "left": 208580.0,
+        "bottom": 1921720.0,
+        "right": 218820.0,
+        "top": 1931960.0
+      },
+      "center": {
+        "lat": 17.409208,
+        "lon": 78.305207
+      },
+      "dates": {
+        "before": "2023-02-02",
+        "after": "2026-02-21"
+      },
+      "stats": {
+        "changedPct": 9.51,
+        "confidentPct": 9.41,
+        "confidentHa": 987.0,
+        "ambiguousHa": 9.8,
+        "ambiguousPctOfChanged": 0.98,
+        "totalHa": 10485.8,
+        "changedPixels": 98703,
+        "ambiguousPixels": 976,
+        "topClasses": [
+          {
+            "code": 6,
+            "name": "bare_sparse",
+            "pct": 67.39
+          },
+          {
+            "code": 5,
+            "name": "built_up",
+            "pct": 30.43
+          },
+          {
+            "code": 8,
+            "name": "water",
+            "pct": 0.53
+          }
+        ],
+        "topTransitions": [
+          {
+            "from": "bare_sparse",
+            "to": "bare_sparse",
+            "count": 50253
+          },
+          {
+            "from": "bare_sparse",
+            "to": "built_up",
+            "count": 23694
+          },
+          {
+            "from": "built_up",
+            "to": "built_up",
+            "count": 5006
+          }
+        ]
+      }
+    },
+    {
+      "id": "tukkuguda",
+      "aoi": "in_tukkuguda_raviryal",
+      "name": "Tukkuguda–Raviryal, Hyderabad",
+      "shortName": "Tukkuguda–Raviryal",
+      "group": "hyderabad",
+      "groupLabel": "Hyderabad, India",
+      "tile": "44QKE",
+      "width": 512,
+      "height": 512,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "crs": "EPSG:32644",
+      "utmZone": 44,
+      "northern": true,
+      "pixelSizeM": 10.0,
+      "bounds": {
+        "left": 225960.0,
+        "bottom": 1901060.0,
+        "right": 236200.0,
+        "top": 1911300.0
+      },
+      "center": {
+        "lat": 17.224782,
+        "lon": 78.47123
+      },
+      "dates": {
+        "before": "2023-02-02",
+        "after": "2026-02-21"
+      },
+      "stats": {
+        "changedPct": 10.27,
+        "confidentPct": 10.13,
+        "confidentHa": 1062.0,
+        "ambiguousHa": 14.6,
+        "ambiguousPctOfChanged": 1.36,
+        "totalHa": 10485.8,
+        "changedPixels": 106201,
+        "ambiguousPixels": 1459,
+        "topClasses": [
+          {
+            "code": 6,
+            "name": "bare_sparse",
+            "pct": 81.71
+          },
+          {
+            "code": 5,
+            "name": "built_up",
+            "pct": 10.39
+          },
+          {
+            "code": 4,
+            "name": "cropland",
+            "pct": 3.62
+          }
+        ],
+        "topTransitions": [
+          {
+            "from": "bare_sparse",
+            "to": "bare_sparse",
+            "count": 55404
+          },
+          {
+            "from": "cropland",
+            "to": "bare_sparse",
+            "count": 11417
+          },
+          {
+            "from": "grassland",
+            "to": "bare_sparse",
+            "count": 10328
+          }
+        ]
+      }
+    },
+    {
+      "id": "sunnam",
+      "aoi": "in_sunnam_cheruvu",
+      "name": "Sunnam Cheruvu, Hyderabad",
+      "shortName": "Sunnam Cheruvu",
+      "group": "hyderabad",
+      "groupLabel": "Hyderabad, India",
+      "tile": "44QKE",
+      "width": 512,
+      "height": 512,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "crs": "EPSG:32644",
+      "utmZone": 44,
+      "northern": true,
+      "pixelSizeM": 10.0,
+      "bounds": {
+        "left": 219060.0,
+        "bottom": 1926360.0,
+        "right": 229300.0,
+        "top": 1936600.0
+      },
+      "center": {
+        "lat": 17.452414,
+        "lon": 78.403181
+      },
+      "dates": {
+        "before": "2023-10-25",
+        "after": "2026-12-13"
+      },
+      "stats": {
+        "changedPct": 5.69,
+        "confidentPct": 5.64,
+        "confidentHa": 591.0,
+        "ambiguousHa": 5.8,
+        "ambiguousPctOfChanged": 0.97,
+        "totalHa": 10485.8,
+        "changedPixels": 59098,
+        "ambiguousPixels": 578,
+        "topClasses": [
+          {
+            "code": 6,
+            "name": "bare_sparse",
+            "pct": 55.08
+          },
+          {
+            "code": 5,
+            "name": "built_up",
+            "pct": 41.34
+          },
+          {
+            "code": 3,
+            "name": "grassland",
+            "pct": 1.23
+          }
+        ],
+        "topTransitions": [
+          {
+            "from": "bare_sparse",
+            "to": "built_up",
+            "count": 12417
+          },
+          {
+            "from": "bare_sparse",
+            "to": "bare_sparse",
+            "count": 11805
+          },
+          {
+            "from": "tree_cover",
+            "to": "bare_sparse",
+            "count": 10356
+          }
+        ]
+      },
+      "note": "The Dec-2026 lake surface is green/turbid and Stage 2 labels it bare_sparse rather than water — a known class-transfer limitation."
+    },
+    {
+      "id": "uppal",
+      "aoi": "in_uppal_nalla_cheruvu",
+      "name": "Uppal Nalla Cheruvu, Hyderabad",
+      "shortName": "Uppal Nalla Cheruvu",
+      "group": "hyderabad",
+      "groupLabel": "Hyderabad, India",
+      "tile": "44QKE",
+      "width": 512,
+      "height": 512,
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "crs": "EPSG:32644",
+      "utmZone": 44,
+      "northern": true,
+      "pixelSizeM": 10.0,
+      "bounds": {
+        "left": 237660.0,
+        "bottom": 1920740.0,
+        "right": 247900.0,
+        "top": 1930980.0
+      },
+      "center": {
+        "lat": 17.403868,
+        "lon": 78.57885
+      },
+      "dates": {
+        "before": "2023-10-25",
+        "after": "2026-12-13"
+      },
+      "stats": {
+        "changedPct": 2.59,
+        "confidentPct": 2.56,
+        "confidentHa": 268.1,
+        "ambiguousHa": 3.2,
+        "ambiguousPctOfChanged": 1.16,
+        "totalHa": 10485.8,
+        "changedPixels": 26814,
+        "ambiguousPixels": 316,
+        "topClasses": [
+          {
+            "code": 6,
+            "name": "bare_sparse",
+            "pct": 55.4
+          },
+          {
+            "code": 5,
+            "name": "built_up",
+            "pct": 38.52
+          },
+          {
+            "code": 3,
+            "name": "grassland",
+            "pct": 2.9
+          }
+        ],
+        "topTransitions": [
+          {
+            "from": "bare_sparse",
+            "to": "bare_sparse",
+            "count": 6001
+          },
+          {
+            "from": "bare_sparse",
+            "to": "built_up",
+            "count": 5579
+          },
+          {
+            "from": "built_up",
+            "to": "built_up",
+            "count": 3174
+          }
+        ]
+      },
+      "note": "The water-level increase is only partly flagged by Stage 1; lake-polygon validation shows spectral water rising from 6.1% to 68.7%."
+    },
+    {
+      "id": "amsterdam",
+      "aoi": "out_amsterdam",
+      "name": "Amsterdam, Netherlands",
+      "shortName": "Amsterdam",
+      "group": "out_of_domain",
+      "groupLabel": "Out-of-domain · Europe",
+      "tile": "31UFU",
+      "width": 512,
+      "height": 512,
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "crs": "EPSG:32631",
+      "utmZone": 31,
+      "northern": true,
+      "pixelSizeM": 10.0,
+      "bounds": {
+        "left": 626800.0,
+        "bottom": 5800780.0,
+        "right": 631920.0,
+        "top": 5805900.0
+      },
+      "center": {
+        "lat": 52.365049,
+        "lon": 4.899906
+      },
+      "dates": {
+        "before": "2020-09-22",
+        "after": "2024-08-12"
+      },
+      "stats": {
+        "changedPct": 0.84,
+        "confidentPct": 0.82,
+        "confidentHa": 21.6,
+        "ambiguousHa": 0.5,
+        "ambiguousPctOfChanged": 2.17,
+        "totalHa": 2621.4,
+        "changedPixels": 2161,
+        "ambiguousPixels": 48,
+        "topClasses": [
+          {
+            "code": 5,
+            "name": "built_up",
+            "pct": 91.08
+          },
+          {
+            "code": 8,
+            "name": "water",
+            "pct": 5.3
+          },
+          {
+            "code": 6,
+            "name": "bare_sparse",
+            "pct": 1.18
+          }
+        ],
+        "topTransitions": [
+          {
+            "from": "built_up",
+            "to": "built_up",
+            "count": 1833
+          },
+          {
+            "from": "water",
+            "to": "built_up",
+            "count": 121
+          },
+          {
+            "from": "water",
+            "to": "water",
+            "count": 92
+          }
+        ]
+      }
+    },
+    {
+      "id": "bordeaux",
+      "aoi": "out_bordeaux",
+      "name": "Bordeaux, France",
+      "shortName": "Bordeaux",
+      "group": "out_of_domain",
+      "groupLabel": "Out-of-domain · Europe",
+      "tile": "30TXQ",
+      "width": 512,
+      "height": 512,
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "crs": "EPSG:32630",
+      "utmZone": 30,
+      "northern": true,
+      "pixelSizeM": 10.0,
+      "bounds": {
+        "left": 689060.0,
+        "bottom": 4966600.0,
+        "right": 694180.0,
+        "top": 4971720.0
+      },
+      "center": {
+        "lat": 44.850106,
+        "lon": -0.575065
+      },
+      "dates": {
+        "before": "2020-07-27",
+        "after": "2024-08-05"
+      },
+      "stats": {
+        "changedPct": 2.42,
+        "confidentPct": 2.36,
+        "confidentHa": 62.0,
+        "ambiguousHa": 1.4,
+        "ambiguousPctOfChanged": 2.24,
+        "totalHa": 2621.4,
+        "changedPixels": 6195,
+        "ambiguousPixels": 142,
+        "topClasses": [
+          {
+            "code": 5,
+            "name": "built_up",
+            "pct": 81.69
+          },
+          {
+            "code": 6,
+            "name": "bare_sparse",
+            "pct": 12.56
+          },
+          {
+            "code": 3,
+            "name": "grassland",
+            "pct": 2.62
+          }
+        ],
+        "topTransitions": [
+          {
+            "from": "built_up",
+            "to": "built_up",
+            "count": 2819
+          },
+          {
+            "from": "bare_sparse",
+            "to": "built_up",
+            "count": 1603
+          },
+          {
+            "from": "grassland",
+            "to": "built_up",
+            "count": 528
+          }
+        ]
+      }
+    },
+    {
+      "id": "grenoble",
+      "aoi": "out_grenoble",
+      "name": "Grenoble, France",
+      "shortName": "Grenoble",
+      "group": "out_of_domain",
+      "groupLabel": "Out-of-domain · Europe",
+      "tile": "31TGL",
+      "width": 512,
+      "height": 512,
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "crs": "EPSG:32631",
+      "utmZone": 31,
+      "northern": true,
+      "pixelSizeM": 10.0,
+      "bounds": {
+        "left": 712280.0,
+        "bottom": 5005140.0,
+        "right": 717400.0,
+        "top": 5010260.0
+      },
+      "center": {
+        "lat": 45.190032,
+        "lon": 5.734928
+      },
+      "dates": {
+        "before": "2020-09-04",
+        "after": "2024-08-09"
+      },
+      "stats": {
+        "changedPct": 1.05,
+        "confidentPct": 1.04,
+        "confidentHa": 27.3,
+        "ambiguousHa": 0.3,
+        "ambiguousPctOfChanged": 1.09,
+        "totalHa": 2621.4,
+        "changedPixels": 2730,
+        "ambiguousPixels": 30,
+        "topClasses": [
+          {
+            "code": 5,
+            "name": "built_up",
+            "pct": 94.13
+          },
+          {
+            "code": 6,
+            "name": "bare_sparse",
+            "pct": 3.66
+          },
+          {
+            "code": 3,
+            "name": "grassland",
+            "pct": 0.76
+          }
+        ],
+        "topTransitions": [
+          {
+            "from": "built_up",
+            "to": "built_up",
+            "count": 2102
+          },
+          {
+            "from": "tree_cover",
+            "to": "built_up",
+            "count": 241
+          },
+          {
+            "from": "bare_sparse",
+            "to": "built_up",
+            "count": 128
+          }
+        ]
+      }
+    },
+    {
+      "id": "orleans",
+      "aoi": "out_orleans",
+      "name": "Orléans, France",
+      "shortName": "Orléans",
+      "group": "out_of_domain",
+      "groupLabel": "Out-of-domain · Europe",
+      "tile": "31UDP",
+      "width": 512,
+      "height": 512,
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "crs": "EPSG:32631",
+      "utmZone": 31,
+      "northern": true,
+      "pixelSizeM": 10.0,
+      "bounds": {
+        "left": 415300.0,
+        "bottom": 5308780.0,
+        "right": 420420.0,
+        "top": 5313900.0
+      },
+      "center": {
+        "lat": 47.950103,
+        "lon": 1.899915
+      },
+      "dates": {
+        "before": "2020-06-24",
+        "after": "2024-08-22"
+      },
+      "stats": {
+        "changedPct": 1.56,
+        "confidentPct": 1.45,
+        "confidentHa": 37.9,
+        "ambiguousHa": 2.9,
+        "ambiguousPctOfChanged": 7.13,
+        "totalHa": 2621.4,
+        "changedPixels": 3793,
+        "ambiguousPixels": 291,
+        "topClasses": [
+          {
+            "code": 5,
+            "name": "built_up",
+            "pct": 70.4
+          },
+          {
+            "code": 6,
+            "name": "bare_sparse",
+            "pct": 16.5
+          },
+          {
+            "code": 3,
+            "name": "grassland",
+            "pct": 3.35
+          }
+        ],
+        "topTransitions": [
+          {
+            "from": "built_up",
+            "to": "built_up",
+            "count": 1314
+          },
+          {
+            "from": "bare_sparse",
+            "to": "built_up",
+            "count": 894
+          },
+          {
+            "from": "grassland",
+            "to": "built_up",
+            "count": 548
+          }
+        ]
+      }
+    },
+    {
+      "id": "32ulu",
+      "aoi": "in_32ULU",
+      "name": "32ULU · Vosges, France",
+      "shortName": "32ULU",
+      "group": "in_domain",
+      "groupLabel": "In-domain · WorldCover tile",
+      "tile": "32ULU",
+      "width": 512,
+      "height": 512,
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "crs": "EPSG:32632",
+      "utmZone": 32,
+      "northern": true,
+      "pixelSizeM": 10.0,
+      "bounds": {
+        "left": 340960.0,
+        "bottom": 5353920.0,
+        "right": 346080.0,
+        "top": 5359040.0
+      },
+      "center": {
+        "lat": 48.342106,
+        "lon": 6.888232
+      },
+      "dates": {
+        "before": "2020-07-31",
+        "after": "2024-08-24"
+      },
+      "stats": {
+        "changedPct": 0.51,
+        "confidentPct": 0.51,
+        "confidentHa": 13.2,
+        "ambiguousHa": 0.1,
+        "ambiguousPctOfChanged": 0.67,
+        "totalHa": 2621.4,
+        "changedPixels": 1325,
+        "ambiguousPixels": 9,
+        "topClasses": [
+          {
+            "code": 3,
+            "name": "grassland",
+            "pct": 67.62
+          },
+          {
+            "code": 4,
+            "name": "cropland",
+            "pct": 20.84
+          },
+          {
+            "code": 5,
+            "name": "built_up",
+            "pct": 9.52
+          }
+        ],
+        "topTransitions": [
+          {
+            "from": "cropland",
+            "to": "grassland",
+            "count": 568
+          },
+          {
+            "from": "grassland",
+            "to": "grassland",
+            "count": 330
+          },
+          {
+            "from": "cropland",
+            "to": "cropland",
+            "count": 268
+          }
+        ]
+      },
+      "note": "In-domain WorldCover tile; most flagged change is grassland/cropland same-season shifts and should be checked visually."
+    },
+    {
+      "id": "32ulv",
+      "aoi": "in_32ULV",
+      "name": "32ULV · Moselle border, France",
+      "shortName": "32ULV",
+      "group": "in_domain",
+      "groupLabel": "In-domain · WorldCover tile",
+      "tile": "32ULV",
+      "width": 512,
+      "height": 512,
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "crs": "EPSG:32632",
+      "utmZone": 32,
+      "northern": true,
+      "pixelSizeM": 10.0,
+      "bounds": {
+        "left": 340960.0,
+        "bottom": 5453940.0,
+        "right": 346080.0,
+        "top": 5459060.0
+      },
+      "center": {
+        "lat": 49.241258,
+        "lon": 6.850139
+      },
+      "dates": {
+        "before": "2020-09-21",
+        "after": "2024-08-24"
+      },
+      "stats": {
+        "changedPct": 1.7,
+        "confidentPct": 1.66,
+        "confidentHa": 43.4,
+        "ambiguousHa": 1.1,
+        "ambiguousPctOfChanged": 2.56,
+        "totalHa": 2621.4,
+        "changedPixels": 4342,
+        "ambiguousPixels": 114,
+        "topClasses": [
+          {
+            "code": 5,
+            "name": "built_up",
+            "pct": 56.62
+          },
+          {
+            "code": 3,
+            "name": "grassland",
+            "pct": 20.92
+          },
+          {
+            "code": 6,
+            "name": "bare_sparse",
+            "pct": 12.39
+          }
+        ],
+        "topTransitions": [
+          {
+            "from": "built_up",
+            "to": "built_up",
+            "count": 1028
+          },
+          {
+            "from": "bare_sparse",
+            "to": "grassland",
+            "count": 760
+          },
+          {
+            "from": "bare_sparse",
+            "to": "built_up",
+            "count": 718
+          }
+        ]
+      }
+    }
+  ]
+}

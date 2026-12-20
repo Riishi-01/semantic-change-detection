@@ -1,15 +1,15 @@
-import { displayName, type ImageryMeta } from '../lib/imagery';
+import { displayName, type LegendItem } from '../lib/imagery';
 
 interface ScLegendProps {
-  meta: ImageryMeta | null;
+  legend: LegendItem[] | null;
 }
 
-export function ScLegend({ meta }: ScLegendProps) {
-  const items = meta?.legend ?? [];
+export function ScLegend({ legend }: ScLegendProps) {
+  const items = legend ?? [];
 
   return (
     <div className="island-legend" role="list" aria-label="SCD legend">
-      {meta ? (
+      {legend ? (
         items.map((item) => (
           <div
             className="legend-item"

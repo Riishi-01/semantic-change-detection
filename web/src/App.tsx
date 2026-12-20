@@ -1,32 +1,65 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChatPanel } from './components/ChatPanel';
 import { MaskControl } from './components/MaskControl';
 import { ScLegend } from './components/ScLegend';
-import { SatamraiStage } from './components/SatamraiStage';
+import { ImageryStage } from './components/ImageryStage';
 import { SparkleIcon } from './components/Icons';
-import { DATA_BASE, type ImageryMeta } from './lib/imagery';
+import { INDEX_URL, type AoiIndex } from './lib/imagery';
 
 export default function App() {
   const [panelOpen, setPanelOpen] = useState(true);
-  const [meta, setMeta] = useState<ImageryMeta | null>(null);
+  const [index, setIndex] = useState<AoiIndex | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [maskEnabled, setMaskEnabled] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`${DATA_BASE}meta.json`)
+    fetch(INDEX_URL)
       .then((res) => {
-        if (!res.ok) throw new Error('Unable to load imagery metadata');
-        return res.json() as Promise<ImageryMeta>;
+        if (!res.ok) throw new Error('Unable to load AOI manifest');
+        return res.json() as Promise<AoiIndex>;
       })
       .then((data) => {
-        if (!cancelled) setMeta(data);
+        if (cancelled) return;
+        setIndex(data);
+        const preferred = data.aois.find((aoi) => aoi.id === data.defaultAoi);
+        setActiveId((preferred ?? data.aois[0])?.id ?? null);
       })
-      .catch(() => {
-        // Stage/legend show their own loading fallbacks; keep the shell quiet.
+      .catch((err) => {
+        if (!cancelled) {
+          setLoadError(err instanceof Error ? err.message : 'Unable to load AOI manifest');
+        }
       });
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  const aois = useMemo(() => index?.aois ?? [], [index]);
+  const activeIndex = useMemo(() => {
+    const found = aois.findIndex((aoi) => aoi.id === activeId);
+    return found >= 0 ? found : 0;
+  }, [aois, activeId]);
+  const activeAoi = aois[activeIndex] ?? null;
+
+  const navigate = useCallback(
+    (delta: number) => {
+      setActiveId((current) => {
+        if (aois.length === 0) return current;
+        const currentIndex = Math.max(
+          0,
+          aois.findIndex((aoi) => aoi.id === current),
+        );
+        const nextIndex = Math.min(aois.length - 1, Math.max(0, currentIndex + delta));
+        return aois[nextIndex]?.id ?? current;
+      });
+    },
+    [aois],
+  );
+
+  const selectAoi = useCallback((id: string) => {
+    setActiveId(id);
   }, []);
 
   return (
@@ -58,16 +91,29 @@ export default function App() {
           </nav>
         </div>
         <div className="island-divider" aria-hidden="true" />
-        <ScLegend meta={meta} />
+        <ScLegend legend={index?.legend ?? null} />
       </header>
 
       <div className="workspace">
         <main className="stage">
-          <SatamraiStage meta={meta} maskEnabled={maskEnabled} />
+          <ImageryStage
+            aois={aois}
+            activeIndex={activeIndex}
+            legend={index?.legend ?? []}
+            maskEnabled={maskEnabled}
+            loading={!index && !loadError}
+            loadError={loadError}
+            onNavigate={navigate}
+            onSelect={selectAoi}
+          />
         </main>
       </div>
 
-      <ChatPanel open={panelOpen} onClose={() => setPanelOpen(false)} />
+      <ChatPanel
+        open={panelOpen}
+        onClose={() => setPanelOpen(false)}
+        aoi={activeAoi}
+      />
 
       {!panelOpen ? (
         <button
