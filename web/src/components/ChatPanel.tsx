@@ -470,7 +470,7 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
           </div>
         </div>
         <p className="composer-note">
-          Answers use this AOI&apos;s change summary — verify important findings.
+          Ask a question about the map — verify important findings.
         </p>
       </form>
     </aside>
