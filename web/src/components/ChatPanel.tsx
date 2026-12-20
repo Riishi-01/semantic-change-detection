@@ -30,7 +30,7 @@ const SUGGESTIONS = [
     tone: 'blue',
   },
   {
-    label: 'Where is confidence low?',
+    label: 'Explain the project',
     tone: 'lime',
   },
 ] as const;
@@ -353,7 +353,7 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
               <h3>
                 Hi — I&apos;m the change analyst for {aoi ? aoi.shortName : 'this AOI'}.
               </h3>
-              <p>Ask about class changes, transitions, or confidence.</p>
+              <p>Ask about class changes, transitions, or the project.</p>
             </div>
             <div className="suggestions" aria-label="Suggested prompts">
               {SUGGESTIONS.map((suggestion) => (

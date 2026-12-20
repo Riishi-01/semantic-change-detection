@@ -17,6 +17,7 @@ from ai_assistant.chain.final_call import (
 )
 from ai_assistant.chain.input import (
     AOI_JSON_PATH,
+    PROJECT_DETAILS,
     build_chat_messages,
     build_summary_messages,
     format_fact_sheet,
@@ -93,12 +94,33 @@ def test_summary_messages_include_details_and_tone_rules():
     messages = build_summary_messages("satamrai")
     assert [m["role"] for m in messages] == ["system", "user"]
     system = messages[0]["content"]
+    assert "PROJECT DETAILS" in system
     assert "AOI DETAILS" in system
+    assert "Siamese U-Net" in system and "Semantic U-Net" in system
+    assert "F1 0.5936" in system and "mIoU 0.524" in system
     assert "Satamrai" in system
     assert "Never mention precomputed data" in system
     assert "centre coordinates" in system.lower()
     assert "timeframe" in system.lower()
     assert "direct, calm, plain-language" in system.lower()
+
+
+def test_project_context_is_shared_across_aois():
+    assert "Change detection" in PROJECT_DETAILS
+    assert "Siamese U-Net" in PROJECT_DETAILS
+    assert "Semantic U-Net" in PROJECT_DETAILS
+    assert "F1 0.5936" in PROJECT_DETAILS
+    assert "mIoU 0.524" in PROJECT_DETAILS
+    for term in ("precomputed", "cache", "manifest", "fact sheet", "prompt"):
+        assert term not in PROJECT_DETAILS.lower()
+
+    sat = build_chat_messages("satamrai", [], prompt="Explain the project")[0]["content"]
+    ams = build_chat_messages("amsterdam", [], prompt="Explain the project")[0]["content"]
+    assert PROJECT_DETAILS in sat and PROJECT_DETAILS in ams
+    sat_prefix, sat_aoi = sat.split("AOI DETAILS:", 1)
+    ams_prefix, ams_aoi = ams.split("AOI DETAILS:", 1)
+    assert sat_prefix == ams_prefix  # project context identical across AOIs
+    assert sat_aoi != ams_aoi
 
 
 def test_chat_messages_order_summary_and_prompt():

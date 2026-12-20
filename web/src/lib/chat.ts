@@ -230,14 +230,17 @@ function buildDemoReply(prompt: string, context: AoiContext | null): string {
 - **Main transitions** — ${topTransitionLine(context)}.`;
   }
 
-  if (p.includes('model') || p.includes('architecture') || p.includes('how')) {
-    return `The pipeline has three steps:
+  if (
+    p.includes('project') ||
+    p.includes('model') ||
+    p.includes('architecture') ||
+    p.includes('how')
+  ) {
+    return `Two models in sequence:
 
-- **Change detection** flags changed pixels between the two dates.
-- **Classification** labels land cover on each date.
-- **Composition** combines both into one change map.
-
-For ${context.shortName}, that gives **${context.confidentHa.toFixed(1)} ha** of confident change and **${context.ambiguousHa.toFixed(1)} ha** of uncertain pixels.`;
+- **Change detection (Siamese U-Net)** — shared encoder on T1 and T2 (9.81 M params); a 9-model ensemble + TTA flags changed pixels at τ1 = 0.30.
+- **Segmentation (Semantic U-Net)** — labels the changes into 11 WorldCover classes (7.85 M params); pixels below confidence 0.5 are ambiguous. Deterministic rules compose the final map.
+- **Evaluation** — Stage 1 OSCD test F1 0.594 / IoU 0.422; Stage 2 held-out test mIoU 0.524; external DW300 mIoU 0.268. Model-based predictions, not ground truth.`;
   }
 
   if (p.includes('accuracy') || p.includes('eval') || p.includes('caveat') || p.includes('trust')) {
@@ -268,7 +271,7 @@ For ${context.shortName}, that gives **${context.confidentHa.toFixed(1)} ha** of
 - **Main class shifts** — ${topClassLine(context)}.
 - **Uncertainty** — ${context.ambiguousHa.toFixed(1)} ha (${context.ambiguousPctOfChanged.toFixed(1)}% of flagged change).
 
-Ask about class changes, transitions, or confidence.`;
+Ask about class changes, transitions, or the project.`;
 }
 
 function sleep(ms: number, signal?: AbortSignal): Promise<void> {

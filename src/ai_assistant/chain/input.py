@@ -14,6 +14,19 @@ AOI_JSON_PATH = Path(__file__).resolve().parents[1] / "aoi.json"
 MAX_HISTORY_MESSAGES = 10
 MAX_HISTORY_CHARS = 6000
 
+# Static project context, shared by every AOI. Kept separate from the per-AOI
+# facts so the assistant can explain the model, training and evaluation even
+# when the active imagery changes.
+PROJECT_DETAILS = """Change detection and segmentation model — two-stage Sentinel-2 pipeline (same for every AOI).
+- Input: co-registered Sentinel-2 L2A pair, T1 earlier and T2 later, 4 bands [B2, B3, B4, B8], 10 m, 256x256 tiles.
+- Stage 1 — Change detection (Siamese U-Net, 9.81 M params): shared encoder on T1 and T2 (widths 32-64-128-256, bottleneck 512), features concatenated at every skip and the bottleneck, decoder outputs 1 change logit. Inference: 9-model ensemble (3 folds x 3 seeds) + 8x TTA at threshold tau1 = 0.30.
+- Stage 2 — Segmentation (Semantic U-Net, 7.85 M params): skip-connected U-Net over T2 with the same 4-level shape, outputs 11 WorldCover class logits; frozen seed-2 checkpoint (s2), confidence cutoff cmin = 0.5. It never sees the Stage-1 mask.
+- Stage 3 — Composition (deterministic, no learning): mask 0 -> state 0 unchanged; mask 1 and confidence >= 0.5 -> state 1..11 changed to class; mask 1 and confidence < 0.5 -> state 12 ambiguous; nodata -> 255.
+- Why U-Net: low inference cost; fully convolutional and size-agnostic; four pooling levels halve spatial size (2^4 = 16), so tiles are cut to 256x256 (2^8) at stride 128 (50% overlap), edges reflection-padded to a multiple of 16, and overlapping probabilities blended with Hann weights.
+- Training: Stage 1 on OSCD (Onera Satellite Change Detection; 24 cities, official 14 train / 10 test, 3-fold city-grouped CV), 200 epochs, batch 8 pairs, 1,024 crops/epoch, 0.5 BCE + 0.5 Dice. Stage 2 on ESA WorldCover 2020 + Sentinel-2 (tiles 32ULV, 32ULU; 3,020 patches, train/val/test 2,105/458/457; 11 classes, 8 present), 150 epochs, batch 16, 0.3 cross-entropy + 0.7 soft Dice. AdamW lr 3e-4; 3 seeds each; one RTX 4090, 1 h 22 min, about $3.
+- Evaluation: Stage 1 OSCD test (10 cities) F1 0.5936, IoU 0.4221, AP 0.6359; Stage 1 out-of-fold (14 train cities) F1 0.3894, IoU 0.2418. Stage 2 held-out test mIoU 0.524 +/- 0.004, support mIoU 0.788, pixel accuracy 0.916. Stage 2 external Dynamic World 300 (49 scenes -> 196 patches, 9-class remap, never trained on) tiled mIoU 0.2676 +/- 0.0091, pixel accuracy 0.539.
+- Caveats: model-based predictions, not ground truth; AOI outputs are qualitative; rare/absent classes (snow, mangroves, moss; weak bare sparse and herbaceous wetland) are unreliable; external DW300 shows domain shift."""
+
 
 def _signed(value: float, digits: int = 1, suffix: str = "") -> str:
     sign = "+" if value > 0 else "−" if value < 0 else ""
@@ -140,11 +153,17 @@ def _trim_history(
     return trimmed
 
 
+def _system_content(instructions: str, aoi: dict[str, Any]) -> str:
+    return (
+        f"{instructions}\n\nPROJECT DETAILS:\n{PROJECT_DETAILS}\n\n"
+        f"AOI DETAILS:\n{format_fact_sheet(aoi)}"
+    )
+
+
 def build_summary_messages(aoi_id: str) -> list[dict[str, str]]:
     aoi = get_aoi(aoi_id)
-    system = f"{SUMMARY_SYSTEM}\n\nAOI DETAILS:\n{format_fact_sheet(aoi)}"
     return [
-        {"role": "system", "content": system},
+        {"role": "system", "content": _system_content(SUMMARY_SYSTEM, aoi)},
         {"role": "user", "content": SUMMARY_USER},
     ]
 
@@ -166,7 +185,7 @@ def build_chat_messages(
     assistant message when available and not already present.
     """
     aoi = get_aoi(aoi_id)
-    system = f"{CHAT_SYSTEM}\n\nAOI DETAILS:\n{format_fact_sheet(aoi)}"
+    system = _system_content(CHAT_SYSTEM, aoi)
 
     convo = _normalize_history(history)
     cleaned_prompt = (prompt or "").strip()
