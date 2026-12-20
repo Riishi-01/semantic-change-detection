@@ -4,6 +4,7 @@ import { UNetDiagram } from './components/UNetDiagram';
 const REPO_URL = 'https://github.com/Riishi-01/semantic-change-detection';
 
 const SECTIONS = [
+  { id: 'overview', index: '00', label: 'Overview' },
   { id: 'models', index: '01', label: 'Models' },
   { id: 'datasets', index: '02', label: 'Datasets' },
   { id: 'training', index: '03', label: 'Training' },
@@ -17,7 +18,7 @@ const META = [
   'Bands B2 B3 B4 B8',
   '256×256 tiles',
   '17.66 M params total',
-  '1 RTX 4090 · 1 h 22 min',
+  'Training · 1 h 22 min on 1 RTX 4090',
 ] as const;
 
 const STAGES = [
@@ -28,13 +29,13 @@ const STAGES = [
     title: 'Change detection',
     model: '(Siamese U-Net)',
     summary:
-      'Shared encoder on T1 and T2, fused at every scale. Predicts where change happened between the two dates.',
+      'Shared encoder on T1 (earlier) and T2 (later), fused at every scale. Predicts where change happened between the two dates.',
     specs: [
       ['Input', 'T1 + T2 · 4×256×256'],
       ['Output', '1 change logit (sigmoid)'],
       ['Size', '9.81 M params'],
       ['Tiling', '256×256 window · stride 128 · Hann blend'],
-      ['At inference', '9-model OOF ensemble + TTA · τ1 = 0.30'],
+      ['At inference', '9-model ensemble (3 folds × 3 seeds) + 8× TTA · threshold τ1 = 0.30'],
     ],
   },
   {
@@ -44,13 +45,13 @@ const STAGES = [
     title: 'Segmentation',
     model: '(Semantic U-Net)',
     summary:
-      'Plain skip-connected U-Net over T2. Segments land cover for each pixel and never sees the Stage-1 mask.',
+      'Plain skip-connected U-Net over T2 (later date). Segments land cover for each pixel and never sees the Stage-1 mask.',
     specs: [
       ['Input', 'T2 · 4×256×256'],
       ['Output', '11 class logits (softmax)'],
       ['Size', '7.85 M params'],
       ['Tiling', '256×256 window · stride 128 · Hann blend'],
-      ['At inference', 'Frozen seed-2 checkpoint (s2) · cmin = 0.5'],
+      ['At inference', 'Frozen seed-2 checkpoint (s2) · confidence cutoff cmin = 0.5'],
     ],
   },
   {
@@ -60,7 +61,7 @@ const STAGES = [
     title: 'Composition',
     model: '(deterministic rules)',
     summary:
-      'Pixelwise rules combine the change mask with the T2 class map into one uint8 state raster.',
+      'Pixelwise rules combine the change mask with the T2 class map into one uint8 state raster (one byte per pixel).',
     specs: [
       ['Input', 'Stage 1 mask + Stage 2 class map'],
       ['Output', 'uint8 state raster'],
@@ -81,7 +82,7 @@ const UNET_CARDS = [
   {
     variant: 'siamese' as const,
     tone: 'peach',
-    stage: 'Stage 1',
+    stage: 'Stage 1 · Change detection',
     title: 'Siamese U-Net',
     params: '9.81 M params',
     note: 'Same encoder weights run on T1 and T2; features are concatenated at every skip and the bottleneck.',
@@ -90,7 +91,7 @@ const UNET_CARDS = [
   {
     variant: 'semantic' as const,
     tone: 'blue',
-    stage: 'Stage 2',
+    stage: 'Stage 2 · Segmentation',
     title: 'Semantic U-Net',
     params: '7.85 M params',
     note: 'Single encoder over T2 with skip-connected decoder; output has one channel per WorldCover class.',
@@ -102,31 +103,32 @@ const DATASETS = [
   {
     name: 'OSCD',
     role: 'Stage 1 · change detection',
-    source: '24 cities; official 14 train / 10 test; 3-fold city-grouped CV',
-    detail: 'Binary 0/255 change masks; 256×256 random crops, 50% change-positive.',
+    source:
+      'Onera Satellite Change Detection — 24 cities; official 14 train / 10 test; 3-fold city-grouped CV',
+    detail: 'Binary 0/255 change masks; 256×256 random crops, 50% with ≥ 0.5% changed pixels.',
   },
   {
     name: 'WorldCover 2020 + Sentinel-2 L2A',
     role: 'Stage 2 · segmentation',
-    source: 'Tiles 32ULV, 32ULU; 3,020 patches split 2,105 / 458 / 457 by 0.05° blocks',
+    source: 'Sentinel-2 tiles 32ULV, 32ULU; 3,020 patches → train 2,105 / val 458 / test 457 (0.05° blocks)',
     detail:
       '11 classes, 8 present in training — snow, mangroves and moss absent; shrubland only 356 px.',
   },
   {
     name: 'Dynamic World 300',
     role: 'Stage 2 · external check',
-    source: '49 expert-labelled scenes → 196 patches; 9 classes remapped to WorldCover',
+    source: 'Dynamic World 300 (DW300): 49 expert-labelled scenes → 196 patches; 9 classes remapped to WorldCover',
     detail: 'Never used for training or selection. The remap is close but approximate.',
   },
 ] as const;
 
 const TRAINING_ROWS = [
-  ['Epochs', '200 (pipeline override; config default 80)', '150 (override; config default 60)'],
+  ['Epochs', '200 epochs (actual run; config default 80)', '150 epochs (actual run; config default 60)'],
   ['Early stopping', 'patience 30; best epoch 6–55 across 9 runs', 'patience 30; best epoch 128–134 across 3 seeds'],
-  ['Batch / sampling', '8 pairs; 1,024 random 256×256 crops/epoch; 50% change-positive', '16 patches; dihedral augmentation'],
-  ['Loss', '0.5 BCE (pos_weight cap 10) + 0.5 soft Dice', '0.3 CE (class weights) + 0.7 macro soft Dice'],
+  ['Batch / sampling', '8 pairs; 1,024 random 256×256 crops/epoch; 50% with ≥ 0.5% changed pixels', '16 patches; 8-way flip/rotate (dihedral) augmentation'],
+  ['Loss', '0.5 BCE (positive class weighted up to 10×) + 0.5 soft Dice', '0.3 cross-entropy (class-balanced) + 0.7 soft Dice'],
   ['Optimizer', 'AdamW lr 3e-4, wd 1e-3; 3-epoch warmup → cosine; fp16', 'AdamW lr 3e-4, wd 1e-4; 1-epoch warmup → cosine; fp16'],
-  ['Runs', '3 folds × 3 seeds = 9 checkpoints → ensemble + 8× TTA', '3 seeds; frozen best checkpoint = s2'],
+  ['Runs', '3 folds × 3 seeds = 9 checkpoints → ensemble + 8× TTA', '3 seeds; frozen best checkpoint = seed 2 (s2)'],
 ] as const;
 
 const METRICS = [
@@ -135,28 +137,28 @@ const METRICS = [
     label: 'Stage 1 · OSCD test',
     headline: 'F1 0.5936',
     sub: 'IoU 0.4221 · AP 0.6359',
-    note: '9-model ensemble + TTA at τ1 = 0.30. Single-checkpoint baseline: F1 0.4261.',
+    note: '9-model ensemble + 8× TTA at threshold τ1 = 0.30, evaluated once on the official 10 test cities. Single-checkpoint baseline: F1 0.4261.',
   },
   {
     tone: 'peach',
     label: 'Stage 1 · OOF (14 train cities)',
     headline: 'F1 0.3894',
     sub: 'IoU 0.2418 · AP 0.2976',
-    note: 'Each city held out from its fold; threshold chosen on OOF only.',
+    note: 'Out-of-fold: each of the 14 training cities is predicted by the folds that held it out; the threshold is chosen on OOF only.',
   },
   {
     tone: 'blue',
     label: 'Stage 2 · In-domain test',
     headline: 'mIoU 0.524',
     sub: '± 0.004 · support mIoU 0.788 · pixel acc 0.916',
-    note: 'Mean ± std across 3 seeds. Strong classes: tree cover 0.93, cropland 0.84, grassland 0.75, water 0.75.',
+    note: 'Mean ± std across 3 seeds. Support mIoU averages only classes with ≥ 0.5% of pixels, which lifts it above mIoU. Strong classes: tree cover 0.93, cropland 0.84, grassland 0.75, water 0.75.',
   },
   {
     tone: 'blue',
     label: 'Stage 2 · External DW300',
     headline: 'mIoU 0.2676',
     sub: '± 0.0091 · pixel acc 0.539',
-    note: 'Tiled inference, 3 seeds. The gap shows the domain shift; bare sparse and wetland remain weak.',
+    note: 'Tiled inference, 3 seeds; a 9-class remap never seen in training. The gap shows the domain shift; bare sparse and wetland remain weak.',
   },
 ] as const;
 
@@ -183,17 +185,17 @@ const WHY_UNET = [
   {
     index: '01',
     title: 'Low inference cost',
-    text: 'Compact conv blocks — 9.81 M and 7.85 M parameters — with no heavy backbone. Each stage runs independently, so tiled inference stays fast and light.',
+    text: 'Compact conv blocks — 9.81 M and 7.85 M parameters — with no heavy backbone. Each stage loads only its own checkpoint, so inference needs modest memory.',
   },
   {
     index: '02',
     title: 'Size-agnostic inputs',
-    text: 'Fully convolutional with no fixed resolution: the same weights accept any spatial window. Four pooling levels divide height and width by 2⁴ = 16, so both dimensions must be a multiple of 16.',
+    text: 'Fully convolutional with no fixed resolution: the same weights accept any spatial window. Four pooling levels each halve height and width (2⁴ = 16), so both dimensions must be a multiple of 16 — the 2ⁿ size rule.',
   },
   {
     index: '03',
     title: '2ⁿ rule → we tile',
-    text: 'Because of the 2ⁿ divisibility rule, images are cut into 256×256 tiles (256 = 2⁸, a multiple of 16) at stride 128; edges are reflection-padded to a multiple of 16. Overlapping predictions are blended with Hann weights to remove seams.',
+    text: 'We tile to satisfy it: 256×256 tiles (256 = 2⁸, a multiple of 16) at stride 128, so neighbouring tiles overlap by 50%; edges are reflection-padded to a multiple of 16. Overlapping predictions are blended with Hann weights to remove seams.',
   },
 ] as const;
 
@@ -222,7 +224,7 @@ python scripts/run_inference.py --config configs/inference.yaml \\
   --t1 T1.tif --t2 T2.tif --out state.tif`;
 
 export default function ArchitecturePage() {
-  const [active, setActive] = useState<string>('models');
+  const [active, setActive] = useState<string>('overview');
 
   useEffect(() => {
     const elements = SECTIONS.map((section) =>
@@ -230,19 +232,34 @@ export default function ArchitecturePage() {
     ).filter((el): el is HTMLElement => el !== null);
     if (elements.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort(
-            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
-          );
-        if (visible[0]?.target.id) setActive(visible[0].target.id);
-      },
-      { rootMargin: '-100px 0px -62% 0px', threshold: 0 },
-    );
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        setActive(elements[elements.length - 1].id);
+        return;
+      }
+      let current = elements[0].id;
+      for (const element of elements) {
+        if (element.getBoundingClientRect().top <= 140) current = element.id;
+      }
+      setActive(current);
+    };
+    const schedule = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
   }, []);
 
   return (
@@ -303,11 +320,12 @@ export default function ArchitecturePage() {
           <aside className="arch-rail" aria-label="Page contents">
             <div className="arch-rail-inner">
               <span className="arch-rail-title">Contents</span>
-              <nav>
+              <nav aria-label="Section navigation">
                 {SECTIONS.map((section) => (
                   <a
                     key={section.id}
                     href={`#${section.id}`}
+                    aria-current={active === section.id ? 'location' : undefined}
                     className={`arch-rail-link${active === section.id ? ' is-active' : ''}`}
                   >
                     <span className="arch-rail-index">{section.index}</span>
@@ -324,6 +342,7 @@ export default function ArchitecturePage() {
                 <a
                   key={section.id}
                   href={`#${section.id}`}
+                  aria-current={active === section.id ? 'location' : undefined}
                   className={`arch-mobile-link${active === section.id ? ' is-active' : ''}`}
                 >
                   {section.label}
@@ -372,9 +391,10 @@ export default function ArchitecturePage() {
               <div className="arch-subhead">
                 <h3>Inside the U-Nets</h3>
                 <p>
-                  Both networks share the same 4-level shape. Numbers in each box are
-                  channels and feature-map size (height²); total size is 17.66 M
-                  parameters.
+                  Both networks share the same 4-level shape. Each box shows channels
+                  (top) and spatial size (bottom) for a 256×256 tile; total size is
+                  9.81 M + 7.85 M = 17.66 M parameters. T1 is the earlier date, T2 the
+                  later date; both take 4 bands at 10 m.
                 </p>
               </div>
 
@@ -389,7 +409,15 @@ export default function ArchitecturePage() {
                       </div>
                       <span className="unet-card-params">{card.params}</span>
                     </header>
-                    <div className="unet-canvas">
+                    <span className="unet-scroll-hint" aria-hidden="true">
+                      Swipe sideways to see the full diagram →
+                    </span>
+                    <div
+                      className="unet-canvas"
+                      role="region"
+                      aria-label={`${card.title} diagram, scrollable`}
+                      tabIndex={0}
+                    >
                       <UNetDiagram variant={card.variant} />
                     </div>
                     <p className="unet-card-note">{card.note}</p>
@@ -397,6 +425,16 @@ export default function ArchitecturePage() {
                   </article>
                 ))}
               </div>
+
+              <p className="unet-legend">
+                <span>
+                  <i className="unet-key solid" aria-hidden="true" /> solid = forward pass
+                </span>
+                <span>
+                  <i className="unet-key dashed" aria-hidden="true" /> dashed = skip
+                  connection (encoder → decoder)
+                </span>
+              </p>
 
               <div className="arch-subhead">
                 <h3>Why U-Net?</h3>
@@ -418,7 +456,12 @@ export default function ArchitecturePage() {
 
               <div className="arch-table-block">
                 <h4 className="arch-table-title">Stage 3 — composition rules</h4>
-                <div className="arch-table-wrap">
+                <div
+                  className="arch-table-wrap"
+                  role="region"
+                  aria-label="Stage 3 composition rules, scrollable"
+                  tabIndex={0}
+                >
                   <table className="arch-table">
                     <thead>
                       <tr>
@@ -439,6 +482,11 @@ export default function ArchitecturePage() {
                     </tbody>
                   </table>
                 </div>
+                <p className="arch-table-note">
+                  P1 = Stage-1 change probability · M2 = max Stage-2 softmax
+                  confidence · τ1 = 0.30 · cmin = 0.5 · codes 1–11 = WorldCover class
+                  index + 1.
+                </p>
               </div>
             </section>
 
@@ -455,7 +503,12 @@ export default function ArchitecturePage() {
                 </div>
               </header>
 
-              <div className="arch-table-wrap">
+              <div
+                className="arch-table-wrap"
+                role="region"
+                aria-label="Datasets overview, scrollable"
+                tabIndex={0}
+              >
                 <table className="arch-table arch-table-datasets">
                   <thead>
                     <tr>
@@ -488,9 +541,9 @@ export default function ArchitecturePage() {
                 </li>
                 <li>
                   <strong>Split discipline</strong> — Stage-1 folds are grouped by city;
-                  Stage-2 patches are split into 0.05° spatial blocks. Official test
-                  splits and external data are never used for training or threshold
-                  selection.
+                  Stage-2 patches are split into 0.05° spatial blocks, so neighbouring
+                  patches or cities cannot leak across splits. Official test splits and
+                  external data are never used for training or threshold selection.
                 </li>
                 <li>
                   <strong>Known limits</strong> — only 8 of 11 WorldCover classes appear
@@ -514,7 +567,12 @@ export default function ArchitecturePage() {
                 </div>
               </header>
 
-              <div className="arch-table-wrap">
+              <div
+                className="arch-table-wrap"
+                role="region"
+                aria-label="Training settings, scrollable"
+                tabIndex={0}
+              >
                 <table className="arch-table arch-table-training">
                   <thead>
                     <tr>
@@ -554,7 +612,7 @@ export default function ArchitecturePage() {
                 <div>
                   <h2>Results</h2>
                   <p>
-                    Headline numbers from in-domain tests and one external check.
+                    Headline numbers from in-domain tests and one external check. All metrics are higher-is-better.
                   </p>
                 </div>
               </header>
@@ -574,9 +632,11 @@ export default function ArchitecturePage() {
               </div>
 
               <p className="arch-fineprint">
-                All outputs are model-based predictions, not ground truth. AOI reviews
-                are qualitative; weak in-domain classes (bare sparse 0.11, herbaceous
-                wetland 0.14) should be checked visually.
+                AP = average precision · mIoU = mean IoU over classes · pixel acc = pixel
+                accuracy. OOF pools the 14 training cities; the OSCD test split is 10
+                held-out cities evaluated once. All outputs are model-based predictions,
+                not ground truth. AOI reviews are qualitative; weak in-domain classes
+                (bare sparse 0.11, herbaceous wetland 0.14) should be checked visually.
               </p>
             </section>
 
@@ -637,7 +697,7 @@ export default function ArchitecturePage() {
             </section>
 
             <footer className="arch-footer">
-              <span>Semantic change detection · two-stage Sentinel-2 pipeline</span>
+              <span>Change detection and segmentation model · two-stage Sentinel-2 pipeline</span>
               <div className="arch-footer-links">
                 <a href="./index.html">AOI viewer ↗</a>
                 <a href={REPO_URL} target="_blank" rel="noreferrer noopener">

@@ -149,7 +149,7 @@
 .arch-rail-title {
   display: block;
   margin-bottom: 9px;
-  color: var(--muted-2);
+  color: var(--muted);
   font-size: 9.5px;
   font-weight: 650;
   letter-spacing: 0.12em;
@@ -192,7 +192,7 @@
 .arch-rail-index {
   width: 15px;
   flex: none;
-  color: var(--muted-2);
+  color: var(--muted);
   font-size: 9.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -230,7 +230,7 @@
 
 .arch-section-index {
   padding-top: 5px;
-  color: var(--muted-2);
+  color: var(--muted);
   font-size: 10px;
   font-weight: 650;
   letter-spacing: 0.06em;
@@ -319,6 +319,14 @@
   opacity: 0.76;
 }
 
+.arch-card-index {
+  letter-spacing: 0.04em;
+}
+
+.arch-card-label {
+  text-align: right;
+}
+
 .arch-card h3 {
   margin: 0;
   font-size: 21px;
@@ -364,7 +372,7 @@
   font-weight: 650;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  opacity: 0.55;
+  opacity: 0.72;
 }
 
 .arch-card-specs dd {
@@ -478,11 +486,46 @@
   white-space: nowrap;
 }
 
+.unet-scroll-hint {
+  display: none;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
 .unet-canvas {
   overflow-x: auto;
   padding: 2px 0;
   scrollbar-width: thin;
   scrollbar-color: #d6cfc3 transparent;
+}
+
+.unet-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.unet-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.unet-key {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  border-top: 1px solid #a39d91;
+}
+
+.unet-key.dashed {
+  border-top-style: dashed;
 }
 
 .unet-svg {
@@ -590,7 +633,7 @@
 }
 
 .unet-caption {
-  fill: var(--muted-2);
+  fill: var(--muted);
   font-size: 9.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -636,6 +679,13 @@
   background: var(--paper);
   scrollbar-width: thin;
   scrollbar-color: #d6cfc3 transparent;
+}
+
+.arch-table-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .arch-table {
@@ -822,7 +872,7 @@
 
 .arch-why-index {
   display: block;
-  color: var(--muted-2);
+  color: var(--muted);
   font-size: 9.5px;
   font-weight: 650;
   letter-spacing: 0.06em;
@@ -1145,5 +1195,11 @@
   .arch-footer {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 440px) {
+  .unet-scroll-hint {
+    display: block;
   }
 }
