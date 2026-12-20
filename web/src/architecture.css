@@ -327,6 +327,15 @@
   letter-spacing: -0.035em;
 }
 
+.arch-card-model {
+  display: block;
+  margin-top: 4px;
+  font-size: 14.5px;
+  font-weight: 520;
+  letter-spacing: -0.015em;
+  opacity: 0.76;
+}
+
 .arch-card-summary {
   margin: 8px 0 16px;
   font-size: 12px;

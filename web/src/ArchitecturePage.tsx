@@ -24,8 +24,9 @@ const STAGES = [
   {
     id: '01',
     tone: 'peach',
-    label: 'Stage 1 · Change detection',
-    title: 'Siamese U-Net',
+    label: 'Stage 1 · Change mask',
+    title: 'Change detection',
+    model: '(Siamese U-Net)',
     summary:
       'Shared encoder on T1 and T2, fused at every scale. Predicts where change happened between the two dates.',
     specs: [
@@ -39,8 +40,9 @@ const STAGES = [
   {
     id: '02',
     tone: 'blue',
-    label: 'Stage 2 · Segmentation',
-    title: 'Semantic U-Net',
+    label: 'Stage 2 · Semantic classes',
+    title: 'Segmentation',
+    model: '(Semantic U-Net)',
     summary:
       'Plain skip-connected U-Net over T2. Segments land cover for each pixel and never sees the Stage-1 mask.',
     specs: [
@@ -54,8 +56,9 @@ const STAGES = [
   {
     id: '03',
     tone: 'lime',
-    label: 'Stage 3 · Compose',
-    title: 'Deterministic rules',
+    label: 'Stage 3 · Compose rules',
+    title: 'Composition',
+    model: '(deterministic rules)',
     summary:
       'Pixelwise rules combine the change mask with the T2 class map into one uint8 state raster.',
     specs: [
@@ -349,7 +352,10 @@ export default function ArchitecturePage() {
                       <span className="arch-card-index">{stage.id}</span>
                       <span className="arch-card-label">{stage.label}</span>
                     </div>
-                    <h3>{stage.title}</h3>
+                    <h3>
+                      {stage.title}
+                      <span className="arch-card-model">{stage.model}</span>
+                    </h3>
                     <p className="arch-card-summary">{stage.summary}</p>
                     <dl className="arch-card-specs">
                       {stage.specs.map(([label, value]) => (
