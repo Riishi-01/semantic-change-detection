@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ChatPanel } from './components/ChatPanel';
+import { MaskControl } from './components/MaskControl';
 import { ScLegend } from './components/ScLegend';
 import { SatamraiStage } from './components/SatamraiStage';
 import { SparkleIcon } from './components/Icons';
@@ -64,26 +65,25 @@ export default function App() {
         legendOpen ? ' legend-open' : ''
       }`}
     >
-      <div className="workspace">
-        <header className="site-header">
-          <div className="brand">
-            <span className="brand-mark">SC</span>
-            <h1 className="brand-name">Semantic change detection</h1>
-          </div>
-        </header>
+      <header className="top-island">
+        <div className="brand">
+          <span className="brand-mark">SC</span>
+          <h1 className="brand-name">Semantic change detection</h1>
+        </div>
+        <span className="top-divider" aria-hidden="true" />
+        <MaskControl
+          enabled={maskEnabled}
+          onToggle={() => setMaskEnabled((prev) => !prev)}
+        />
+      </header>
 
+      <div className="workspace">
         <main className="stage">
           <SatamraiStage meta={meta} maskEnabled={maskEnabled} />
         </main>
       </div>
 
-      <ScLegend
-        meta={meta}
-        open={legendOpen}
-        onToggle={toggleLegend}
-        maskEnabled={maskEnabled}
-        onMaskToggle={() => setMaskEnabled((prev) => !prev)}
-      />
+      <ScLegend meta={meta} open={legendOpen} onToggle={toggleLegend} />
 
       <ChatPanel open={panelOpen} onClose={() => setPanelOpen(false)} />
 

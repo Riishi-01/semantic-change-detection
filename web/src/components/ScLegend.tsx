@@ -5,120 +5,78 @@ interface ScLegendProps {
   meta: ImageryMeta | null;
   open: boolean;
   onToggle: () => void;
-  maskEnabled: boolean;
-  onMaskToggle: () => void;
 }
 
-export function ScLegend({
-  meta,
-  open,
-  onToggle,
-  maskEnabled,
-  onMaskToggle,
-}: ScLegendProps) {
-  if (!open) {
-    return (
-      <button
-        type="button"
-        className="legend-rail"
-        onClick={onToggle}
-        aria-expanded={false}
-        aria-label="Open SCD legend"
-      >
-        <span
-          className={`legend-rail-dot${maskEnabled ? ' is-on' : ''}`}
-          aria-hidden="true"
-        />
-        <span>SCD Legend</span>
-        <ChevronIcon width={14} height={14} />
-      </button>
-    );
-  }
-
-  const stateItems = meta?.legend.filter((item) => item.kind === 'state') ?? [];
-  const classItems = meta?.legend.filter((item) => item.kind === 'class') ?? [];
+export function ScLegend({ meta, open, onToggle }: ScLegendProps) {
+  const items = meta?.legend ?? [];
 
   return (
-    <aside className="legend-panel" aria-label="SCD legend">
-      <header className="legend-header">
-        <div className="legend-title-wrap">
-          <h2 className="legend-title">SCD Legend</h2>
-          <p className="legend-subtitle">
-            {meta
-              ? `${meta.shortName} · ${meta.dates.before.slice(0, 4)} → ${meta.dates.after.slice(0, 4)}`
-              : 'Loading…'}
-          </p>
+    <aside
+      className={`legend-island${open ? '' : ' is-collapsed'}`}
+      aria-label="SCD legend"
+    >
+      {open ? (
+        <div className="legend-scroll" role="list">
+          {meta ? (
+            items.map((item) => (
+              <div
+                className="legend-item"
+                key={item.code}
+                role="listitem"
+                title={`${item.code} · ${displayName(item.name)}`}
+              >
+                <span
+                  className="legend-chip"
+                  style={{ backgroundColor: item.color }}
+                  aria-hidden="true"
+                />
+                <span className="legend-label">{displayName(item.name)}</span>
+              </div>
+            ))
+          ) : (
+            <span className="legend-loading">Loading legend…</span>
+          )}
         </div>
+      ) : (
         <button
           type="button"
-          className="legend-collapse"
+          className="legend-collapsed"
           onClick={onToggle}
-          aria-expanded={true}
-          aria-label="Collapse legend"
-          title="Collapse legend"
+          aria-expanded={false}
+          aria-label="Expand legend"
         >
-          <ChevronIcon width={15} height={15} />
+          <span className="legend-dots" aria-hidden="true">
+            {items.map((item) => (
+              <span
+                className="legend-dot"
+                key={item.code}
+                style={{ backgroundColor: item.color }}
+              />
+            ))}
+          </span>
+          <span className="legend-collapsed-label">Legend</span>
+          <ChevronIcon width={14} height={14} />
         </button>
-      </header>
+      )}
 
-      <div className={`mask-control${maskEnabled ? ' is-on' : ''}`}>
-        <span className="mask-control-label">SCD Mask</span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={maskEnabled}
-          aria-label="Toggle semantic change detection mask"
-          title={maskEnabled ? 'Hide SCD mask' : 'Show SCD mask'}
-          className={`mask-switch${maskEnabled ? ' is-on' : ''}`}
-          onClick={onMaskToggle}
-        >
-          <span className="mask-switch-knob" aria-hidden="true" />
-        </button>
-      </div>
-
-      <div className="legend-scroll">
-        {meta ? (
-          <>
-            <section className="legend-group">
-              <h3 className="legend-group-title">State</h3>
-              {stateItems.map((item) => (
-                <div className="legend-row" key={item.code}>
-                  <span
-                    className="legend-swatch"
-                    style={{ backgroundColor: item.color }}
-                    aria-hidden="true"
-                  />
-                  <span className="legend-code">{item.code}</span>
-                  <span className="legend-name">{displayName(item.name)}</span>
-                </div>
-              ))}
-            </section>
-            <section className="legend-group">
-              <h3 className="legend-group-title">Changed → class</h3>
-              {classItems.map((item) => (
-                <div className="legend-row" key={item.code}>
-                  <span
-                    className="legend-swatch"
-                    style={{ backgroundColor: item.color }}
-                    aria-hidden="true"
-                  />
-                  <span className="legend-code">{item.code}</span>
-                  <span className="legend-name">{displayName(item.name)}</span>
-                </div>
-              ))}
-            </section>
-          </>
-        ) : (
-          <p className="legend-loading">Loading legend…</p>
-        )}
-      </div>
-
-      <footer className="legend-footer">
+      <div className="legend-island-right">
+        {open ? (
+          <button
+            type="button"
+            className="legend-collapse"
+            onClick={onToggle}
+            aria-expanded={true}
+            aria-label="Collapse legend"
+            title="Collapse legend"
+          >
+            <ChevronIcon width={14} height={14} />
+          </button>
+        ) : null}
         <a className="header-link legend-arch-link" href="./architecture.html">
           <span>Project Architecture</span>
           <span aria-hidden="true">↗</span>
         </a>
-      </footer>
+      </div>
     </aside>
   );
 }

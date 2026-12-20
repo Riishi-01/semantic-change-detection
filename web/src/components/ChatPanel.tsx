@@ -71,6 +71,10 @@ export function ChatPanel({ open, onClose }: ChatPanelProps) {
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+    if (messages.length === 0) {
+      el.scrollTop = 0;
+      return;
+    }
     el.scrollTop = el.scrollHeight;
   }, [messages, isStreaming]);
 
