@@ -469,7 +469,7 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
             )}
           </div>
         </div>
-        <p className="composer-note">Ask AI a question about the map.</p>
+        <p className="composer-note">Ask the AI a question about the map.</p>
       </form>
     </aside>
   );
