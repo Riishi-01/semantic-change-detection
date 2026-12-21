@@ -20,15 +20,15 @@ MAX_HISTORY_CHARS = 6000
 PROJECT_DETAILS = """Semantic change detection — change detection and segmentation model (two-stage Sentinel-2 pipeline; same for every AOI).
 
 PURPOSE
-- Input: co-registered Sentinel-2 L2A pair, T1 earlier and T2 later, 4 bands [B2, B3, B4, B8], 10 m, 256x256 working tiles.
-- Task: per-pixel semantic change detection — flag which pixels changed between T1 and T2, then label what changed into what (predicted before -> after class, e.g. bare soil -> built-up). Pixels flagged as changed but below the Stage-2 confidence cutoff are ambiguous.
+- Input: co-registered Sentinel-2 L2A pair, T1 earlier and T2 later, 4 bands [B2, B3, B4, B8], 10 m, 256×256 working tiles.
+- Task: per-pixel semantic change detection — flag which pixels changed between T1 and T2, then label what changed into what (predicted before → after class, e.g. bare soil → built-up). Pixels flagged as changed but below the Stage-2 confidence cutoff are ambiguous.
 - Output: uint8 state raster — 0 unchanged; 1..11 changed to class (WorldCover index + 1); 12 ambiguous; 255 nodata.
 
 MODELS
-- Stage 1 — Change detection (Siamese U-Net, 9.81 M params): shared encoder on T1 and T2 (widths 32-64-128-256, bottleneck 512), features concatenated at every skip and the bottleneck, decoder outputs 1 change logit. Inference: 9-model ensemble (3 folds x 3 seeds) + 8x TTA at threshold tau1 = 0.30.
-- Stage 2 — Segmentation (Semantic U-Net, 7.85 M params): skip-connected U-Net with the same 4-level shape, outputs 11 WorldCover class logits; frozen seed-2 checkpoint (s2), confidence cutoff cmin = 0.5. It runs on T1 and T2 to predict before -> after classes and never sees the Stage-1 mask.
-- Stage 3 — Composition (deterministic, no learning): mask 0 -> state 0 unchanged; mask 1 and confidence >= 0.5 -> state 1..11 changed to class; mask 1 and confidence < 0.5 -> state 12 ambiguous; nodata -> 255.
-- Why U-Net: low inference cost; fully convolutional and size-agnostic; four pooling levels halve spatial size (2^4 = 16), so tiles are 256x256 (2^8) at stride 128 (50% overlap), edges reflection-padded to a multiple of 16, and overlapping probabilities blended with Hann weights.
+- Stage 1 — Change detection (Siamese U-Net, 9.81 M params): shared encoder on T1 and T2 (widths 32-64-128-256, bottleneck 512), features concatenated at every skip and the bottleneck, decoder outputs 1 change logit. Inference: 9-model ensemble (3 folds × 3 seeds) + 8× TTA at threshold τ1 = 0.30.
+- Stage 2 — Segmentation (Semantic U-Net, 7.85 M params): skip-connected U-Net with the same 4-level shape, outputs 11 WorldCover class logits; frozen seed-2 checkpoint (s2), confidence cutoff cmin = 0.5. It runs on T1 and T2 to predict before → after classes and never sees the Stage-1 mask.
+- Stage 3 — Composition (deterministic, no learning): mask 0 → state 0 unchanged; mask 1 and confidence ≥ 0.5 → state 1..11 changed to class; mask 1 and confidence < 0.5 → state 12 ambiguous; nodata → 255.
+- Why U-Net: low inference cost; fully convolutional and size-agnostic; four pooling levels halve spatial size (2⁴ = 16), so tiles are 256×256 (2⁸) at stride 128 (50% overlap), edges reflection-padded to a multiple of 16, and overlapping probabilities blended with Hann weights.
 
 DATA AND TRAINING
 - Stage 1: OSCD (Onera Satellite Change Detection; 24 cities, official 14 train / 10 test, 3-fold city-grouped CV), 200 epochs, batch 8 pairs, 1,024 crops/epoch, 0.5 BCE + 0.5 Dice.
@@ -37,8 +37,8 @@ DATA AND TRAINING
 
 EVALUATION
 - Stage 1: OSCD official test (10 cities) F1 0.5936, IoU 0.4221, AP 0.6359; out-of-fold (14 train cities) F1 0.3894, IoU 0.2418.
-- Stage 2: held-out test mIoU 0.524 +/- 0.004, support mIoU 0.788 (classes with >= 0.5% of pixels), pixel accuracy 0.916.
-- Stage 2 external: Dynamic World 300 (49 scenes -> 196 patches, 9-class remap, never trained on) tiled mIoU 0.2676 +/- 0.0091, pixel accuracy 0.539 — reflects domain shift.
+- Stage 2: held-out test mIoU 0.524 ± 0.004, support mIoU 0.788 (classes with ≥ 0.5% of pixels), pixel accuracy 0.916.
+- Stage 2 external: Dynamic World 300 (49 scenes → 196 patches, 9-class remap, never trained on) tiled mIoU 0.2676 ± 0.0091, pixel accuracy 0.539 — reflects domain shift.
 - Caveats: model-based predictions, not ground truth; AOI outputs are qualitative; rare/absent classes (snow, mangroves, moss; weak bare sparse and herbaceous wetland) are unreliable."""
 
 

@@ -108,8 +108,8 @@ def test_summary_messages_include_details_and_tone_rules():
 
 def test_project_context_is_shared_across_aois():
     assert "Semantic change detection" in PROJECT_DETAILS
-    assert "before -> after" in PROJECT_DETAILS
-    assert "bare soil -> built-up" in PROJECT_DETAILS
+    assert "before → after" in PROJECT_DETAILS
+    assert "bare soil → built-up" in PROJECT_DETAILS
     assert "Change detection" in PROJECT_DETAILS
     assert "Siamese U-Net" in PROJECT_DETAILS
     assert "Segmentation" in PROJECT_DETAILS
@@ -129,8 +129,14 @@ def test_project_context_is_shared_across_aois():
     ams = build_chat_messages("amsterdam", [], prompt="Explain the project")[0]["content"]
     assert PROJECT_DETAILS in sat and PROJECT_DETAILS in ams
     assert "PROJECT EXPLANATION BLUEPRINT" in sat
-    assert "~150 words" in sat
+    assert "5 short bullets" in sat
+    assert "about 25–30 words each" in sat
     assert "do NOT add the active AOI" in sat
+    assert "Answer directly without preamble" in sat
+    assert "for this AOI or this place" in sat
+    assert "Never invent places" in sat
+    assert '"ambiguous", not "low-confidence"' in sat
+    assert "cached summary" in sat
     sat_prefix, sat_aoi = sat.split("AOI DETAILS:", 1)
     ams_prefix, ams_aoi = ams.split("AOI DETAILS:", 1)
     assert sat_prefix == ams_prefix  # project context identical across AOIs
