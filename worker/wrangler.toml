@@ -6,7 +6,7 @@ compatibility_date = "2026-12-21"
 # Then paste the returned id here.
 [[kv_namespaces]]
 binding = "AI_PROMPT_CACHE"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "6150334b36814e3fb9c901c4efae5771"
 
 [vars]
 AI_BASE_URL = "https://api.minimax.io/v1"
