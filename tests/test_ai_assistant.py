@@ -32,6 +32,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_aoi_manifest_matches_precompute_and_is_deterministic():
+    if not (ROOT / "data" / "real_world_aoi" / "out_hyderabad" / "summary.json").exists():
+        pytest.skip("raw AOI outputs are gitignored; rebuild check runs locally")
     on_disk = json.loads(AOI_JSON_PATH.read_text())
     rebuilt = build_aoi_manifest()
     assert on_disk == rebuilt
