@@ -25,6 +25,14 @@ CLASS_NAMES = {code: name for code, name, _ in CLASS_LEGEND}
 
 AOIS = [
     {
+        "id": "tukkuguda",
+        "aoi": "in_tukkuguda_raviryal",
+        "name": "Tukkuguda–Raviryal, Hyderabad",
+        "shortName": "Tukkuguda–Raviryal",
+        "group": "hyderabad",
+        "groupLabel": "Hyderabad, India",
+    },
+    {
         "id": "satamrai",
         "aoi": "out_hyderabad",
         "name": "Satamrai, Shamshabad, Hyderabad",
@@ -37,14 +45,6 @@ AOIS = [
         "aoi": "in_kokapet_neopolis",
         "name": "Kokapet–Neopolis, Hyderabad",
         "shortName": "Kokapet–Neopolis",
-        "group": "hyderabad",
-        "groupLabel": "Hyderabad, India",
-    },
-    {
-        "id": "tukkuguda",
-        "aoi": "in_tukkuguda_raviryal",
-        "name": "Tukkuguda–Raviryal, Hyderabad",
-        "shortName": "Tukkuguda–Raviryal",
         "group": "hyderabad",
         "groupLabel": "Hyderabad, India",
     },
@@ -126,4 +126,4 @@ AOIS = [
     },
 ]
 
-DEFAULT_AOI = "satamrai"
+DEFAULT_AOI = "tukkuguda"

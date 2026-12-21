@@ -46,8 +46,16 @@ STATE_LEGEND = [
 
 CLASS_NAMES = {code: name for code, name, _ in CLASS_LEGEND}
 
-# Ordered list of AOIs shown in the web viewer. Satamrai is the default.
+# Ordered list of AOIs shown in the web viewer. Tukkuguda–Raviryal is the default.
 AOIS = [
+    {
+        "id": "tukkuguda",
+        "aoi": "in_tukkuguda_raviryal",
+        "name": "Tukkuguda–Raviryal, Hyderabad",
+        "shortName": "Tukkuguda–Raviryal",
+        "group": "hyderabad",
+        "groupLabel": "Hyderabad, India",
+    },
     {
         "id": "satamrai",
         "aoi": "out_hyderabad",
@@ -61,14 +69,6 @@ AOIS = [
         "aoi": "in_kokapet_neopolis",
         "name": "Kokapet–Neopolis, Hyderabad",
         "shortName": "Kokapet–Neopolis",
-        "group": "hyderabad",
-        "groupLabel": "Hyderabad, India",
-    },
-    {
-        "id": "tukkuguda",
-        "aoi": "in_tukkuguda_raviryal",
-        "name": "Tukkuguda–Raviryal, Hyderabad",
-        "shortName": "Tukkuguda–Raviryal",
         "group": "hyderabad",
         "groupLabel": "Hyderabad, India",
     },

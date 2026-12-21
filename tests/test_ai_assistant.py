@@ -34,8 +34,9 @@ def test_aoi_manifest_matches_precompute_and_is_deterministic():
     rebuilt = build_aoi_manifest()
     assert on_disk == rebuilt
     assert on_disk["schemaVersion"] == 1
-    assert on_disk["defaultAoi"] == "satamrai"
-    assert on_disk["order"][0] == "satamrai"
+    assert on_disk["defaultAoi"] == "tukkuguda"
+    assert on_disk["order"][0] == "tukkuguda"
+    assert on_disk["order"][1:4] == ["satamrai", "kokapet", "sunnam"]
     assert len(on_disk["order"]) == 11
     assert set(on_disk["order"]) == set(on_disk["aois"].keys())
 
