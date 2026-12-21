@@ -7,7 +7,14 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterable
 
-from ..prompt.templates import CHAT_SYSTEM, SUMMARY_SYSTEM, SUMMARY_USER
+from ..prompt.templates import (
+    CHAT_SYSTEM,
+    CLASS_CHANGES_SYSTEM,
+    CLASS_CHANGES_USER,
+    PROJECT_USER,
+    SUMMARY_SYSTEM,
+    SUMMARY_USER,
+)
 
 AOI_JSON_PATH = Path(__file__).resolve().parents[1] / "aoi.json"
 
@@ -180,6 +187,39 @@ def build_summary_messages(aoi_id: str) -> list[dict[str, str]]:
         {"role": "system", "content": _system_content(SUMMARY_SYSTEM, aoi)},
         {"role": "user", "content": SUMMARY_USER},
     ]
+
+
+def build_class_changes_messages(aoi_id: str) -> list[dict[str, str]]:
+    aoi = get_aoi(aoi_id)
+    return [
+        {"role": "system", "content": _system_content(CLASS_CHANGES_SYSTEM, aoi)},
+        {"role": "user", "content": CLASS_CHANGES_USER},
+    ]
+
+
+def build_project_messages() -> list[dict[str, str]]:
+    """General project explanation — identical for every AOI (no AOI details)."""
+    return [
+        {
+            "role": "system",
+            "content": f"{CHAT_SYSTEM}\n\nPROJECT DETAILS:\n{PROJECT_DETAILS}",
+        },
+        {"role": "user", "content": PROJECT_USER},
+    ]
+
+
+def build_suggestion_messages(
+    kind: str, aoi_id: str | None = None
+) -> list[dict[str, str]]:
+    if kind == "project":
+        return build_project_messages()
+    if not aoi_id:
+        raise ValueError("An AOI id is required for this suggestion kind")
+    if kind == "summary":
+        return build_summary_messages(aoi_id)
+    if kind == "class_changes":
+        return build_class_changes_messages(aoi_id)
+    raise ValueError(f"Unknown suggestion kind: {kind}")
 
 
 def build_chat_messages(

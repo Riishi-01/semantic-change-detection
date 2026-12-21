@@ -1,8 +1,9 @@
 # AOI Assistant — `src/ai_assistant/`
 
 Text-only assistant backend for the semantic change detection viewer. It answers
-questions about the 11 AOIs and the project, streams answers over SSE, caches
-per-AOI summaries, and falls back across models.
+questions about the 11 AOIs and the project, streams typed prompts over SSE,
+caches the three suggestion-chip prompts in a JSON **AI prompt cache**, and
+falls back across models.
 
 ## Files
 
@@ -11,25 +12,25 @@ per-AOI summaries, and falls back across models.
 | `precompute/build.py` | Builds `aoi.json` from raw AOI outputs (`summary.json`, `fetch_manifest.json`) — deterministic facts only |
 | `precompute/registry.py` | Ordered AOI registry (default **Tukkuguda–Raviryal**) + class legend |
 | `aoi.json` | Tracked per-AOI facts: place, dates, centre, class table, transitions, confidence, caveats, version hash |
-| `prompt/templates.py` | `SUMMARY_SYSTEM`, `CHAT_SYSTEM` (project-explainer blueprint, tone, guardrails), limits |
-| `chain/input.py` | Static `PROJECT_DETAILS` + per-AOI `format_fact_sheet`, chat/summary message builders, history trimming |
-| `chain/cache.py` | Persistent summary cache keyed `version:aoiId` in `.cache/ai_summaries.json` (`AI_CACHE_DIR`) |
+| `prompt/templates.py` | `SUMMARY_SYSTEM`, `CLASS_CHANGES_SYSTEM`, `PROJECT_SYSTEM`, `CHAT_SYSTEM` (tone, guardrails, project blueprint), limits |
+| `chain/input.py` | Static `PROJECT_DETAILS` + per-AOI `format_fact_sheet`, suggestion/chat message builders, history trimming |
+| `chain/cache.py` | AI prompt cache: JSON at `.cache/ai_prompt_cache.json` (`AI_CACHE_DIR`) |
 | `chain/final_call.py` | OpenAI-compatible client: primary → fallback model chain, SSE streaming, retry/empty-content handling |
-| `chain/service.py` | Summary cache flow + chat streaming orchestration |
-| `server.py` | FastAPI app: `/api/health`, `/api/summary/{aoi_id}`, `/api/chat` |
+| `chain/service.py` | Suggestion-cache flow + chat streaming orchestration |
+| `server.py` | FastAPI app: `/api/health`, `/api/suggestion/{aoi_id}/{kind}`, `/api/chat` |
 
 ## Request flow
 
 ```
-aoi.json + PROJECT_DETAILS ──► build_summary_messages / build_chat_messages
-                                      │
-                       cached summary? ├─ yes ─► /api/summary returns cached text
-                                      │
-                                      └─ no  ─► DeepSeek-Flash
-                                                  └─ error/timeout/empty ─► MiniMax-M3.1-Flash
-                                      │
-                                      ├─ /api/summary/{aoi_id} JSON (cached on success)
-                                      └─ /api/chat SSE stream (delta / done / error)
+Suggestion chip click                 Typed composer prompt (e.g. "hi")
+        │                                       │
+GET /api/suggestion/{aoi}/{kind}         POST /api/chat (SSE, never cached)
+        │                                       │
+  AI prompt cache hit? ── yes ──► text          └─► LLM stream
+        │
+        └─ no ─► DeepSeek-Flash ── error/timeout/empty ─► MiniMax-M3.1-Flash
+                    │
+                    └─► JSON text (stored in AI prompt cache on success)
 ```
 
 Context has two tiers:
@@ -37,14 +38,33 @@ Context has two tiers:
 - **PROJECT DETAILS** — static, identical for every AOI: purpose, both U-Nets, why U-Net/tiling, datasets/training, evaluation numbers + caveats.
 - **AOI DETAILS** — active image: place, dates, coordinates, class table, transitions, confidence, caveats.
 
-Both source files are tracked; `.cache/` and `.env` are gitignored.
+The project prompt uses only `PROJECT DETAILS` (no AOI details), so the answer
+is the same for every image. Both source files are tracked; `.cache/` and
+`.env` are gitignored.
 
-## Summary caching + AI-style streaming (cost optimization)
+## AI prompt cache + medium-paced streaming (cost optimization)
 
-- **First summary per AOI** is generated once by the LLM, checked for place, coordinates and timeframe (retry + deterministic header fallback), then stored in `.cache/ai_summaries.json` under `version:aoiId` (version comes from the hash of `aoi.json`'s AOI payload).
-- **Every image's summaries** (session cache or server cache hit, for all 11 AOIs) are replayed in the browser with a short typing-dots → streaming-caret reveal (~0.8–1.2 s after fresh generation, ~1.2–1.8 s for cached text). Cached replay makes **no additional LLM call** — this is the AI cost/latency optimization behind the cache. Refreshing after a version bump invalidates old cached entries automatically.
-- **Other prompts** send the current-AOI history (including the cached summary) + new prompt to the LLM and stream real SSE deltas.
-- The frontend never mentions caches, cost or internal mechanics in user-visible copy.
+- **JSON AI prompt cache:** `.cache/ai_prompt_cache.json` (`AI_CACHE_DIR`).
+  Keys are scoped by the manifest version (`version` = hash of `aoi.json`'s AOI
+  payload) so a data refresh invalidates old entries automatically:
+  - `version:aoiId:summary` — "Summarize the changes" (per image)
+  - `version:aoiId:class_changes` — "Biggest class changes" (per image)
+  - `version:project` — "Explain the project" (shared by every image)
+- **Only chip clicks use the cache.** The first click per image/kind generates
+  the answer once via the LLM (`summary` and `class_changes` are validated for
+  place/coordinates/timeframe, with one retry + deterministic header fallback),
+  stores it in the AI prompt cache, and keeps it in browser session memory.
+  `project` is generated once globally and reused across all images. Replays
+  make **no additional LLM call** — the AI cost/latency optimization.
+- **Any typed prompt** in the composer — including `"hi"` and the exact text of
+  a suggestion chip — always goes to `POST /api/chat` and streams live from the
+  LLM. The cached summary is injected only as conversation context.
+- **Medium pace:** cached replays and live SSE both use the browser's
+  `PacedTextStream` (`web/src/lib/pacing.ts`): typing dots, then ~40 ms per
+  word-sized chunk with slightly longer punctuation pauses.
+- **No canned replies:** if `VITE_CHAT_API_URL` is unset/unreachable the UI
+  says "Live assistant isn't connected yet." The frontend never mentions
+  caches, cost or internal mechanics in user-visible copy.
 
 ## Model fallback chain
 
@@ -62,8 +82,8 @@ Configured via env (see `.env.example`):
 | `ALLOWED_ORIGINS` | `http://127.0.0.1:5173,http://localhost:5173` |
 
 - Model IDs verified against `GET https://api.minimax.io/v1/models`: `DeepSeek-Flash` and `MiniMax-M3.1-Flash`.
-- **Non-streaming (summary):** primary is tried (with one retry on empty content); on HTTP error, timeout, connection error or empty content the fallback model is tried.
-- **Streaming (chat):** primary stream is tried; if it emits no content deltas, a non-streaming completion is attempted; if that fails/returns empty, the fallback model is tried. If content was already emitted, the error surfaces rather than duplicating tokens.
+- **Non-streaming (suggestion cache misses):** primary is tried (with one retry on empty content); on HTTP error, timeout, connection error or empty content the fallback model is tried.
+- **Streaming (typed chat):** primary stream is tried; if it emits no content deltas, a non-streaming completion is attempted; if that fails/returns empty, the fallback model is tried. If content was already emitted, the error surfaces rather than duplicating tokens.
 - `/api/health` reports `model`, `fallbackModel`, `models[]`.
 
 ## Local run
@@ -80,10 +100,10 @@ Env aliases: `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` also accept the
 `MINIMAX_*` and `OPENCODE_*` aliases (`from_env` reads them in that order).
 Frontend points at the API through `web/.env.local`
 (`VITE_CHAT_API_URL=http://127.0.0.1:8000`; see `web/.env.example`). Without
-that variable the chat falls back to built-in local streaming replies.
+that variable the chat shows "Live assistant isn't connected yet."
 
 ## Deployment notes
 
 - Static viewer deploys to GitHub Pages via `.github/workflows/deploy-pages.yml`; set repository Variable `VITE_CHAT_API_URL` to the hosted FastAPI URL (public, not a secret).
-- Host FastAPI separately (it needs secrets); set the env vars above plus `ALLOWED_ORIGINS` containing the Pages origin. Use GitHub Secrets only for backend deploy workflows — never expose `AI_API_KEY` in the static build or commit `.env`.
-- If the API host filesystem is ephemeral, `.cache/ai_summaries.json` resets on restart; browser session cache and regeneration still work.
+- Host FastAPI separately (it needs secrets). `Dockerfile` and `render.yaml` are included for container hosts; set `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_FALLBACK_MODEL` and `ALLOWED_ORIGINS` (including the Pages origin) there. **Never add `AI_API_KEY` to the Pages workflow** — Vite would expose it in the public bundle. Use GitHub Secrets only for a backend deploy workflow.
+- If the API host filesystem is ephemeral, `.cache/ai_prompt_cache.json` resets on restart; browser session memory and regeneration still work.

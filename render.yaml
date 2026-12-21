@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: scd-ai-assistant
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: AI_BASE_URL
+        value: https://api.minimax.io/v1
+      - key: AI_MODEL
+        value: DeepSeek-Flash
+      - key: AI_FALLBACK_MODEL
+        value: MiniMax-M3.1-Flash
+      - key: ALLOWED_ORIGINS
+        value: https://riishi-01.github.io
+      - key: AI_API_KEY
+        sync: false

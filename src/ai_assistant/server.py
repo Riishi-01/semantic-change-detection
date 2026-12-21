@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 
 from .chain.final_call import LLMConfig, LLMError, LLMNotConfigured, load_env_file
 from .chain.input import load_manifest
-from .chain.service import get_summary, stream_chat
+from .chain.service import get_suggestion, stream_chat
 
 load_env_file()
 
@@ -73,11 +73,14 @@ async def health() -> dict:
     }
 
 
-@app.get("/api/summary/{aoi_id}")
-async def summary(aoi_id: str):
+SuggestionKind = Literal["summary", "class_changes", "project"]
+
+
+@app.get("/api/suggestion/{aoi_id}/{kind}")
+async def suggestion(aoi_id: str, kind: SuggestionKind):
     _require_aoi(aoi_id)
     try:
-        return await get_summary(aoi_id)
+        return await get_suggestion(aoi_id, kind)
     except LLMNotConfigured as exc:
         return JSONResponse(status_code=503, content={"detail": str(exc)})
     except LLMError as exc:

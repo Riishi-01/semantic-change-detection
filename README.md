@@ -263,14 +263,21 @@ assistant panel. The assistant backend is the FastAPI service in `src/ai_assista
 2. **Context assembly** (`src/ai_assistant/chain/input.py`):
    - `PROJECT DETAILS` — static model, dataset, training and evaluation facts, identical for every AOI;
    - `AOI DETAILS` — the active place, dates, coordinates and change numbers.
-3. **Summary cache + AI-style streaming**
-   - The **first summary request per AOI** is generated once by the LLM, validated for place/coords/timeframe, then cached server-side in `.cache/ai_summaries.json` (key `version:aoiId`, `AI_CACHE_DIR`; gitignored) and in browser session memory per image.
-   - **All summaries for all images** replay with the same typing-dots → streaming-caret animation (~0.8–1.2 s after fresh generation, ~1.2–1.8 s for cached text). Cached replays make **no LLM call**, so this is an AI cost/latency optimization that keeps the interface consistent while avoiding repeated token spend. Local UI copy never mentions caching or internal mechanics.
-   - **Other prompts** (class changes, transitions, project explanation, follow-ups) send the scoped current-AOI history + new prompt to the LLM and stream real SSE deltas.
+3. **AI prompt cache + medium-paced streaming**
+   - The cache is a JSON file (`.cache/ai_prompt_cache.json`, `AI_CACHE_DIR`; gitignored) called the **AI prompt cache** in docs.
+   - **Only the three suggestion-chip prompts are cached**, and only when a chip is clicked:
+     - `summary` — "Summarize the changes" (per AOI, key `version:aoiId:summary`);
+     - `class_changes` — "Biggest class changes" (per AOI, key `version:aoiId:class_changes`);
+     - `project` — "Explain the project" (one shared entry, key `version:project`, because the general project explanation is the same for every image).
+   - For `summary` and `class_changes`, the first request per AOI is generated once by the LLM, validated for place/coords/timeframe, then stored in the AI prompt cache and replayed from browser session memory afterwards. The `project` entry is generated once and reused for every image. Replays make **no additional LLM call** — this is the AI cost/latency optimization behind the cache.
+   - **Every typed prompt** in the composer — including `hi` or the exact text of a suggestion chip — always goes to `POST /api/chat` and streams from the LLM.
+   - Cached replays and live replies use the same client-side medium pace: typing dots first, then word-sized chunks with a steady delay (~0.5 s initial delay, ~40 ms per word, slightly longer pauses on punctuation).
+   - The frontend never mentions caches, cost or internal mechanics in user-visible copy.
+   - If the API is not configured or unreachable, the chat shows "Live assistant isn't connected yet." — there are no static canned replies.
 4. **Model fallback chain** (`src/ai_assistant/chain/final_call.py`):
    - Primary: `DeepSeek-Flash`; Fallback: `MiniMax-M3.1-Flash` (both via MiniMax OpenAI-compatible API `https://api.minimax.io/v1`; verified against `/v1/models`).
-   - If the primary fails with an HTTP error, timeout, connection error or empty/reasoning-only content, the same request is retried with the fallback model. Streaming falls back only when no content deltas were emitted. The summaries and chat endpoints share this chain.
-5. **API endpoints** (`src/ai_assistant/server.py`): `GET /api/health`, `GET /api/summary/{aoi_id}`, `POST /api/chat` (SSE `delta`/`done`/`error` events).
+   - If the primary fails with an HTTP error, timeout, connection error or empty/reasoning-only content, the same request is retried with the fallback model. Streaming falls back only when no content deltas were emitted. Suggestion and chat endpoints share this chain.
+5. **API endpoints** (`src/ai_assistant/server.py`): `GET /api/health`, `GET /api/suggestion/{aoi_id}/{kind}` (`kind` = `summary`, `class_changes`, `project`), `POST /api/chat` (SSE `delta`/`done`/`error` events).
 
 ### Environment
 
@@ -284,7 +291,7 @@ assistant panel. The assistant backend is the FastAPI service in `src/ai_assista
 | `AI_FALLBACK_MODEL` | Fallback model (`MiniMax-M3.1-Flash`) |
 | `AI_FALLBACK_BASE_URL` / `AI_FALLBACK_API_KEY` | Optional fallback provider overrides (default same as primary) |
 | `AI_MAX_TOKENS` | Output cap (default 600; reasoning models need room) |
-| `AI_CACHE_DIR` | Summary cache directory (default `.cache/`) |
+| `AI_CACHE_DIR` | AI prompt cache directory (default `.cache/`, file `ai_prompt_cache.json`) |
 | `ALLOWED_ORIGINS` | Comma-separated CORS origins, e.g. `https://<user>.github.io` for deployment |
 | `VITE_CHAT_API_URL` | Frontend build-time API URL (`web/.env.local` locally; GitHub Actions repository Variable for Pages) |
 
@@ -292,6 +299,7 @@ assistant panel. The assistant backend is the FastAPI service in `src/ai_assista
 
 ```bash
 # backend (http://127.0.0.1:8000)
+pip install -e ".[dev,assistant]"
 uvicorn ai_assistant.server:app --host 127.0.0.1 --port 8000
 
 # frontend (http://127.0.0.1:5173) with web/.env.local -> VITE_CHAT_API_URL=http://127.0.0.1:8000
@@ -301,7 +309,7 @@ cd web && npm install && npm run dev
 ### Deployment
 
 - **Viewer (GitHub Pages):** `.github/workflows/deploy-pages.yml` builds `web/` and deploys `web/dist` (Vite `base: './'`). Set repository **Settings → Pages → Source** to **GitHub Actions** and add a repository **Variable** `VITE_CHAT_API_URL` pointing to the hosted FastAPI URL. `VITE_CHAT_API_URL` is public/non-secret and is the only env the static build needs.
-- **API (separate host):** FastAPI must run on a host that can keep secrets (Pages is static-only). Set `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_FALLBACK_MODEL` and `ALLOWED_ORIGINS` (include the Pages origin, e.g. `https://<user>.github.io`) in that host's environment. Use GitHub **Secrets** only if a backend deploy workflow needs them — never put `AI_API_KEY` in the frontend build or committed `.env`. If the host filesystem is ephemeral, `.cache/ai_summaries.json` resets on restart; session cache and re-generation still work.
+- **API (separate host):** FastAPI must run on a host that can keep secrets (Pages is static-only). A `Dockerfile` and `render.yaml` blueprint are included for container hosts (Render/Railway/Fly/VPS). Set `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_FALLBACK_MODEL` and `ALLOWED_ORIGINS` (include the Pages origin, e.g. `https://riishi-01.github.io`) in that host's environment. **Never add `AI_API_KEY` to the Pages workflow/frontend build** — Vite embeds `VITE_*` values into public JS. Use GitHub **Secrets** only if a backend deploy workflow needs them. If the host filesystem is ephemeral, `.cache/ai_prompt_cache.json` resets on restart; session memory and regeneration still work.
 - **CI:** `.github/workflows/ci.yml` runs `pytest -q` and `npm run build` on push/PR.
 - Frontend user-visible copy intentionally avoids caching/cost/precomputed terminology.
 
@@ -312,7 +320,7 @@ Detailed assistant documentation: [`src/ai_assistant/README.md`](./src/ai_assist
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,eval]"               # eval extra = huggingface_hub + pyarrow
-pytest                                     # 84 unit tests, no data or GPU needed
+pytest                                     # unit tests, no data or GPU needed
 
 # data
 python scripts/fetch_oscd.py && python scripts/inspect_oscd.py

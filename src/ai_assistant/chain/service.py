@@ -1,4 +1,4 @@
-"""Orchestration: cached AOI summary + streamed chat."""
+"""Orchestration: cached suggestion-chip prompts + streamed chat."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import re
 import unicodedata
 from typing import Any, AsyncIterator
 
-from .cache import SummaryCache
+from .cache import GLOBAL_KINDS, SUGGESTION_KINDS, PromptCache
 from .final_call import (
     LLMConfig,
     LLMNotConfigured,
@@ -15,7 +15,7 @@ from .final_call import (
 )
 from .input import (
     build_chat_messages,
-    build_summary_messages,
+    build_suggestion_messages,
     get_aoi,
     manifest_version,
 )
@@ -38,19 +38,19 @@ def _context_header(aoi: dict[str, Any]) -> str:
     )
 
 
-def _summary_has_context(summary: str, aoi: dict[str, Any]) -> bool:
+def _has_aoi_context(text: str, aoi: dict[str, Any]) -> bool:
     meta = aoi["meta"]
-    text = _plain(summary)
+    body = _plain(text)
     names = {_plain(meta["name"]), _plain(meta["shortName"])}
     first_name = _plain(meta["name"].split(",")[0])
-    has_place = any(name and name in text for name in names | {first_name})
+    has_place = any(name and name in body for name in names | {first_name})
     has_time = (
-        meta["dates"]["before"] in summary and meta["dates"]["after"] in summary
+        meta["dates"]["before"] in text and meta["dates"]["after"] in text
     ) or (
-        meta["dates"]["before"][:4] in summary and meta["dates"]["after"][:4] in summary
+        meta["dates"]["before"][:4] in text and meta["dates"]["after"][:4] in text
     )
     numbers = []
-    for match in re.finditer(r"\d+(?:\.\d+)?", summary):
+    for match in re.finditer(r"\d+(?:\.\d+)?", text):
         try:
             numbers.append(float(match.group()))
         except ValueError:
@@ -62,50 +62,72 @@ def _summary_has_context(summary: str, aoi: dict[str, Any]) -> bool:
     )
     return bool(has_place and has_time and has_coords)
 
-_cache = SummaryCache()
+
+_cache = PromptCache()
 
 
-def get_cache() -> SummaryCache:
+def get_cache() -> PromptCache:
     return _cache
 
 
-async def get_summary(
+def validate_suggestion_kind(kind: str) -> str:
+    if kind not in SUGGESTION_KINDS:
+        raise ValueError(f"Unknown suggestion kind: {kind}")
+    return kind
+
+
+async def get_suggestion(
     aoi_id: str,
+    kind: str,
     *,
-    cache: SummaryCache | None = None,
+    cache: PromptCache | None = None,
     config: LLMConfig | None = None,
 ) -> dict[str, Any]:
+    """Return the first generated answer for a suggestion-chip prompt.
+
+    Only the three canonical chip kinds are accepted. ``summary`` and
+    ``class_changes`` are cached per AOI; ``project`` is cached once globally
+    because the general project explanation is the same for every image.
+    """
+    validate_suggestion_kind(kind)
     aoi = get_aoi(aoi_id)  # validates id
     version = manifest_version()
-    summary_cache = cache or _cache
-    cached = summary_cache.get(version, aoi_id)
+    prompt_cache = cache or _cache
+    cache_aoi = None if kind in GLOBAL_KINDS else aoi_id
+    cached = prompt_cache.get(version, kind, cache_aoi)
     if cached:
         return {
             "aoiId": aoi_id,
+            "kind": kind,
             "version": version,
             "cached": True,
-            "summary": cached,
+            "text": cached,
         }
     llm_config = config or LLMConfig.from_env()
     if not llm_config.configured:
         raise LLMNotConfigured(
             "Model API is not configured; set " + ", ".join(llm_config.missing_fields())
         )
-    summary = ""
-    for attempt in range(2):
-        summary = await complete_chat_completion(
-            build_summary_messages(aoi_id), llm_config
-        )
-        if _summary_has_context(summary, aoi):
-            break
-    if not _summary_has_context(summary, aoi):
-        summary = f"{_context_header(aoi)}\n{summary}"
-    summary_cache.set(version, aoi_id, summary)
+
+    messages = build_suggestion_messages(kind, aoi_id)
+    if kind in GLOBAL_KINDS:
+        text = await complete_chat_completion(messages, llm_config)
+    else:
+        text = ""
+        for _attempt in range(2):
+            text = await complete_chat_completion(messages, llm_config)
+            if _has_aoi_context(text, aoi):
+                break
+        if not _has_aoi_context(text, aoi):
+            text = f"{_context_header(aoi)}\n{text}"
+
+    prompt_cache.set(version, kind, cache_aoi, text)
     return {
         "aoiId": aoi_id,
+        "kind": kind,
         "version": version,
         "cached": False,
-        "summary": summary,
+        "text": text,
     }
 
 
@@ -114,13 +136,13 @@ async def stream_chat(
     history: list[dict[str, Any]],
     prompt: str | None = None,
     *,
-    cache: SummaryCache | None = None,
+    cache: PromptCache | None = None,
     config: LLMConfig | None = None,
 ) -> AsyncIterator[str]:
     get_aoi(aoi_id)  # validates id
     version = manifest_version()
-    summary_cache = cache or _cache
-    cached_summary = summary_cache.get(version, aoi_id)
+    prompt_cache = cache or _cache
+    cached_summary = prompt_cache.get(version, "summary", aoi_id)
     messages = build_chat_messages(
         aoi_id,
         history,

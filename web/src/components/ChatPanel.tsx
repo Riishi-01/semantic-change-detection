@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { buildAoiContext } from '../lib/aoi';
 import {
-  CHAT_API_URL,
-  fetchAoiSummary,
-  revealSummaryText,
+  fetchSuggestion,
   sendMessage,
   newMessageId,
   type ChatMessage,
   type ContextNotice,
+  type SuggestionKind,
 } from '../lib/chat';
 import type { AoiMeta } from '../lib/imagery';
 import { MarkdownLite } from '../lib/MarkdownLite';
+import { revealPacedText } from '../lib/pacing';
 import {
   CheckIcon,
   CloseIcon,
@@ -21,20 +21,27 @@ import {
   StopIcon,
 } from './Icons';
 
-const SUGGESTIONS = [
+const SUGGESTIONS: ReadonlyArray<{
+  label: string;
+  kind: SuggestionKind;
+  tone: string;
+}> = [
   {
     label: 'Summarize the changes',
+    kind: 'summary',
     tone: 'peach',
   },
   {
     label: 'Biggest class changes',
+    kind: 'class_changes',
     tone: 'blue',
   },
   {
     label: 'Explain the project',
+    kind: 'project',
     tone: 'lime',
   },
-] as const;
+];
 
 type ChatItem = ChatMessage | ContextNotice;
 
@@ -42,13 +49,9 @@ function isMessage(item: ChatItem): item is ChatMessage {
   return !('kind' in item);
 }
 
-function isSummaryPrompt(text: string): boolean {
-  const normalized = text.trim().toLowerCase().replace(/[?.!]+$/, '');
-  return (
-    normalized === 'summarize the changes' ||
-    normalized === 'summarize what changed in this aoi' ||
-    normalized === 'summarize'
-  );
+function suggestionCacheKey(aoiId: string, kind: SuggestionKind): string {
+  // The general project explanation is identical across images.
+  return kind === 'project' ? 'project' : `${aoiId}:${kind}`;
 }
 
 function currentAoiMessages(items: ChatItem[]): ChatMessage[] {
@@ -89,7 +92,7 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const prevAoiIdRef = useRef<string | null>(null);
-  const summaryCacheRef = useRef<Map<string, string>>(new Map());
+  const suggestionCacheRef = useRef<Map<string, string>>(new Map());
   const aoiId = aoi?.id ?? null;
   const aoiName = aoi?.name ?? '';
 
@@ -142,6 +145,78 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
+  async function submitSuggestion(kind: SuggestionKind, label: string) {
+    if (isStreaming || !aoi) return;
+
+    const userMessage: ChatMessage = {
+      id: newMessageId(),
+      role: 'user',
+      content: label,
+    };
+    const assistantId = newMessageId();
+    const cacheKey = suggestionCacheKey(aoi.id, kind);
+
+    setInput('');
+    setItems((prev) => [
+      ...prev,
+      userMessage,
+      { id: assistantId, role: 'assistant', content: '' },
+    ]);
+    setIsStreaming(true);
+    setStreamingId(assistantId);
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const appendToken = (token: string) => {
+      setItems((prev) =>
+        prev.map((item) =>
+          isMessage(item) && item.id === assistantId
+            ? { ...item, content: item.content + token }
+            : item,
+        ),
+      );
+    };
+
+    try {
+      let text = suggestionCacheRef.current.get(cacheKey);
+      if (!text) {
+        const result = await fetchSuggestion(aoi.id, kind, controller.signal);
+        suggestionCacheRef.current.set(cacheKey, result.text);
+        text = result.text;
+      }
+      await revealPacedText(text, {
+        onToken: appendToken,
+        signal: controller.signal,
+      });
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        const message =
+          err instanceof Error ? err.message : 'Unable to load the response';
+        setItems((prev) =>
+          prev.map((item) =>
+            isMessage(item) && item.id === assistantId && !item.content
+              ? { ...item, content: message }
+              : item,
+          ),
+        );
+      }
+    } finally {
+      if (controller.signal.aborted) {
+        setItems((prev) =>
+          prev.map((item) =>
+            isMessage(item) && item.id === assistantId && !item.content
+              ? { ...item, content: 'Response stopped.' }
+              : item,
+          ),
+        );
+      }
+      if (abortRef.current === controller) abortRef.current = null;
+      setIsStreaming(false);
+      setStreamingId(null);
+      window.requestAnimationFrame(() => textareaRef.current?.focus());
+    }
+  }
+
   async function submitPrompt(raw: string) {
     const text = raw.trim();
     if (!text || isStreaming) return;
@@ -153,76 +228,6 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
     };
     const assistantId = newMessageId();
     const context = buildAoiContext(aoi);
-
-    // In API mode the AOI summary is fetched once (server caches it too), then
-    // replayed from memory for the rest of the session. Every summary (fresh or
-    // cached, for any AOI) uses the same short AI-style reveal animation.
-    if (CHAT_API_URL && aoi && isSummaryPrompt(text)) {
-      const cached = summaryCacheRef.current.get(aoi.id);
-      setInput('');
-      setItems((prev) => [
-        ...prev,
-        userMessage,
-        { id: assistantId, role: 'assistant', content: '' },
-      ]);
-      setIsStreaming(true);
-      setStreamingId(assistantId);
-      const controller = new AbortController();
-      abortRef.current = controller;
-
-      const appendToken = (token: string) => {
-        setItems((prev) =>
-          prev.map((item) =>
-            isMessage(item) && item.id === assistantId
-              ? { ...item, content: item.content + token }
-              : item,
-          ),
-        );
-      };
-
-      try {
-        let summaryText = cached;
-        if (!summaryText) {
-          const result = await fetchAoiSummary(aoi.id, controller.signal);
-          summaryCacheRef.current.set(aoi.id, result.summary);
-          summaryText = result.summary;
-        }
-        await revealSummaryText(summaryText, {
-          onToken: appendToken,
-          signal: controller.signal,
-          initialDelayMs: cached ? 350 : 180,
-          durationMs: cached ? 1100 : 850,
-        });
-      } catch (err) {
-        if (!controller.signal.aborted) {
-          const message =
-            err instanceof Error ? err.message : 'Unable to load the AOI summary';
-          setItems((prev) =>
-            prev.map((item) =>
-              isMessage(item) && item.id === assistantId && !item.content
-                ? { ...item, content: message }
-                : item,
-            ),
-          );
-        }
-      } finally {
-        if (controller.signal.aborted) {
-          setItems((prev) =>
-            prev.map((item) =>
-              isMessage(item) && item.id === assistantId && !item.content
-                ? { ...item, content: 'Response stopped.' }
-                : item,
-            ),
-          );
-        }
-        if (abortRef.current === controller) abortRef.current = null;
-        setIsStreaming(false);
-        setStreamingId(null);
-        window.requestAnimationFrame(() => textareaRef.current?.focus());
-      }
-      return;
-    }
-
     const history = [...currentAoiMessages(items), userMessage];
 
     setItems((prev) => [
@@ -366,7 +371,7 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
                   key={suggestion.label}
                   type="button"
                   className={`suggestion ${suggestion.tone}`}
-                  onClick={() => void submitPrompt(suggestion.label)}
+                  onClick={() => void submitSuggestion(suggestion.kind, suggestion.label)}
                 >
                   {suggestion.label}
                 </button>

@@ -284,13 +284,17 @@ async def _complete_for_model(
             raise LLMError(_error_message(response, response.text))
         try:
             data = response.json()
-            content = data["choices"][0]["message"]["content"]
+            message = data["choices"][0]["message"]
+            if not isinstance(message, dict):
+                raise TypeError("message is not an object")
+            content = message.get("content")
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             raise LLMError("LLM returned an unexpected response") from exc
-        text = (content or "").strip()
+        text = content.strip() if isinstance(content, str) else ""
         if text:
             return text
-        # Reasoning models occasionally return an empty content chunk; retry once.
+        # Reasoning models occasionally return only reasoning_content / no
+        # content field; retry once, then let the fallback model take over.
         if attempt == 0:
             continue
     raise LLMError("LLM returned an empty response")
