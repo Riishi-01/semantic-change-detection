@@ -24,6 +24,11 @@ export interface StreamHandlers {
   signal?: AbortSignal;
 }
 
+export interface RevealOptions extends StreamHandlers {
+  initialDelayMs?: number;
+  durationMs?: number;
+}
+
 export interface AoiSummaryResponse {
   aoiId: string;
   version: string;
@@ -292,6 +297,38 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
     };
     signal?.addEventListener('abort', onAbort, { once: true });
   });
+}
+
+/**
+ * Reveal a cached/generated AOI summary with a short AI-like typing rhythm so
+ * every image's summary uses the same streaming UX without extra LLM calls.
+ */
+export async function revealSummaryText(
+  text: string,
+  {
+    onToken,
+    signal,
+    initialDelayMs = 350,
+    durationMs = 1100,
+  }: RevealOptions,
+): Promise<void> {
+  if (!text) return;
+  if (initialDelayMs > 0) {
+    await sleep(initialDelayMs, signal);
+    if (signal?.aborted) return;
+  }
+  const chunks = text.match(/\S+\s*/g) ?? [text];
+  const chunkDelay = Math.max(
+    8,
+    Math.min(40, durationMs / Math.max(chunks.length, 1)),
+  );
+  for (let i = 0; i < chunks.length; i += 1) {
+    if (signal?.aborted) return;
+    onToken(chunks[i]);
+    if (i < chunks.length - 1) {
+      await sleep(chunkDelay, signal);
+    }
+  }
 }
 
 /**

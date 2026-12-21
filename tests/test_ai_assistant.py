@@ -7,13 +7,15 @@ from pathlib import Path
 
 import pytest
 
-from ai_assistant.chain import service
+from ai_assistant.chain import final_call, service
 from ai_assistant.chain.cache import SummaryCache
 from ai_assistant.chain.final_call import (
     LLMConfig,
+    LLMError,
     LLMNotConfigured,
     _chat_url,
     _delta_from_sse_data,
+    model_candidates,
 )
 from ai_assistant.chain.input import (
     AOI_JSON_PATH,
@@ -210,6 +212,11 @@ def test_final_call_helpers_and_env(monkeypatch):
         "AI_MODEL",
         "MINIMAX_MODEL",
         "OPENCODE_MODEL",
+        "AI_FALLBACK_MODEL",
+        "MINIMAX_FALLBACK_MODEL",
+        "OPENCODE_FALLBACK_MODEL",
+        "AI_FALLBACK_BASE_URL",
+        "AI_FALLBACK_API_KEY",
     ):
         monkeypatch.delenv(key, raising=False)
     empty = LLMConfig.from_env()
@@ -222,6 +229,109 @@ def test_final_call_helpers_and_env(monkeypatch):
     cfg = LLMConfig.from_env()
     assert cfg.configured
     assert cfg.model == "deepseek-test"
+
+
+def test_llm_config_reads_fallback_model(monkeypatch):
+    for key in (
+        "AI_BASE_URL",
+        "MINIMAX_BASE_URL",
+        "OPENCODE_BASE_URL",
+        "AI_API_KEY",
+        "MINIMAX_API_KEY",
+        "OPENCODE_API_KEY",
+        "AI_MODEL",
+        "MINIMAX_MODEL",
+        "OPENCODE_MODEL",
+        "AI_FALLBACK_MODEL",
+        "MINIMAX_FALLBACK_MODEL",
+        "OPENCODE_FALLBACK_MODEL",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("AI_BASE_URL", "https://example.test/v1")
+    monkeypatch.setenv("AI_API_KEY", "secret")
+    monkeypatch.setenv("AI_MODEL", "DeepSeek-Flash")
+    monkeypatch.setenv("AI_FALLBACK_MODEL", "MiniMax-M3.1-Flash")
+    cfg = LLMConfig.from_env()
+    assert cfg.fallback_model == "MiniMax-M3.1-Flash"
+    candidates = model_candidates(cfg)
+    assert [c.model for c in candidates] == ["DeepSeek-Flash", "MiniMax-M3.1-Flash"]
+    assert candidates[1].base_url == cfg.base_url
+    assert candidates[1].api_key == cfg.api_key
+    assert len(model_candidates(LLMConfig("https://example.test/v1", "k", "m"))) == 1
+
+
+def test_complete_chat_completion_falls_back(monkeypatch):
+    calls = []
+
+    async def fake_complete(messages, config):
+        calls.append(config.model)
+        if config.model == "DeepSeek-Flash":
+            raise LLMError("primary down")
+        return "fallback answer"
+
+    monkeypatch.setattr(final_call, "_complete_for_model", fake_complete)
+    cfg = LLMConfig(
+        "https://example.test/v1",
+        "k",
+        "DeepSeek-Flash",
+        fallback_model="MiniMax-M3.1-Flash",
+    )
+    out = asyncio.run(
+        final_call.complete_chat_completion([{"role": "user", "content": "hi"}], cfg)
+    )
+    assert out == "fallback answer"
+    assert calls == ["DeepSeek-Flash", "MiniMax-M3.1-Flash"]
+
+
+def test_complete_chat_completion_stops_on_primary_success(monkeypatch):
+    calls = []
+
+    async def fake_complete(messages, config):
+        calls.append(config.model)
+        return "primary answer"
+
+    monkeypatch.setattr(final_call, "_complete_for_model", fake_complete)
+    cfg = LLMConfig(
+        "https://example.test/v1",
+        "k",
+        "DeepSeek-Flash",
+        fallback_model="MiniMax-M3.1-Flash",
+    )
+    out = asyncio.run(
+        final_call.complete_chat_completion([{"role": "user", "content": "hi"}], cfg)
+    )
+    assert out == "primary answer"
+    assert calls == ["DeepSeek-Flash"]
+
+
+def test_stream_chat_completion_falls_back_when_primary_fails(monkeypatch):
+    calls = []
+
+    async def fake_stream(messages, config):
+        calls.append(config.model)
+        if config.model == "DeepSeek-Flash":
+            raise LLMError("primary down")
+        yield "fallback "
+        yield "stream"
+
+    monkeypatch.setattr(final_call, "_stream_for_model", fake_stream)
+    cfg = LLMConfig(
+        "https://example.test/v1",
+        "k",
+        "DeepSeek-Flash",
+        fallback_model="MiniMax-M3.1-Flash",
+    )
+
+    async def collect():
+        return [
+            chunk
+            async for chunk in final_call.stream_chat_completion(
+                [{"role": "user", "content": "hi"}], cfg
+            )
+        ]
+
+    assert asyncio.run(collect()) == ["fallback ", "stream"]
+    assert calls == ["DeepSeek-Flash", "MiniMax-M3.1-Flash"]
 
 
 def test_service_summary_once_then_cached(tmp_path, monkeypatch):
@@ -328,9 +438,16 @@ def test_fastapi_endpoints(tmp_path, monkeypatch):
     assert health.status_code == 200
     body = health.json()
     assert body["ok"] is True and body["aois"] == 11
+    assert "fallbackModel" in body and isinstance(body["models"], list)
     assert app_client.get("/api/summary/missing").status_code == 404
 
-    for key in ("AI_BASE_URL", "AI_API_KEY", "AI_MODEL", "MINIMAX_BASE_URL", "MINIMAX_API_KEY", "MINIMAX_MODEL", "OPENCODE_BASE_URL", "OPENCODE_API_KEY", "OPENCODE_MODEL"):
+    for key in (
+        "AI_BASE_URL", "AI_API_KEY", "AI_MODEL",
+        "AI_FALLBACK_MODEL", "AI_FALLBACK_BASE_URL", "AI_FALLBACK_API_KEY",
+        "MINIMAX_BASE_URL", "MINIMAX_API_KEY", "MINIMAX_MODEL",
+        "MINIMAX_FALLBACK_MODEL", "OPENCODE_BASE_URL", "OPENCODE_API_KEY",
+        "OPENCODE_MODEL", "OPENCODE_FALLBACK_MODEL",
+    ):
         monkeypatch.delenv(key, raising=False)
     assert app_client.get("/api/summary/satamrai").status_code == 503
     assert (
@@ -343,6 +460,9 @@ def test_fastapi_endpoints(tmp_path, monkeypatch):
     monkeypatch.setenv("AI_BASE_URL", "https://example.test/v1")
     monkeypatch.setenv("AI_API_KEY", "test-key")
     monkeypatch.setenv("AI_MODEL", "test-model")
+    monkeypatch.setenv("AI_FALLBACK_MODEL", "test-fallback")
+    assert app_client.get("/api/health").json()["fallbackModel"] == "test-fallback"
+    assert app_client.get("/api/health").json()["models"] == ["test-model", "test-fallback"]
 
     async def fake_summary(aoi_id):
         return {"aoiId": aoi_id, "version": "v", "cached": True, "summary": "Brief."}

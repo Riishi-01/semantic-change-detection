@@ -249,6 +249,64 @@ IoU 0.27) → 75.9% (IoU 0.84); model bare_sparse 20.2% → 24.1%. Stage 1 flags
 100% `bare_sparse` / 0 water — a known Stage-2 class-transfer limitation, not a pipeline
 error.
 
+## Web viewer & AI assistant
+
+The static viewer lives in `web/` (React + Vite) and ships with the architecture
+page (`/architecture.html`). It shows 11 AOIs — **Tukkuguda–Raviryal is the default** —
+with before/after imagery, change mask, class-change table and a text-only AI
+assistant panel. The assistant backend is the FastAPI service in `src/ai_assistant/`.
+
+### How the assistant works
+
+1. **Deterministic precompute** (`src/ai_assistant/precompute/` → `src/ai_assistant/aoi.json`):
+   per-AOI facts, class tables, transitions, confidence stats and caveats.
+2. **Context assembly** (`src/ai_assistant/chain/input.py`):
+   - `PROJECT DETAILS` — static model, dataset, training and evaluation facts, identical for every AOI;
+   - `AOI DETAILS` — the active place, dates, coordinates and change numbers.
+3. **Summary cache + AI-style streaming**
+   - The **first summary request per AOI** is generated once by the LLM, validated for place/coords/timeframe, then cached server-side in `.cache/ai_summaries.json` (key `version:aoiId`, `AI_CACHE_DIR`; gitignored) and in browser session memory per image.
+   - **All summaries for all images** replay with the same typing-dots → streaming-caret animation (~0.8–1.2 s after fresh generation, ~1.2–1.8 s for cached text). Cached replays make **no LLM call**, so this is an AI cost/latency optimization that keeps the interface consistent while avoiding repeated token spend. Local UI copy never mentions caching or internal mechanics.
+   - **Other prompts** (class changes, transitions, project explanation, follow-ups) send the scoped current-AOI history + new prompt to the LLM and stream real SSE deltas.
+4. **Model fallback chain** (`src/ai_assistant/chain/final_call.py`):
+   - Primary: `DeepSeek-Flash`; Fallback: `MiniMax-M3.1-Flash` (both via MiniMax OpenAI-compatible API `https://api.minimax.io/v1`; verified against `/v1/models`).
+   - If the primary fails with an HTTP error, timeout, connection error or empty/reasoning-only content, the same request is retried with the fallback model. Streaming falls back only when no content deltas were emitted. The summaries and chat endpoints share this chain.
+5. **API endpoints** (`src/ai_assistant/server.py`): `GET /api/health`, `GET /api/summary/{aoi_id}`, `POST /api/chat` (SSE `delta`/`done`/`error` events).
+
+### Environment
+
+`.env` is gitignored; copy `.env.example` for local runs. Never commit `.env` or API keys.
+
+| Variable | Purpose |
+|---|---|
+| `AI_BASE_URL` | OpenAI-compatible root (default `https://api.minimax.io/v1`) |
+| `AI_API_KEY` | Server-side MiniMax API key (required) |
+| `AI_MODEL` | Primary model (`DeepSeek-Flash`) |
+| `AI_FALLBACK_MODEL` | Fallback model (`MiniMax-M3.1-Flash`) |
+| `AI_FALLBACK_BASE_URL` / `AI_FALLBACK_API_KEY` | Optional fallback provider overrides (default same as primary) |
+| `AI_MAX_TOKENS` | Output cap (default 600; reasoning models need room) |
+| `AI_CACHE_DIR` | Summary cache directory (default `.cache/`) |
+| `ALLOWED_ORIGINS` | Comma-separated CORS origins, e.g. `https://<user>.github.io` for deployment |
+| `VITE_CHAT_API_URL` | Frontend build-time API URL (`web/.env.local` locally; GitHub Actions repository Variable for Pages) |
+
+### Local run
+
+```bash
+# backend (http://127.0.0.1:8000)
+uvicorn ai_assistant.server:app --host 127.0.0.1 --port 8000
+
+# frontend (http://127.0.0.1:5173) with web/.env.local -> VITE_CHAT_API_URL=http://127.0.0.1:8000
+cd web && npm install && npm run dev
+```
+
+### Deployment
+
+- **Viewer (GitHub Pages):** `.github/workflows/deploy-pages.yml` builds `web/` and deploys `web/dist` (Vite `base: './'`). Set repository **Settings → Pages → Source** to **GitHub Actions** and add a repository **Variable** `VITE_CHAT_API_URL` pointing to the hosted FastAPI URL. `VITE_CHAT_API_URL` is public/non-secret and is the only env the static build needs.
+- **API (separate host):** FastAPI must run on a host that can keep secrets (Pages is static-only). Set `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_FALLBACK_MODEL` and `ALLOWED_ORIGINS` (include the Pages origin, e.g. `https://<user>.github.io`) in that host's environment. Use GitHub **Secrets** only if a backend deploy workflow needs them — never put `AI_API_KEY` in the frontend build or committed `.env`. If the host filesystem is ephemeral, `.cache/ai_summaries.json` resets on restart; session cache and re-generation still work.
+- **CI:** `.github/workflows/ci.yml` runs `pytest -q` and `npm run build` on push/PR.
+- Frontend user-visible copy intentionally avoids caching/cost/precomputed terminology.
+
+Detailed assistant documentation: [`src/ai_assistant/README.md`](./src/ai_assistant/README.md).
+
 ## Running the project
 
 ```bash
@@ -341,7 +399,10 @@ src/scd/
   report.py         checkpoint evaluation, report.json/md, plots
   evaluate.py       stage evaluation, tiled probability maps, threshold sweep
   inference.py      composition, ensemble-prob override, model-output/summary writers, GeoTIFF writers
-tests/              84 unit tests
+web/                React + Vite viewer, architecture page and chat panel
+src/ai_assistant/   deterministic AOI precompute, prompt chain, summary cache,
+                    DeepSeek -> MiniMax fallback client and FastAPI server
+tests/              99 unit tests
 ```
 
 Design notes and decision records live in `docs/plan/` (not tracked in git).

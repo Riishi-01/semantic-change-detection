@@ -68,6 +68,8 @@ async def health() -> dict:
         "aois": len(manifest["aois"]),
         "modelConfigured": config.configured,
         "model": config.model or None,
+        "fallbackModel": config.fallback_model or None,
+        "models": [m for m in (config.model, config.fallback_model) if m],
     }
 
 

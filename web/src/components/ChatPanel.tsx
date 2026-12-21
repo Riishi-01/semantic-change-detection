@@ -4,6 +4,7 @@ import { buildAoiContext } from '../lib/aoi';
 import {
   CHAT_API_URL,
   fetchAoiSummary,
+  revealSummaryText,
   sendMessage,
   newMessageId,
   type ChatMessage,
@@ -154,20 +155,11 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
     const context = buildAoiContext(aoi);
 
     // In API mode the AOI summary is fetched once (server caches it too), then
-    // reused from memory for the rest of the session.
+    // replayed from memory for the rest of the session. Every summary (fresh or
+    // cached, for any AOI) uses the same short AI-style reveal animation.
     if (CHAT_API_URL && aoi && isSummaryPrompt(text)) {
       const cached = summaryCacheRef.current.get(aoi.id);
       setInput('');
-      if (cached) {
-        setItems((prev) => [
-          ...prev,
-          userMessage,
-          { id: assistantId, role: 'assistant', content: cached },
-        ]);
-        window.requestAnimationFrame(() => textareaRef.current?.focus());
-        return;
-      }
-
       setItems((prev) => [
         ...prev,
         userMessage,
@@ -178,16 +170,29 @@ export function ChatPanel({ open, onClose, aoi }: ChatPanelProps) {
       const controller = new AbortController();
       abortRef.current = controller;
 
-      try {
-        const result = await fetchAoiSummary(aoi.id, controller.signal);
-        summaryCacheRef.current.set(aoi.id, result.summary);
+      const appendToken = (token: string) => {
         setItems((prev) =>
           prev.map((item) =>
             isMessage(item) && item.id === assistantId
-              ? { ...item, content: result.summary }
+              ? { ...item, content: item.content + token }
               : item,
           ),
         );
+      };
+
+      try {
+        let summaryText = cached;
+        if (!summaryText) {
+          const result = await fetchAoiSummary(aoi.id, controller.signal);
+          summaryCacheRef.current.set(aoi.id, result.summary);
+          summaryText = result.summary;
+        }
+        await revealSummaryText(summaryText, {
+          onToken: appendToken,
+          signal: controller.signal,
+          initialDelayMs: cached ? 350 : 180,
+          durationMs: cached ? 1100 : 850,
+        });
       } catch (err) {
         if (!controller.signal.aborted) {
           const message =

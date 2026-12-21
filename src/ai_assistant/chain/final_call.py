@@ -5,6 +5,8 @@ Configure via environment (never commit secrets)::
     AI_BASE_URL  (or MINIMAX_BASE_URL / OPENCODE_BASE_URL)
     AI_API_KEY   (or MINIMAX_API_KEY  / OPENCODE_API_KEY)
     AI_MODEL     (or MINIMAX_MODEL    / OPENCODE_MODEL)
+    AI_FALLBACK_MODEL  (optional; tried if the primary model fails or returns empty)
+    AI_FALLBACK_BASE_URL / AI_FALLBACK_API_KEY  (optional overrides; default same as primary)
 
 The base URL is the OpenAI-compatible root, e.g. ``https://api.minimax.io/v1``;
 the client posts to ``{base}/chat/completions``.
@@ -14,7 +16,7 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, AsyncIterator
 
 import httpx
@@ -66,6 +68,9 @@ class LLMConfig:
     temperature: float = DEFAULT_TEMPERATURE
     max_tokens: int = DEFAULT_MAX_TOKENS
     timeout: float = 60.0
+    fallback_model: str = ""
+    fallback_base_url: str = ""
+    fallback_api_key: str = ""
 
     @property
     def configured(self) -> bool:
@@ -99,7 +104,37 @@ class LLMConfig:
             model=_first_env("AI_MODEL", "MINIMAX_MODEL", "OPENCODE_MODEL"),
             temperature=temperature,
             max_tokens=max_tokens,
+            fallback_model=_first_env(
+                "AI_FALLBACK_MODEL",
+                "MINIMAX_FALLBACK_MODEL",
+                "OPENCODE_FALLBACK_MODEL",
+            ),
+            fallback_base_url=_first_env(
+                "AI_FALLBACK_BASE_URL",
+                "MINIMAX_FALLBACK_BASE_URL",
+                "OPENCODE_FALLBACK_BASE_URL",
+            ),
+            fallback_api_key=_first_env(
+                "AI_FALLBACK_API_KEY",
+                "MINIMAX_FALLBACK_API_KEY",
+                "OPENCODE_FALLBACK_API_KEY",
+            ),
         )
+
+
+def model_candidates(config: LLMConfig) -> list[LLMConfig]:
+    """Return the primary model config and, if set, the fallback model config."""
+    candidates = [config]
+    if config.fallback_model and config.fallback_model != config.model:
+        candidates.append(
+            replace(
+                config,
+                model=config.fallback_model,
+                base_url=config.fallback_base_url or config.base_url,
+                api_key=config.fallback_api_key or config.api_key,
+            )
+        )
+    return candidates
 
 
 def _chat_url(base_url: str) -> str:
@@ -169,13 +204,9 @@ def _error_message(response: httpx.Response, body: str) -> str:
     return f"LLM request failed ({response.status_code}): {detail or 'empty response'}"
 
 
-async def stream_chat_completion(
+async def _stream_for_model(
     messages: list[dict[str, str]], config: LLMConfig
 ) -> AsyncIterator[str]:
-    if not config.configured:
-        raise LLMNotConfigured(
-            "Model API is not configured; set " + ", ".join(config.missing_fields())
-        )
     timeout = httpx.Timeout(config.timeout, connect=15.0)
     emitted = False
     try:
@@ -203,18 +234,38 @@ async def stream_chat_completion(
         raise LLMError(f"LLM connection failed: {exc.__class__.__name__}") from exc
     if not emitted:
         # Providers occasionally stream only reasoning tokens; fetch final text once.
-        text = await complete_chat_completion(messages, config)
+        text = await _complete_for_model(messages, config)
         if text:
             yield text
 
 
-async def complete_chat_completion(
+async def stream_chat_completion(
     messages: list[dict[str, str]], config: LLMConfig
-) -> str:
+) -> AsyncIterator[str]:
     if not config.configured:
         raise LLMNotConfigured(
             "Model API is not configured; set " + ", ".join(config.missing_fields())
         )
+    last_error: LLMError | None = None
+    for candidate in model_candidates(config):
+        emitted = False
+        try:
+            async for delta in _stream_for_model(messages, candidate):
+                emitted = True
+                yield delta
+            return
+        except LLMError as exc:
+            if emitted:
+                raise
+            last_error = exc
+    if last_error is not None:
+        raise last_error
+    raise LLMError("LLM returned an empty response")
+
+
+async def _complete_for_model(
+    messages: list[dict[str, str]], config: LLMConfig
+) -> str:
     timeout = httpx.Timeout(config.timeout, connect=15.0)
     text = ""
     for attempt in range(2):
@@ -242,4 +293,22 @@ async def complete_chat_completion(
         # Reasoning models occasionally return an empty content chunk; retry once.
         if attempt == 0:
             continue
+    raise LLMError("LLM returned an empty response")
+
+
+async def complete_chat_completion(
+    messages: list[dict[str, str]], config: LLMConfig
+) -> str:
+    if not config.configured:
+        raise LLMNotConfigured(
+            "Model API is not configured; set " + ", ".join(config.missing_fields())
+        )
+    last_error: LLMError | None = None
+    for candidate in model_candidates(config):
+        try:
+            return await _complete_for_model(messages, candidate)
+        except LLMError as exc:
+            last_error = exc
+    if last_error is not None:
+        raise last_error
     raise LLMError("LLM returned an empty response")
