@@ -43,3 +43,9 @@ htmlcov/
 # Web app
 /web/node_modules/
 /web/dist/
+
+# Cloudflare Worker
+/worker/node_modules/
+/worker/.wrangler/
+/worker/dist/
+/worker/.dev.vars

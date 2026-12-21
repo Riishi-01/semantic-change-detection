@@ -3,6 +3,8 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -663,3 +665,15 @@ def test_fastapi_endpoints(tmp_path, monkeypatch):
         ("satamrai", "class_changes"),
         ("satamrai", "project"),
     ]
+
+
+def test_worker_generated_data_is_in_sync():
+    script = ROOT / "worker" / "scripts" / "sync_data.py"
+    if not script.exists():
+        pytest.skip("worker sync script is absent")
+    result = subprocess.run(
+        [sys.executable, str(script), "--check"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr

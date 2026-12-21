@@ -254,7 +254,9 @@ error.
 The static viewer lives in `web/` (React + Vite) and ships with the architecture
 page (`/architecture.html`). It shows 11 AOIs — **Tukkuguda–Raviryal is the default** —
 with before/after imagery, change mask, class-change table and a text-only AI
-assistant panel. The assistant backend is the FastAPI service in `src/ai_assistant/`.
+assistant panel. The assistant backend for deployment is the free Cloudflare
+Worker + KV service in `worker/` (same API as the Python FastAPI reference in
+`src/ai_assistant/`).
 
 ### How the assistant works
 
@@ -277,7 +279,8 @@ assistant panel. The assistant backend is the FastAPI service in `src/ai_assista
 4. **Model fallback chain** (`src/ai_assistant/chain/final_call.py`):
    - Primary: `DeepSeek-Flash`; Fallback: `MiniMax-M3.1-Flash` (both via MiniMax OpenAI-compatible API `https://api.minimax.io/v1`; verified against `/v1/models`).
    - If the primary fails with an HTTP error, timeout, connection error or empty/reasoning-only content, the same request is retried with the fallback model. Streaming falls back only when no content deltas were emitted. Suggestion and chat endpoints share this chain.
-5. **API endpoints** (`src/ai_assistant/server.py`): `GET /api/health`, `GET /api/suggestion/{aoi_id}/{kind}` (`kind` = `summary`, `class_changes`, `project`), `POST /api/chat` (SSE `delta`/`done`/`error` events).
+5. **API endpoints** (`src/ai_assistant/server.py` and `worker/src/index.ts`): `GET /api/health`, `GET /api/suggestion/{aoi_id}/{kind}` (`kind` = `summary`, `class_changes`, `project`), `POST /api/chat` (SSE `delta`/`done`/`error` events).
+6. **Cloudflare Worker** (`worker/`): TypeScript port with a KV-backed AI prompt cache (`AI_PROMPT_CACHE`). Prompts, manifest version and per-AOI fact sheets are generated from the Python source via `python worker/scripts/sync_data.py` (CI checks drift). See [`worker/README.md`](./worker/README.md).
 
 ### Environment
 
@@ -298,19 +301,32 @@ assistant panel. The assistant backend is the FastAPI service in `src/ai_assista
 ### Local run
 
 ```bash
-# backend (http://127.0.0.1:8000)
+# Option A — Cloudflare Worker locally (http://127.0.0.1:8787)
+cd worker && npm install && cp .dev.vars.example .dev.vars  # add AI_API_KEY
+npx wrangler dev
+
+# Option B — Python FastAPI reference (http://127.0.0.1:8000)
 pip install -e ".[dev,assistant]"
 uvicorn ai_assistant.server:app --host 127.0.0.1 --port 8000
 
-# frontend (http://127.0.0.1:5173) with web/.env.local -> VITE_CHAT_API_URL=http://127.0.0.1:8000
+# frontend (http://127.0.0.1:5173) with web/.env.local -> VITE_CHAT_API_URL=http://127.0.0.1:8787
 cd web && npm install && npm run dev
 ```
 
 ### Deployment
 
-- **Viewer (GitHub Pages):** `.github/workflows/deploy-pages.yml` builds `web/` and deploys `web/dist` (Vite `base: './'`). Set repository **Settings → Pages → Source** to **GitHub Actions** and add a repository **Variable** `VITE_CHAT_API_URL` pointing to the hosted FastAPI URL. `VITE_CHAT_API_URL` is public/non-secret and is the only env the static build needs.
-- **API (separate host):** FastAPI must run on a host that can keep secrets (Pages is static-only). A `Dockerfile` and `render.yaml` blueprint are included for container hosts (Render/Railway/Fly/VPS). Set `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_FALLBACK_MODEL` and `ALLOWED_ORIGINS` (include the Pages origin, e.g. `https://riishi-01.github.io`) in that host's environment. **Never add `AI_API_KEY` to the Pages workflow/frontend build** — Vite embeds `VITE_*` values into public JS. Use GitHub **Secrets** only if a backend deploy workflow needs them. If the host filesystem is ephemeral, `.cache/ai_prompt_cache.json` resets on restart; session memory and regeneration still work.
-- **CI:** `.github/workflows/ci.yml` runs `pytest -q` and `npm run build` on push/PR.
+- **Viewer (GitHub Pages):** `.github/workflows/deploy-pages.yml` builds `web/` and deploys `web/dist` (Vite `base: './'`). Set repository **Settings → Pages → Source** to **GitHub Actions** and add a repository **Variable** `VITE_CHAT_API_URL` pointing to the hosted API URL. `VITE_CHAT_API_URL` is public/non-secret and is the only env the static build needs.
+- **API (Cloudflare Worker + KV, free tier):** deploy `worker/` with Wrangler:
+  ```bash
+  cd worker && npm install
+  npx wrangler login
+  npx wrangler kv namespace create AI_PROMPT_CACHE   # paste id into worker/wrangler.toml
+  npx wrangler secret put AI_API_KEY                 # MiniMax key stored in Cloudflare
+  npx wrangler deploy
+  ```
+  Set `VITE_CHAT_API_URL` to `https://scd-ai-assistant.<subdomain>.workers.dev` and re-run the Pages workflow. `worker/wrangler.toml` holds non-secret vars (`AI_BASE_URL`, `AI_MODEL`, `AI_FALLBACK_MODEL`, `ALLOWED_ORIGINS`); `AI_API_KEY` lives only in Cloudflare Worker secrets. Free limits: 100k requests/day, 10 ms CPU/request (LLM/network wait excluded), KV 100k reads + 1k writes/day; the cache writes ~23 keys per manifest version. See [`worker/README.md`](./worker/README.md).
+- **API (alternative host):** the Python FastAPI service can still be hosted from the included `Dockerfile` / `render.yaml` (Render free sleeps after 15 min idle and has ephemeral disk). Set `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_FALLBACK_MODEL` and `ALLOWED_ORIGINS` (include `https://riishi-01.github.io`) on that host. **Never add `AI_API_KEY` to the Pages workflow/frontend build** — Vite embeds `VITE_*` values into public JS.
+- **CI:** `.github/workflows/ci.yml` runs `pytest -q` (including worker generated-data drift check), `npm run build` for `web/`, and typecheck/tests/dry-run for `worker/`.
 - Frontend user-visible copy intentionally avoids caching/cost/precomputed terminology.
 
 Detailed assistant documentation: [`src/ai_assistant/README.md`](./src/ai_assistant/README.md).
@@ -408,7 +424,8 @@ src/scd/
   evaluate.py       stage evaluation, tiled probability maps, threshold sweep
   inference.py      composition, ensemble-prob override, model-output/summary writers, GeoTIFF writers
 web/                React + Vite viewer, architecture page and chat panel
-src/ai_assistant/   deterministic AOI precompute, prompt chain, summary cache,
+worker/             Cloudflare Worker + KV assistant backend (same API as FastAPI)
+src/ai_assistant/   deterministic AOI precompute, prompt chain, AI prompt cache,
                     DeepSeek -> MiniMax fallback client and FastAPI server
 tests/              99 unit tests
 ```

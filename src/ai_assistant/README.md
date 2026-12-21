@@ -104,6 +104,7 @@ that variable the chat shows "Live assistant isn't connected yet."
 
 ## Deployment notes
 
-- Static viewer deploys to GitHub Pages via `.github/workflows/deploy-pages.yml`; set repository Variable `VITE_CHAT_API_URL` to the hosted FastAPI URL (public, not a secret).
-- Host FastAPI separately (it needs secrets). `Dockerfile` and `render.yaml` are included for container hosts; set `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_FALLBACK_MODEL` and `ALLOWED_ORIGINS` (including the Pages origin) there. **Never add `AI_API_KEY` to the Pages workflow** — Vite would expose it in the public bundle. Use GitHub Secrets only for a backend deploy workflow.
-- If the API host filesystem is ephemeral, `.cache/ai_prompt_cache.json` resets on restart; browser session memory and regeneration still work.
+- Static viewer deploys to GitHub Pages via `.github/workflows/deploy-pages.yml`; set repository Variable `VITE_CHAT_API_URL` to the hosted API URL (public, not a secret).
+- **Primary production backend:** Cloudflare Worker + KV in `worker/` (free tier, same API contract). Deploy with Wrangler and store `AI_API_KEY` as a Worker secret; see [`worker/README.md`](../../worker/README.md). Prompts/facts are generated from this Python source via `worker/scripts/sync_data.py` (CI checks drift).
+- **Alternative:** host this FastAPI service using the included `Dockerfile` / `render.yaml`; set `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_FALLBACK_MODEL` and `ALLOWED_ORIGINS` there. **Never add `AI_API_KEY` to the Pages workflow** — Vite would expose it in the public bundle.
+- If the API host filesystem is ephemeral, `.cache/ai_prompt_cache.json` resets on restart; the Worker uses KV instead; browser session memory and regeneration still work.
